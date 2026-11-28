@@ -83,7 +83,7 @@ body.playing .intro{opacity:0;transform:translateY(-12px)}
 
 .info{position:fixed;left:20px;top:calc(env(safe-area-inset-top,0px) + 64px);width:300px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel-line);border-radius:6px;padding:20px 20px 16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateX(-16px);pointer-events:none;transition:opacity .5s,transform .5s}
 body.playing .info{opacity:1;transform:none;pointer-events:auto}
-body.playing.film:not(.peek) .info{opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity 1.2s,transform 1.2s}
+body.playing.film:not(.peek) .info{opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .9s,transform .9s}
 .info .genre{font-size:13px;color:var(--panel-muted);margin:0}
 .info h2{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:800;font-size:44px;line-height:.95;margin:4px 0 10px}
 .info .syn{font-size:15px;line-height:1.5;margin:0 0 14px}
@@ -868,7 +868,10 @@ function nextFilm(f){return FILMS[(FILMS.indexOf(f)+1)%FILMS.length]}
 /* durante el tráiler el panel se desvanece; reaparece un momento al mover el ratón o tocar la pantalla */
 let peekT=0;
 function peek(){if(!document.body.classList.contains('film'))return;document.body.classList.add('peek');clearTimeout(peekT);peekT=setTimeout(()=>document.body.classList.remove('peek'),2500)}
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse')peek()});addEventListener('pointerdown',peek);
+/* solo reaparece si el ratón va hacia el panel, o con un clic o un toque */
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!document.body.classList.contains('film'))return;const r=$('info').getBoundingClientRect();
+  if(e.clientX>=r.left-40&&e.clientX<=r.right+40&&e.clientY>=r.top-40&&e.clientY<=r.bottom+40)peek()});
+addEventListener('pointerdown',peek);
 function onPhase(ph){
   document.body.classList.toggle('film',ph==='film');document.body.classList.remove('peek');
   if(ph==='count'&&AU.on)projectorOn();
