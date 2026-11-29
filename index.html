@@ -1039,6 +1039,74 @@ function buildRoom(r){
 }
 ROOMS.forEach(buildRoom);
 function updateRooms(t){roomFX.forEach(fn=>fn(t))}
+/* ---------- Televisores de tubo: uno por sala, sin sonido, con un tráiler al azar de su saga ---------- */
+const tvVid=document.createElement('video');tvVid.muted=true;tvVid.defaultMuted=true;tvVid.loop=true;tvVid.playsInline=true;tvVid.setAttribute('playsinline','');tvVid.setAttribute('muted','');tvVid.preload='none';tvVid.crossOrigin='anonymous';
+const tvTex=new THREE.VideoTexture(tvVid);tvTex.minFilter=THREE.LinearFilter;tvTex.magFilter=THREE.LinearFilter;
+const TV_POS={pool:{u:.95,v:6.55},bunker:{u:4.5,v:.9,y:.8,noStand:true},chapel:{u:5.3,v:1.0},street:{u:1.0,v:6.6},crime:{u:1.0,v:6.6},feria:{u:4.55,v:7.0,y:1.11,noStand:true}};
+const CRT_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+const CRT_FS=`uniform sampler2D map;uniform float uOn,uTime,uVid,uLin;varying vec2 vUv;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 c=vUv*2.0-1.0;c*=1.0+dot(c,c)*0.07;vec2 uv=c*0.5+0.5;
+  if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0){gl_FragColor=vec4(0.0,0.0,0.0,1.0);return;}
+  float sy=smoothstep(0.15,0.75,uOn),sx=smoothstep(0.0,0.3,uOn);vec2 d=uv-0.5;
+  float vis=step(abs(d.y),0.5*sy+0.004)*step(abs(d.x),0.5*sx+0.004);
+  vec2 su=vec2(0.5+d.x/max(sx,0.02),0.5+d.y/max(sy,0.01));su.x+=sin(su.y*90.0+uTime*7.0)*0.0015;
+  vec3 col=texture2D(map,clamp(su,0.0,1.0)).rgb;col=mix(col,pow(col,vec3(2.2)),uLin);
+  float n=h(floor(uv*vec2(320.0,240.0))+fract(uTime*13.7)*97.0);
+  col=mix(col,vec3(n*0.9),0.07+0.85*(1.0-uVid));
+  col*=0.78+0.22*sin(uv.y*620.0);
+  float m=mod(gl_FragCoord.x,3.0);col*=vec3(m<1.0?1.15:0.92,(m>=1.0&&m<2.0)?1.15:0.92,m>=2.0?1.15:0.92);
+  col*=1.0-dot(d,d)*1.6;col*=0.97+0.03*sin(uTime*55.0);
+  col+=vec3(0.9,0.95,1.0)*smoothstep(0.03,0.0,abs(d.y))*(1.0-sy)*sx*3.0;
+  gl_FragColor=vec4(col*vis*1.3,1.0);}`;
+const tvs=[];const blackTex=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);blackTex.needsUpdate=true;
+ROOMS.forEach(r=>{const P=TV_POS[r.theme];if(!P)return;const s=r.s;
+  const X=s*(CW/2+P.u),Z=r.z0+P.v,cx=s*(CW/2+3),cz=r.z0+3.75,base=P.y||.56;
+  const g=new THREE.Group();g.position.set(X,FY,Z);g.rotation.y=Math.atan2(cx-X,cz-Z);scene.add(g);
+  const plastic=new THREE.MeshStandardMaterial({color:0x2b2420,roughness:.55,metalness:.1});
+  if(!P.noStand){const top=new THREE.Mesh(new THREE.BoxGeometry(.78,.05,.6),roomWood);top.position.y=.53;g.add(top);
+    for(const a of[-.34,.34])for(const b of[-.25,.25]){const l=new THREE.Mesh(new THREE.BoxGeometry(.04,.53,.04),roomWood);l.position.set(a,.265,b);g.add(l)}
+    r.blocks.push([P.u-.45,P.u+.45,P.v-.45,P.v+.45])}
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.74,.56,.5),plastic);body.position.y=base+.28;g.add(body);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.5,.38,.22),plastic);back.position.set(0,base+.27,-.33);g.add(back);
+  const bez=new THREE.Mesh(new THREE.BoxGeometry(.54,.44,.02),new THREE.MeshStandardMaterial({color:0x111010,roughness:.4}));bez.position.set(-.08,base+.29,.25);g.add(bez);
+  const sg=new THREE.PlaneGeometry(.48,.38,12,10),sp=sg.attributes.position;
+  for(let i=0;i<sp.count;i++){const x=sp.getX(i)/.24,y=sp.getY(i)/.19;sp.setZ(i,(1-.5*(x*x+y*y))*.02)}sg.computeVertexNormals();
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:blackTex},uOn:{value:0},uTime:{value:0},uVid:{value:0},uLin:{value:1}},vertexShader:CRT_VS,fragmentShader:CRT_FS});
+  const screen=new THREE.Mesh(sg,mat);screen.position.set(-.08,base+.29,.262);g.add(screen);
+  const glass=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0x000000,roughness:.08,metalness:.6,transparent:true,opacity:.18,envMapIntensity:1.2}));glass.position.set(-.08,base+.29,.266);g.add(glass);
+  for(const ky of[.08,-.06]){const k=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.03,14),new THREE.MeshStandardMaterial({color:0xb8b0a0,roughness:.3,metalness:.7}));k.rotation.x=Math.PI/2;k.position.set(.27,base+.28+ky,.26);g.add(k)}
+  for(let i=0;i<5;i++){const gr=new THREE.Mesh(new THREE.BoxGeometry(.1,.006,.005),new THREE.MeshBasicMaterial({color:0x0a0908}));gr.position.set(.27,base+.12+i*.02,.252);g.add(gr)}
+  const led=new THREE.Mesh(new THREE.SphereGeometry(.008,8,6),new THREE.MeshBasicMaterial({color:0xff2020,toneMapped:false}));led.position.set(.27,base+.2,.256);g.add(led);
+  for(const a of[-1,1]){const ant=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.55,6),new THREE.MeshStandardMaterial({color:0xc8c8c8,metalness:.9,roughness:.25}));
+    ant.position.set(a*.12,base+.56+.24,-.05);ant.rotation.z=-a*.45;g.add(ant)}
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.1),new THREE.MeshBasicMaterial({map:glowTex,color:0x9fc4ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(-.08,base+.29,.3);g.add(glow);
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:glowTex,color:0x9fc4ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(-.08,.012-FY+FY,.9);g.add(pool);
+  screen.userData.film=null;screen.userData.tv=true;lobbyTargets.push(screen);
+  tvs.push({room:r,mat,screen,glow,pool,led,on:0,target:0,film:null});
+});
+let tvRoom=null,tvToken=0;
+function tvStart(tv){
+  const pool=FILMS.filter(f=>f.saga===tv.room.saga);const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
+  const my=++tvToken;tv.target=1;tv.mat.uniforms.uVid.value=0;
+  if(lowTier){const t=loadTex(f.still);tv.mat.uniforms.map.value=t;tv.mat.uniforms.uLin.value=0;tv.mat.uniforms.uVid.value=.75;return}
+  tv.mat.uniforms.map.value=tvTex;tv.mat.uniforms.uLin.value=1;
+  tvVid.src=f.video;tvVid.load();
+  tvVid.onloadedmetadata=()=>{if(my!==tvToken)return;try{tvVid.currentTime=Math.random()*Math.max(0,(tvVid.duration||f.dur||60)-12)}catch(e){}};
+  tvVid.onplaying=()=>{if(my===tvToken)tv.mat.uniforms.uVid.value=1};
+  const p=tvVid.play();if(p&&p.catch)p.catch(()=>{});
+}
+function tvStop(tv){tv.target=0;tvToken++;try{tvVid.pause()}catch(e){}tvVid.removeAttribute('src');try{tvVid.load()}catch(e){}tvVid.onplaying=tvVid.onloadedmetadata=null}
+function updateTV(time,dt){
+  const x=curPos.x,z=curPos.z,ax=Math.abs(x),sd=x<0?-1:1;
+  const cur=(mode!=='play'&&ax>CW/2&&z>BACK&&z<LZ0)?tvs.find(t=>t.room.s===sd&&z>=t.room.z0&&z<=t.room.z1)||null:null;
+  if(cur!==tvRoom){if(tvRoom)tvStop(tvRoom);tvRoom=cur;if(cur)tvStart(cur)}
+  tvs.forEach(t=>{const k=t.target?1.6:5;t.on+=(t.target-t.on)*(1-Math.exp(-dt*k));if(t.target&&t.on>.995)t.on=1;
+    t.mat.uniforms.uOn.value=t.on;t.mat.uniforms.uTime.value=time;
+    const vis=t.on*t.mat.uniforms.uVid.value;t.glow.material.opacity=.28*vis;t.pool.material.opacity=.16*vis;
+    t.led.material.color.setRGB(t.target?.3:1.6,t.target?1.6:.1,.1)});
+}
+
 
 /* Pantalla */
 const scr=document.createElement('canvas');scr.width=1280;scr.height=550;
@@ -1493,7 +1561,7 @@ function exitSala(){
 let yaw=0,pitch=0,yawT=0,pitchT=0,px=0,py=0,dragging=false,lx=0,ly=0;
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let hovered=null,hoveredSt=null,dx0=0,dy0=0;
 function pick(cx,cy){mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);
-  if(mode==='corridor'){const h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets))[0];if(!h)return null;const u=h.object.userData;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still}}
+  if(mode==='corridor'){const h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets))[0];if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still}}
   const h=ray.intersectObjects(posters.map(p=>p.face))[0];return h?{film:h.object.userData.film}:null}
 const tip=$('tip');
 canvas.addEventListener('pointermove',e=>{if(mode==='explore'||e.pointerType!=='mouse'||dragging)return;const r=pick(e.clientX,e.clientY);
@@ -1596,7 +1664,7 @@ function seatFromPlayer(){
 function pickExplore(cx,cy){
   mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);ray.far=9;
   const h=ray.intersectObjects(posters.map(p=>p.face).concat(frames.map(f=>f.img),lobbyTargets))[0];ray.far=Infinity;
-  if(!h)return null;const u=h.object.userData;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still};
+  if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still};
 }
 function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}play(r.film||r.st.f)}
 /* objetivo: lo que hay en la mirilla, o el cartel/cuadro más cercano hacia el que miras */
@@ -1606,7 +1674,7 @@ function nearTarget(){
   const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
-  test(bWin,{action:'booth'},3.6);test(pmGlass,{action:'popcorn'},3.4);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
+  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
   return best;
 }
 function aim(){
@@ -1785,6 +1853,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on){stepAcc+=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(stepAcc>.72){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
+  updateTV(time,dt);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
