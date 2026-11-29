@@ -1204,11 +1204,12 @@ let composer=null,bloom=null,grade=null,bokeh=null,dofK=0;
 try{
   if(THREE.EffectComposer&&THREE.UnrealBloomPass){
     const gl2=renderer.capabilities.isWebGL2;
-    const opts={type:gl2?THREE.HalfFloatType:THREE.UnsignedByteType,format:THREE.RGBAFormat};
+    /* stencilBuffer:true hace que three use un búfer de profundidad de 24 bits (por defecto es de 16 y provoca parpadeos a distancia) */
+    const opts={type:gl2?THREE.HalfFloatType:THREE.UnsignedByteType,format:THREE.RGBAFormat,stencilBuffer:true};
     const rt=gl2&&!lowTier&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(innerWidth,innerHeight,opts):new THREE.WebGLRenderTarget(innerWidth,innerHeight,opts);
     composer=new THREE.EffectComposer(renderer,rt);
     composer.addPass(new THREE.RenderPass(scene,camera));
-    if(!touch&&THREE.BokehPass){bokeh=new THREE.BokehPass(scene,camera,{focus:3,aperture:0,maxblur:.007,width:innerWidth,height:innerHeight});bokeh.enabled=false;composer.addPass(bokeh)}
+    if(!touch&&THREE.BokehPass){bokeh=new THREE.BokehPass(scene,camera,{focus:3,aperture:0,maxblur:.007,width:innerWidth,height:innerHeight});bokeh.renderTargetDepth.stencilBuffer=true;bokeh.enabled=false;composer.addPass(bokeh)}
     bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.9,.55,1.0);composer.addPass(bloom);
     grade=new THREE.ShaderPass(GradeShader);composer.addPass(grade);
     renderer.toneMapping=THREE.NoToneMapping;document.body.classList.add('post');
@@ -1535,7 +1536,7 @@ function stepExplore(dt){
   P.y+=(floorAt(P.z)-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,get mode(){return mode}};
+if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,get grade(){return grade},scene,get mode(){return mode}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
