@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>La Sala · Optix Studio</title>
+<title>Universo Optix · El cine de Optix Studio</title>
 <meta name="description" content="Entra en la sala de cine de Optix Studio: un pasillo con fotogramas y una sala en 3D donde se proyectan los tráilers de Comitiva Real, Anatolli, Eucaristía Fatal, Hermanos Hellsing, El Triángulo Azul y Manolita en Feria.">
-<meta property="og:title" content="La Sala · Optix Studio">
+<meta property="og:title" content="Universo Optix · El cine de Optix Studio">
 <meta property="og:description" content="Un cine interactivo en 3D con los tráilers del universo Optix Studio.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://sala.franperalta.es/media/og-sala.jpg">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="Optix Studio">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="La Sala · Optix Studio">
+<meta name="twitter:title" content="Universo Optix · El cine de Optix Studio">
 <meta name="twitter:description" content="Un cine interactivo en 3D con los tráilers del universo Optix Studio.">
 <meta name="twitter:image" content="https://sala.franperalta.es/media/og-sala.jpg">
 <link rel="icon" href="media/optix-logo.webp">
@@ -192,7 +192,7 @@ body.playing #exploreBtn{display:none}
 <div class="vignette"></div>
 
 <header class="top">
-  <div class="brand">Optix Studio <span>La Sala</span></div>
+  <div class="brand">Optix Studio <span>Universo Optix</span></div>
   <div class="right"><div class="hint" id="hint"></div><button class="menuBtn" id="exploreBtn" type="button" aria-pressed="false">Explorar</button><button class="menuBtn" id="soundBtn" type="button" aria-pressed="false">Activar sonido</button><button class="menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Cartelera</button></div>
 </header>
 
@@ -205,7 +205,7 @@ body.playing #exploreBtn{display:none}
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 
 <section class="intro" id="intro">
-  <h1>La Sala</h1>
+  <h1>Universo Optix</h1>
   <p>Once tráilers en cartel. Elige uno en la pared o abre la cartelera. Las luces se apagan cuando empieza la proyección.</p>
   <div class="corrBtns"><button class="ghost" id="backBtn" type="button">Volver al pasillo</button><button class="ghost" id="exploreBtn3" type="button">Explorar libremente</button></div>
 </section>
@@ -651,7 +651,7 @@ bigGlow.rotation.y=Math.PI;bigGlow.position.set(0,FY+3.3,LZ1-.06);scene.add(bigG
 const MQW=4.4,MQH=1.05,MQY=FY+CH+.78;
 const mqBox=new THREE.Mesh(new THREE.BoxGeometry(MQW+.2,MQH+.2,.16),darkMat);mqBox.position.set(0,MQY,LZ0+.09);scene.add(mqBox);
 const mqFace=plane(MQW-.1,MQH-.12,new THREE.MeshBasicMaterial({color:0x140708}));mqFace.position.set(0,MQY,LZ0+.18);scene.add(mqFace);
-const mqText=neonSign('LA SALA · 11 TRÁILERS',MQW-.4,MQH*.62,'#ffd28a','rgba(255,170,80,.6)');mqText.position.set(0,MQY,LZ0+.19);scene.add(mqText);
+const mqText=neonSign('UNIVERSO OPTIX · 11 TRÁILERS',MQW-.4,MQH*.62,'#ffd28a','rgba(255,170,80,.6)');mqText.position.set(0,MQY,LZ0+.19);scene.add(mqText);
 const bulbPts=[];const nb=22,nbV=5;
 for(let i=0;i<nb;i++){const x=-MQW/2+MQW*i/(nb-1);bulbPts.push([x,MQY+MQH/2+.02]);}
 for(let i=1;i<nbV;i++){bulbPts.push([MQW/2+.02,MQY+MQH/2-MQH*i/nbV])}
@@ -1101,7 +1101,7 @@ function drawIdle(t){
   const flick=Math.random()>.975?.55:1;
   sx.save();sx.textAlign='center';sx.textBaseline='middle';
   sx.font=`800 110px ${DISPLAY}`;sx.shadowColor='rgba(255,43,61,.9)';sx.shadowBlur=30;
-  sx.fillStyle=`rgba(255,70,85,${.88*flick})`;sx.fillText('La Sala',SWp/2,SHp/2+60);
+  sx.fillStyle=`rgba(255,70,85,${.88*flick})`;sx.fillText('Universo Optix',SWp/2,SHp/2+60);
   sx.shadowBlur=0;sx.font=`500 26px ${UI}`;sx.fillStyle='rgba(243,235,227,.55)';
   sx.fillText('Elige un cartel o abre la cartelera',SWp/2,SHp/2+138);sx.restore();
   grain(.35);vignette(.6);
