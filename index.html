@@ -1202,7 +1202,7 @@ void main(){
 };
 let composer=null,bloom=null,grade=null,bokeh=null,dofK=0;
 try{
-  if(THREE.EffectComposer&&THREE.UnrealBloomPass){
+  if(THREE.EffectComposer&&THREE.UnrealBloomPass&&!/[?&]sinefectos\b/.test(location.search)){
     const gl2=renderer.capabilities.isWebGL2;
     /* stencilBuffer:true hace que three use un búfer de profundidad de 24 bits (por defecto es de 16 y provoca parpadeos a distancia) */
     const opts={type:gl2?THREE.HalfFloatType:THREE.UnsignedByteType,format:THREE.RGBAFormat,stencilBuffer:true};
@@ -1696,6 +1696,7 @@ function frame(){
   requestAnimationFrame(frame);
 }
 function worldUVs(){
+  if(/[?&]sinrelieve\b/.test(location.search))scene.traverse(o=>{const m=o.material;if(m&&m.normalMap){m.normalMap=null;m.needsUpdate=true}});
   const done=new WeakSet();
   const tileFor=m=>(m===woodMat||m===roomWood)?1.0:(m===wallMat||m===cWallMat||m===lWallMat)?2.4:0;
   scene.traverse(o=>{if(!o.isMesh||!o.geometry||done.has(o.geometry))return;const T=tileFor(o.material);if(!T)return;
@@ -1706,7 +1707,7 @@ function worldUVs(){
     uv.needsUpdate=true});
 }
 function setupEnv(){
-  if(lowTier||!THREE.PMREMGenerator)return;
+  if(lowTier||!THREE.PMREMGenerator||/[?&]sinreflejos\b/.test(location.search))return;
   try{
     const es=new THREE.Scene();
     const box=new THREE.Mesh(new THREE.BoxGeometry(14,6,34),new THREE.MeshBasicMaterial({color:0x120a08,side:THREE.BackSide}));box.position.y=2.5;es.add(box);
