@@ -340,10 +340,10 @@ const carpetTex=canvasTex(256,(x,s)=>{
 },[6,10]);
 const glowTex=canvasTex(64,(x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,s,s)});
 
-const carpetMat=new THREE.MeshStandardMaterial({map:carpetTex,normalMap:carpetN,normalScale:new THREE.Vector2(.8,.8),roughness:1});
+const carpetMat=new THREE.MeshStandardMaterial({map:carpetTex,normalMap:carpetN,normalScale:new THREE.Vector2(.35,.35),roughness:1});
 const wallMat=new THREE.MeshStandardMaterial({color:0x2a1215,map:wallTex,normalMap:wallN,normalScale:new THREE.Vector2(.7,.7),roughness:.9});
 const panelMat=new THREE.MeshStandardMaterial({color:0x3a1218,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.6,.6),roughness:.92});
-const velvetMat=new THREE.MeshStandardMaterial({color:0x8a121d,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.5,.5),roughness:.88});
+const velvetMat=new THREE.MeshStandardMaterial({color:0x8a121d,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.25,.25),roughness:.88});
 const darkMat=new THREE.MeshStandardMaterial({color:0x160b0c,roughness:.5,metalness:.35});
 const blackMat=new THREE.MeshStandardMaterial({color:0x050304,roughness:.9});
 
@@ -423,7 +423,7 @@ function loadTex(url){texPending++;const t=texLoader.load(url,()=>{texPending--}
 /* ---------- Pasillo de entrada ---------- */
 function rectTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 const runnerTex=carpetTex.clone();runnerTex.needsUpdate=true;runnerTex.repeat.set(2,14);
-const runnerMat=new THREE.MeshStandardMaterial({map:runnerTex,normalMap:carpetN,normalScale:new THREE.Vector2(.8,.8),roughness:1});
+const runnerMat=new THREE.MeshStandardMaterial({map:runnerTex,normalMap:carpetN,normalScale:new THREE.Vector2(.35,.35),roughness:1});
 const cWallMat=new THREE.MeshStandardMaterial({color:0x2a191b,map:wallTex,normalMap:wallN,normalScale:new THREE.Vector2(.8,.8),roughness:.88});
 const woodMat=new THREE.MeshStandardMaterial({color:0x7a6a62,map:ltex('wood'),normalMap:ltex('wood_n',null,false),roughnessMap:ltex('wood_r',null,false),normalScale:new THREE.Vector2(.6,.6),roughness:1,metalness:.05});
 const brassMat=new THREE.MeshStandardMaterial({color:0xb08a4a,roughness:.35,metalness:.85});
@@ -447,7 +447,7 @@ for(const s of[-1,1]){
   let z=BACK;const spans=[];gaps.forEach(([a,b])=>{spans.push([z,a]);z=b});spans.push([z,CZ]);
   spans.forEach(([a,b])=>{const L=b-a,c=(a+b)/2;
     const w=plane(L,CH,cWallMat);w.rotation.y=-s*Math.PI/2;w.position.set(s*CW/2,FY+CH/2,c);scene.add(w);
-    const wain=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,L),woodMat);wain.position.set(s*(CW/2-.025),FY+.525,c);scene.add(wain);
+    const wain=new THREE.Mesh(new THREE.BoxGeometry(.05,1.05,L),woodMat);wain.position.set(s*(CW/2-.032),FY+.525,c);scene.add(wain);
     const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,L),brassMat);rail.position.set(s*(CW/2-.04),FY+1.07,c);scene.add(rail)});
   gaps.forEach(([a,b])=>{const c=(a+b)/2;
     const lt=plane(DOOR_W,CH-DOOR_H,cWallMat);lt.rotation.y=-s*Math.PI/2;lt.position.set(s*CW/2,FY+DOOR_H+(CH-DOOR_H)/2,c);scene.add(lt);
@@ -703,7 +703,7 @@ const pSign=neonSign('PALOMITAS',2.6,.62,'#ffd23a','rgba(255,200,40,.55)');pSign
 pmGlass.userData.action='popcorn';lobbyTargets.push(pmGlass);cBody.userData.action='popcorn';lobbyTargets.push(cBody);
 
 /* catenarias de terciopelo que guían hacia el pasillo */
-const ropeMat=new THREE.MeshStandardMaterial({color:0x8a0f1c,map:velvetTex,normalMap:velvetN,roughness:.8});
+const ropeMat=new THREE.MeshStandardMaterial({color:0x8a0f1c,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.3,.3),roughness:.8});
 const POSTS=[];
 for(const sd of[-1,1])for(let i=0;i<5;i++){const z=LZ0+1.2+i*1.7,x=sd*1.65;POSTS.push([x,z]);
   const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.95,10),brassMat);post.position.set(x,FY+.475,z);scene.add(post);
@@ -827,12 +827,16 @@ function buildRoom(r){
   const floorMatR=new THREE.MeshBasicMaterial({map:rTex(big?1024:512,big?1024:512,T.floor,1,1,T.fimg)});floorMatR.color.setScalar(T.floorTint);
   const f=plane(ROOM_D,ROOM_LEN,floorMatR);f.rotation.x=-Math.PI/2;f.position.set(cx,FY+.001,cz);scene.add(f);
   const c=plane(ROOM_D,ROOM_LEN,new THREE.MeshBasicMaterial({color:T.ceil}));c.rotation.x=Math.PI/2;c.position.set(cx,FY+CH,cz);scene.add(c);
-  const ow=plane(ROOM_LEN,CH,wallMatR);ow.rotation.y=-s*Math.PI/2;ow.position.set(s*(CW/2+ROOM_D),FY+CH/2,cz);scene.add(ow);
-  const e0=plane(ROOM_D-.05,CH,wallMatR);e0.position.set(cx+s*.025,FY+CH/2,r.z0);scene.add(e0);
-  const e1=plane(ROOM_D-.05,CH,wallMatR);e1.rotation.y=Math.PI;e1.position.set(cx+s*.025,FY+CH/2,r.z1);scene.add(e1);
+  /* paredes con el dibujo a escala real según su anchura (y alto, en el dintel) */
+  const wp=(w,h,y0)=>{const m=plane(w,h,wallMatR),uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/ROOM_LEN,(y0||0)/CH+uv.getY(i)*h/CH);return m};
+  const ow=wp(ROOM_LEN,CH);ow.rotation.y=-s*Math.PI/2;ow.position.set(s*(CW/2+ROOM_D),FY+CH/2,cz);scene.add(ow);
+  const e0=wp(ROOM_D-.05,CH);e0.position.set(cx+s*.025,FY+CH/2,r.z0);scene.add(e0);
+  const e1=wp(ROOM_D-.05,CH);e1.rotation.y=Math.PI;e1.position.set(cx+s*.025,FY+CH/2,r.z1);scene.add(e1);
+  /* pilares en las esquinas: tapan la junta entre paredes (evita rendijas que parpadean) */
+  for(const zc of[r.z0+.04,r.z1-.04])for(const uc of[.04,ROOM_D-.04]){const cp=new THREE.Mesh(new THREE.BoxGeometry(.09,CH,.09),wallMatR);cp.position.set(s*(CW/2+uc),FY+CH/2,zc);scene.add(cp)}
   /* cara interior de la pared del pasillo, con la puerta */
-  [[r.z0,r.dz0],[r.dz1,r.z1]].forEach(([a,b])=>{const m=plane(b-a,CH,wallMatR);m.rotation.y=s*Math.PI/2;m.position.set(s*CW/2,FY+CH/2,(a+b)/2);scene.add(m)});
-  const lt=plane(DOOR_W,CH-DOOR_H,wallMatR);lt.rotation.y=s*Math.PI/2;lt.position.set(s*CW/2,FY+DOOR_H+(CH-DOOR_H)/2,r.dzc);scene.add(lt);
+  [[r.z0,r.dz0],[r.dz1,r.z1]].forEach(([a,b])=>{const m=wp(b-a,CH);m.rotation.y=s*Math.PI/2;m.position.set(s*CW/2,FY+CH/2,(a+b)/2);scene.add(m)});
+  const lt=wp(DOOR_W,CH-DOOR_H,DOOR_H);lt.rotation.y=s*Math.PI/2;lt.position.set(s*CW/2,FY+DOOR_H+(CH-DOOR_H)/2,r.dzc);scene.add(lt);
   /* rótulo de neón sobre la puerta, en el pasillo, y título dentro */
   const sign=neonSign(r.saga.toUpperCase(),2.4,.4,r.neon,r.glow);sign.rotation.y=-s*Math.PI/2;sign.position.set(s*(CW/2-.03),FY+3.58,r.dzc);scene.add(sign);
   if(r.theme!=='bunker'){const t2=neonSign(r.saga.toUpperCase(),3.6,.6,r.neon,r.glow);t2.rotation.y=-s*Math.PI/2;t2.position.set(s*(CW/2+ROOM_D-.04),FY+3.55,r.dzc);scene.add(t2);
@@ -973,7 +977,7 @@ function buildRoom(r){
       glowSpr(0xffd090,1.4,.5,4.45,3.25,v);shadow(5.3,v,.6,.6);block(5.1,5.5,v-.2,v+.2);
       dustMotes(35,[3.6,5.3,.3,3.1,v-.8,v+.8],0xffe0b0,.03,W2y)}
     /* niebla baja */
-    const fog=[];for(let i=0;i<6;i++){const g=glowSpr(0x9aa0b4,2.6,.05,1+Math.random()*4,.4,1+Math.random()*5.5);fog.push([g,Math.random()*6])}
+    const fog=[];for(let i=0;i<6;i++){const g=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:glowTex,color:0x9aa0b4,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false}));g.rotation.x=-Math.PI/2;add(g,1+Math.random()*4,.25+i*.04,1+Math.random()*5.5);fog.push([g,Math.random()*6])}
     roomFX.push(t=>{fog.forEach(([g,ph])=>{g.material.opacity=.04+.025*Math.sin(t*.4+ph)})});
   }
 
@@ -1587,7 +1591,7 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
-const clock=new THREE.Clock();let first=true,fpsAcc=0,fpsN=0,oePrev=0,stepAcc=0,stepAlt=false;const fixedRes=/[?&]hq\b/.test(location.search);
+const clock=new THREE.Clock();let goodRuns=0,lastDrop=-99,first=true,fpsAcc=0,fpsN=0,oePrev=0,stepAcc=0,stepAlt=false;const fixedRes=/[?&]hq\b/.test(location.search);
 function frame(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05),now=performance.now()/1000,time=clock.elapsedTime;
 
@@ -1684,7 +1688,8 @@ function frame(){
   if(composer){grade.uniforms.uTime.value=time;composer.render(dt)}else renderer.render(scene,camera);
   /* resolución adaptativa: si el dispositivo va justo, baja la resolución interna */
   if(time>4&&!fixedRes){fpsAcc+=dt;fpsN++;if(fpsAcc>2){const avg=fpsAcc/fpsN;
-    if(avg>1/38&&prScale>.55){prScale=Math.max(.55,prScale-.15);applyPR()}else if(avg<1/57&&prScale<1){prScale=Math.min(1,prScale+.1);applyPR()}
+    if(avg>1/34&&prScale>.55){prScale=Math.max(.55,prScale-.15);applyPR();goodRuns=0;lastDrop=time}
+    else if(avg<1/57){if(++goodRuns>=4&&prScale<1&&time-lastDrop>20){prScale=Math.min(1,prScale+.15);applyPR();goodRuns=0}}else goodRuns=0;
     fpsAcc=fpsN=0}}
   if(first&&(texPending<=0||time>6)){first=false;setTimeout(()=>$('loader').classList.add('done'),150)}
   requestAnimationFrame(frame);
