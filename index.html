@@ -863,11 +863,12 @@ function doAction(a){
   if(a==='booth'){toast('Taquilla: elige tu sesión en la cartelera');openMenu()}
   if(a==='slot')slotPull();
   if(a==='board')openTablon();
+  if(a==='soon'){toast('🚧 Próxima apertura: algo nuevo se está construyendo en el Universo Optix');soonKnock(true)}
   if(a==='popcorn'){popBurst=1.6;const first=!hasPop;hasPop=true;popGotT=clock.elapsedTime;
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
-const ACTION_LABEL={booth:'taquilla (elegir sesión)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)'};
+const ACTION_LABEL={booth:'taquilla (elegir sesión)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura'};
 /* ---- cubo de palomitas en la mano: va con el cuerpo (no con la mirada), así aparece al mirar hacia abajo ---- */
 const holder=new THREE.Group();holder.visible=false;scene.add(holder);
 const held=new THREE.Group();holder.add(held);
@@ -1014,8 +1015,61 @@ async function tbHide(id,btn){if(!confirm('¿Ocultar este mensaje del tablón?')
   try{const r=await fetch('/api/tablon?id='+id,{method:'DELETE',headers:{'x-admin-key':TB.admin}});const j=await r.json();if(!r.ok)throw new Error(j.error||'error');TB.list=j.comments||[];renderTB()}
   catch(e){btn.disabled=false;$('tbMsg').className='tbmsg err';$('tbMsg').textContent='No se pudo ocultar: '+e.message}}
 function openTablon(){openMenu('tablon');loadTB()}
+
+/* ---- pasillo en obras: «Próxima apertura (en construcción)» en la pared del fondo, a la derecha ---- */
+const soonG=new THREE.Group();soonG.position.set(4.55,FY,LZ0);scene.add(soonG);
+const SW2=2.3,SH2=3.1;
+const jambM=new THREE.MeshStandardMaterial({color:0x2a1416,roughness:.55,metalness:.3});
+for(const sx of[-1,1]){const j=new THREE.Mesh(new THREE.BoxGeometry(.16,SH2+.1,.22),jambM);j.position.set(sx*(SW2/2+.08),(SH2+.1)/2,.08);soonG.add(j)}
+const sHdr=new THREE.Mesh(new THREE.BoxGeometry(SW2+.48,.22,.24),jambM);sHdr.position.set(0,SH2+.2,.08);soonG.add(sHdr);
+const sVoid=new THREE.Mesh(new THREE.PlaneGeometry(SW2,SH2),new THREE.MeshBasicMaterial({color:0x020101}));sVoid.position.set(0,SH2/2,.012);soonG.add(sVoid);
+/* tablones de contrachapado */
+const plyT=canvasTex(512,(x,w)=>{x.fillStyle='#b88a58';x.fillRect(0,0,w,w);let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<90;i++){x.strokeStyle=`rgba(${110+r()*40|0},${70+r()*30|0},${35+r()*20|0},${.15+r()*.25})`;x.lineWidth=1+r()*3;x.beginPath();const y=r()*w;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+(r()-.5)*30,w*.7,y+(r()-.5)*30,w,y+(r()-.5)*20);x.stroke()}
+  for(let i=0;i<6;i++){x.fillStyle='rgba(80,50,25,.35)';x.beginPath();x.ellipse(r()*w,r()*w,6+r()*10,3+r()*5,r()*3,0,7);x.fill()}});
+const plyM=new THREE.MeshStandardMaterial({map:plyT,roughness:.9});
+const PW=[.74,.76,.72];let px0=-SW2/2+.02;
+PW.forEach((w,i)=>{const p=new THREE.Mesh(new THREE.BoxGeometry(w,SH2-.12,.03),plyM);p.position.set(px0+w/2,(SH2-.12)/2+.02,.05+i%2*.012);p.rotation.z=(i-1)*.006;soonG.add(p);px0+=w+.025});
+for(const [y,a] of[[.75,.32],[2.2,-.3]]){const b=new THREE.Mesh(new THREE.BoxGeometry(SW2+.1,.12,.04),plyM);b.material=new THREE.MeshStandardMaterial({map:plyT,roughness:.9,color:0x8a6a4a});b.position.set(0,y,.085);b.rotation.z=a;soonG.add(b)}
+/* cartel pintado con plantilla sobre los tablones */
+const stT=canvasTex(512,(x,w)=>{x.clearRect(0,0,w,w);x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(20,12,10,.88)';
+  x.font='900 92px "Big Shoulders Display",Impact,sans-serif';x.fillText('PRÓXIMA',w/2,w*.36);x.fillText('APERTURA',w/2,w*.55);
+  x.fillStyle='#c4122c';x.font='800 40px "Big Shoulders Display",Impact,sans-serif';x.fillText('— UNIVERSO OPTIX —',w/2,w*.7)});
+const soonBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),new THREE.MeshBasicMaterial({map:stT,transparent:true,depthWrite:false}));soonBoard.material.color.setScalar(.9);soonBoard.position.set(0,1.55,.1);soonG.add(soonBoard);
+/* cinta de obras en aspa */
+const tapeT=canvasTex(256,(x,w)=>{for(let i=-2;i<12;i++){x.fillStyle=i%2?'#151010':'#f2c40c';x.beginPath();x.moveTo(i*w/8,0);x.lineTo(i*w/8+w/8,0);x.lineTo(i*w/8+w/8-w/4,w);x.lineTo(i*w/8-w/4,w);x.fill()}
+  x.fillStyle='rgba(242,196,12,.96)';x.fillRect(w*.18,w*.22,w*.64,w*.56);x.fillStyle='#151010';x.font='900 64px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('OBRAS',w/2,w/2+3)});
+tapeT.wrapS=THREE.RepeatWrapping;tapeT.repeat.set(5,1);
+const tapeM=new THREE.MeshBasicMaterial({map:tapeT,side:THREE.DoubleSide,toneMapped:false});tapeM.color.setScalar(.85);
+for(const a of[.95,-.95]){const t=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.13),tapeM);t.position.set(0,1.5,.14+(a>0?0:.006));t.rotation.z=a;soonG.add(t)}
+/* letrero: neón «PRÓXIMA APERTURA» y placa «EN CONSTRUCCIÓN» */
+const soonNeon=neonSign('PRÓXIMA APERTURA',2.5,.4,'#ffb43a','rgba(255,150,40,.55)');soonNeon.position.set(0,SH2+.62,.06);soonG.add(soonNeon);
+const plateT=canvasTex(512,(x,w)=>{x.fillStyle='#f2c40c';x.fillRect(0,0,w,w);x.fillStyle='#151010';for(let i=-2;i<14;i++){x.beginPath();x.moveTo(i*42,0);x.lineTo(i*42+21,0);x.lineTo(i*42-9,30);x.lineTo(i*42-30,30);x.fill();x.beginPath();x.moveTo(i*42,w*.25-30);x.lineTo(i*42+21,w*.25-30);x.lineTo(i*42-9,w*.25);x.lineTo(i*42-30,w*.25);x.fill()}
+  x.font='900 70px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('EN CONSTRUCCIÓN',w/2,w*.125)});
+plateT.repeat.set(1,.25);plateT.offset.set(0,.75);
+const soonPlate=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.3),new THREE.MeshBasicMaterial({map:plateT,toneMapped:false}));soonPlate.material.color.setScalar(.85);soonPlate.position.set(0,SH2+.2,.205);soonG.add(soonPlate);
+/* conos y valla con luz ámbar intermitente */
+const coneM=new THREE.MeshStandardMaterial({color:0xff5a12,roughness:.5});const bandM=new THREE.MeshStandardMaterial({color:0xf4f0e8,roughness:.5});
+for(const [cx,cz] of[[-1.25,.75],[1.2,.62]]){const c=new THREE.Group();c.position.set(cx,0,cz);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(.34,.03,.34),coneM);base.position.y=.015;c.add(base);
+  const body=new THREE.Mesh(new THREE.ConeGeometry(.13,.55,20,1,true),coneM);body.position.y=.3;c.add(body);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.071,.094,.08,20,1,true),bandM);band.position.y=.33;c.add(band);soonG.add(c)}
+const barM=new THREE.MeshStandardMaterial({map:canvasTex(256,(x,w)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f4f0e8':'#c8102e';x.fillRect(i*w/8,0,w/8,w)}}),roughness:.5});
+const bar=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,.04),barM);bar.position.set(0,.85,.7);soonG.add(bar);
+for(const sx of[-.7,.7])for(const dz of[-.18,.18]){const l=new THREE.Mesh(new THREE.BoxGeometry(.05,.95,.05),new THREE.MeshStandardMaterial({color:0x303030,roughness:.6}));l.position.set(sx,.47,.7+dz*.5);l.rotation.x=dz>0?-.2:.2;soonG.add(l)}
+const amberM=new THREE.MeshBasicMaterial({color:0xffa020,toneMapped:false});
+const amber=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),amberM);amber.position.set(.62,1.02,.7);soonG.add(amber);
+const amberGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffa030,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));amberGlow.scale.set(.9,.9,1);amberGlow.position.copy(amber.position);soonG.add(amberGlow);
+const amberWash=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.4),new THREE.MeshBasicMaterial({color:0xff9a30,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));amberWash.position.set(.4,1.2,.16);soonG.add(amberWash);
+[soonBoard,sVoid].forEach(o=>{o.userData.action='soon';lobbyTargets.push(o)});
+const soonW=new THREE.Vector3(4.55,FY+1.5,LZ0);let soonNext=4;
+function soonKnock(now){if(!AU.on)return;const n=3+Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++)setTimeout(()=>{noiseHit(140+Math.random()*60,'lowpass',.09,.55);noiseHit(1100,'bandpass',.03,.18)},i*(230+Math.random()*60)+(now?200:0))}
+function updateSoon(t){const on=(t*1.6)%1<.5;amberM.color.setRGB(on?2.4:.25,on?1.4:.12,on?.25:.02);amberGlow.material.opacity=on?.55:0;amberWash.material.opacity=on?.07:0;
+  /* de vez en cuando se oyen martillazos al otro lado */
+  if(t>soonNext){soonNext=t+7+Math.random()*9;if(camera.position.distanceTo(soonW)<9)soonKnock(false)}}
 function updateLobby(t,dt){
-  updateSlot(t,dt);
+  updateSlot(t,dt);updateSoon(t);
   /* bombillas de la marquesina en cadena */
   for(let i=0;i<bulbPts.length;i++){const on=((i+Math.floor(t*7))%4)!==0;bulbs.setColorAt(i,on?bulbCol.setRGB(2.2,1.7,1.05):bulbCol.setRGB(.25,.18,.12))}
   bulbs.instanceColor.needsUpdate=true;
@@ -2010,7 +2064,7 @@ function requestLock(){
 document.addEventListener('pointerlockerror',()=>{lockFail++});
 const SEAT_DEFAULT={pos:POSE.seat.pos.clone(),look:POSE.seat.look.clone()};
 const tmpV=new THREE.Vector3();
-const LOBBY_BLOCKS=[[4.85,6.2,LZ0+8.75,LZ0+9.75],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
+const LOBBY_BLOCKS=[[3.05,6.05,LZ0,LZ0+1.05],[4.85,6.2,LZ0+8.75,LZ0+9.75],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
 function walkable(x,z){
   if(z>LZ0-.4){                                                     /* vestíbulo */
     if(z<LZ0+.3)return Math.abs(x)<=CW/2-.35;
@@ -2084,7 +2138,7 @@ function nearTarget(){
   const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
-  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
+  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
   return best;
 }
 function aim(){
