@@ -240,6 +240,41 @@ body.gaming .ghud{display:flex}
 body.gaming #c{cursor:crosshair}
 body.gaming .hint,body.gaming .corr,body.gaming .intro,body.gaming #xhelp,body.gaming #lockMsg,body.gaming #cross,body.gaming #crossTip{opacity:0!important;visibility:hidden!important}
 @media (max-width:430px){.ghud{gap:8px;padding-left:12px;font-size:13.5px}}
+.albtop{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font:700 15px/1 "Instrument Sans",system-ui,sans-serif}
+.albbar{flex:1;height:8px;border-radius:99px;background:var(--panel-line);overflow:hidden}.albbar i{display:block;height:100%;background:linear-gradient(90deg,#d81f33,#ffb43a);width:0}
+.albact{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.albact button{font:600 14px/1 "Instrument Sans",system-ui,sans-serif;border-radius:999px;padding:11px 15px;cursor:pointer;border:1px solid var(--panel-line);background:transparent;color:var(--panel-ink)}
+.albact button.go{background:#d81f33;border-color:#d81f33;color:#fff}.albact button:disabled{opacity:.45;cursor:default}
+.albact button:focus-visible,.slot:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.albsec{font:700 12.5px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--panel-muted);margin:18px 0 8px}
+.albgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:6px;aspect-ratio:300/420;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.slot img{width:100%;height:100%;display:block}
+.slot .cnt{position:absolute;right:4px;top:4px;font:800 11px/1 "Instrument Sans",system-ui,sans-serif;background:#d81f33;color:#fff;border-radius:99px;padding:3px 6px}
+.pack{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(6,2,3,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pack[hidden]{display:none}
+.pkbox{display:flex;flex-direction:column;align-items:center;gap:18px;padding:16px;max-width:100vw}
+.pk{width:190px;height:260px;border-radius:10px;background:linear-gradient(160deg,#c4122c,#5a0812 60%,#1a0406);border:2px solid #ffb43a;box-shadow:0 0 40px rgba(255,43,61,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;cursor:pointer;animation:pkshake 1s ease-in-out infinite}
+.pk span{font:700 13px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.2em}.pk b{font:900 34px/0.95 "Big Shoulders Display",Impact,sans-serif;color:#ffd23a}.pk i{font:600 13px/1 "Instrument Sans",system-ui,sans-serif;font-style:normal;opacity:.85}
+.pk.tear{animation:pktear .55s ease-in forwards}
+@keyframes pkshake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
+@keyframes pktear{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(.2) rotate(-25deg);opacity:0}}
+.pkcards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fc{width:min(28vw,170px);aspect-ratio:300/420;perspective:900px;position:relative}
+.fci{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden}
+.fcb.back{background:radial-gradient(circle at 50% 45%,#5a0812,#1a0406 70%);border:2px solid #ffb43a;display:grid;place-items:center}
+.fcb.back img{width:62%;opacity:.9}
+.fcb.front{transform:rotateY(180deg)}.fcb.front img{width:100%;height:100%;display:block}
+.fc .tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font:800 12px/1 "Instrument Sans",system-ui,sans-serif;padding:5px 9px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s .5s}
+.fc.flip .tag{opacity:1}.fc .tag.new{background:#ffd23a;color:#1a0406}.fc .tag.dup{background:rgba(255,255,255,.85);color:#1a0406}
+.fc.gold.flip{filter:drop-shadow(0 0 18px rgba(255,200,60,.8))}
+.pkok{font:700 15px/1 "Instrument Sans",system-ui,sans-serif;background:#d81f33;color:#fff;border:0;border-radius:999px;padding:14px 22px;cursor:pointer}
+.pkok[hidden]{display:none}
+.pkhint{color:rgba(243,235,227,.8);font:500 14px/1.3 "Instrument Sans",system-ui,sans-serif;margin:0;text-align:center}
+.cbig{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(6,2,3,.85);cursor:zoom-out}
+.cbig[hidden]{display:none}.cbig img{width:min(78vw,340px);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .taqbal{display:flex;gap:10px;margin:4px 0 12px;font:700 16px/1 "Instrument Sans",system-ui,sans-serif}
 .taqbal span{border:1px solid var(--panel-line);border-radius:999px;padding:9px 13px}
 .taqbuy{display:flex;flex-direction:column;gap:8px}
@@ -340,6 +375,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <aside class="menu" id="menu" aria-label="Cartelera">
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
   <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
+  <button type="button" class="tbopen" id="albOpenMenu"><span aria-hidden="true">📒</span><span>Álbum de cromos<small id="albMenuSub">Abre sobres y completa la colección</small></span></button>
   <button type="button" class="tbopen" id="tbOpenMenu"><span aria-hidden="true">📌</span><span>Tablón de los fans<small>Lee y deja tu mensaje sobre Optix Studio</small></span></button>
   <div id="cartelera"></div>
   <div class="qsel"><h3>Calidad gráfica</h3><div class="qbtns" role="radiogroup" aria-label="Calidad gráfica"><button type="button" role="radio" data-q="auto">Automática</button><button type="button" role="radio" data-q="alta">Alta</button><button type="button" role="radio" data-q="media">Media</button><button type="button" role="radio" data-q="baja">Baja</button></div><p class="qnote" id="qnote"></p><div class="qbtns fsrow" id="fsRow" hidden><button type="button" id="fsMenu">⤢ Pantalla completa en horizontal</button></div></div>
@@ -362,11 +398,22 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
   <div class="taqbal" aria-live="polite"><span>💵 <b id="taqD">0</b> $</span><span>🎟️ <b id="taqT">0</b> tickets</span></div>
   <div class="taqbuy"><button type="button" data-n="1" data-c="2">1 ticket <b>2 $</b></button><button type="button" data-n="3" data-c="5">3 tickets <b>5 $</b></button><button type="button" data-n="6" data-c="9">6 tickets <b>9 $</b></button></div>
   <p class="tbmsg" id="taqMsg" role="status" aria-live="polite"></p>
+  <button type="button" class="tbopen" id="taqAlb" style="margin-top:12px"><span aria-hidden="true">📒</span><span>Álbum de cromos<small>Un sobre de 3 cromos cuesta 1 ticket</small></span></button>
   <p class="taqnote">¿Sin dólares? Gánalos en la caseta de Globos Optix, en el vestíbulo.</p>
   <button type="button" class="tbopen" id="taqCart" style="margin-top:14px"><span aria-hidden="true">🎬</span><span>Ver la cartelera<small>Elige un tráiler para la sala</small></span></button>
 </aside>
 <div class="ghud" id="ghud" role="status" aria-live="polite"><span id="gTxt">🎯 Globos Optix</span><span class="gd" id="gDarts" aria-label="Dardos">➶➶➶</span><span id="gWon">+0 $</span><button type="button" class="go" id="gAgain" hidden>Otra ronda</button><button type="button" id="gExit">Salir</button></div>
 <button type="button" class="wallet" id="wallet" aria-label="Monedero"><span id="wDs">💵 <b id="wD">0</b></span><span id="wTs">🎟️ <b id="wT">0</b></span></button>
+<aside class="menu tablon" id="album" aria-label="Álbum de cromos">
+  <div class="mh"><h2>Álbum</h2><button class="x" id="albClose" type="button" aria-label="Cerrar el álbum">✕</button></div>
+  <p class="ms">Colecciona los cromos del Universo Optix. Cada sobre trae 3 cromos: carteles, escenas y los dorados de cada saga.</p>
+  <div class="albtop"><span id="albCount">0 / 0</span><div class="albbar"><i id="albBar"></i></div></div>
+  <div class="albact"><button type="button" class="go" id="albOpen">Abrir sobre · 1 🎟️</button><button type="button" id="albSell">Cambiar repetidos</button></div>
+  <p class="tbmsg" id="albMsg" role="status" aria-live="polite"></p>
+  <div id="albBody"></div>
+</aside>
+<div class="pack" id="pack" hidden role="dialog" aria-label="Sobre de cromos"><div class="pkbox"><div class="pk" id="pk" role="button" tabindex="0" aria-label="Abrir el sobre"><span>UNIVERSO OPTIX</span><b>SOBRE DE<br>CROMOS</b><i>3 cromos · toca para abrir</i></div><div class="pkcards" id="pkCards"></div><p class="pkhint" id="pkHint"></p><button type="button" class="pkok" id="pkOk" hidden>Guardar en el álbum</button></div></div>
+<div class="cbig" id="cbig" hidden><img id="cbigImg" alt=""></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
@@ -429,7 +476,7 @@ if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la s
 let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');
-  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else if(id==='taq')setTimeout(()=>$('taqClose').focus(),30);else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
+  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else if(id==='taq'||id==='album')setTimeout(()=>$(id==='taq'?'taqClose':'albClose').focus(),30);else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
 function closeMenu(){if(!menuOpen)return;menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');document.body.classList.remove('panel-open');$('menuBtn').setAttribute('aria-expanded','false')}
 $('menuBtn').addEventListener('click',()=>menuOpen?closeMenu():openMenu());
 $('menuClose').addEventListener('click',()=>{closeMenu();$('menuBtn').focus()});
@@ -439,6 +486,8 @@ $('skipBtn').addEventListener('click',()=>enterSala());
 $('corrSound').addEventListener('click',()=>$('soundBtn').click());
 $('backBtn').addEventListener('click',()=>backToCorridor());
 addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('cbig').hidden){$('cbig').hidden=true;return}
+  if(e.key==='Escape'&&!$('pack').hidden){if(!$('pkOk').hidden)closePack();return}
   if(e.key==='Escape'&&mode==='game'&&!menuOpen){gameExit();return}
   if(e.key==='Escape'){if(menuOpen){const p=menuPanel;closeMenu();if(p==='menu')$('menuBtn').focus()}else exitSala();return}
   if(mode!=='corridor'||menuOpen)return;
@@ -899,11 +948,68 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');c
 const WAL_K='optix-monedero';let wallet={d:5,t:0};
 try{const w=JSON.parse(localStorage.getItem(WAL_K)||'null');if(w&&Number.isFinite(w.d)&&Number.isFinite(w.t))wallet={d:Math.max(0,w.d|0),t:Math.max(0,w.t|0)}}catch(e){}
 function renderWallet(which){$('wD').textContent=wallet.d;$('wT').textContent=wallet.t;$('taqD').textContent=wallet.d;$('taqT').textContent=wallet.t;
-  document.querySelectorAll('.taqbuy button').forEach(b=>b.disabled=wallet.d<+b.dataset.c);
+  document.querySelectorAll('.taqbuy button').forEach(b=>b.disabled=wallet.d<+b.dataset.c);const ao=$('albOpen');if(ao)ao.disabled=wallet.t<1;
   if(which){const el=$(which==='d'?'wDs':'wTs');el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),220)}}
 function saveWallet(which){try{localStorage.setItem(WAL_K,JSON.stringify(wallet))}catch(e){}renderWallet(which)}
 function addDollars(n){wallet.d+=n;saveWallet('d');if(AU.on&&n>0)for(let i=0;i<Math.min(6,n);i++)setTimeout(()=>noiseHit(4200+Math.random()*800,'bandpass',.04,.16),i*70)}
 function spendTicket(what){if(wallet.t<1){toast(`🎟️ ${what} cuesta 1 ticket. Cámbialo en la taquilla`);return false}wallet.t--;saveWallet('t');return true}
+/* ---- álbum de cromos ---- */
+const SAGAS=[...new Set(FILMS.map(f=>f.saga))];
+const CROMOS=[];
+FILMS.forEach(f=>{CROMOS.push({id:'c-'+f.id,f,saga:f.saga,kind:'Cartel',rar:'comun',img:f.poster,title:f.full||f.title});CROMOS.push({id:'e-'+f.id,f,saga:f.saga,kind:'Escena',rar:'rara',img:f.still,title:f.full||f.title})});
+SAGAS.forEach(sg=>{const f=FILMS.find(x=>x.saga===sg);CROMOS.push({id:'h-'+sg,f,saga:sg,kind:'Dorado',rar:'dorado',img:f.poster,title:sg})});
+CROMOS.push({id:'secreto',saga:'Especiales',kind:'Secreto',rar:'secreto',img:'media/optix-logo-alpha.webp',title:'Universo Optix'});
+CROMOS.forEach((c,i)=>c.n=i+1);
+const ALB_K='optix-album';let album={};try{album=JSON.parse(localStorage.getItem(ALB_K)||'{}')||{}}catch(e){album={}}
+const saveAlbum=()=>{try{localStorage.setItem(ALB_K,JSON.stringify(album))}catch(e){}};
+const cImgs={},cURL={};
+function cImg(src){if(!cImgs[src]){const im=new Image();im.src=src;cImgs[src]=new Promise(r=>{im.onload=()=>r(im);im.onerror=()=>r(null)})}return cImgs[src]}
+async function cardURL(c,owned){const k=c.id+(owned?'1':'0');if(cURL[k])return cURL[k];
+  const W=300,H=420,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const R={comun:['#f3ebdc','#c4122c','#1a0a0c'],rara:['#dfe8f5','#2f6fd8','#0c1a2e'],dorado:['#ffe7a0','#c99a1a','#3a2600'],secreto:['#1a0406','#ff2b3d','#ffe0e4']}[c.rar];
+  const rr=(x0,y0,w,h,r)=>{x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath()};
+  if(!owned){x.fillStyle='#2a1a1c';rr(0,0,W,H,16);x.fill();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=4;x.setLineDash([10,8]);rr(8,8,W-16,H-16,12);x.stroke();x.setLineDash([]);
+    x.fillStyle='rgba(255,255,255,.28)';x.textAlign='center';x.textBaseline='middle';x.font='900 120px "Big Shoulders Display",Impact,sans-serif';x.fillText('?',W/2,H/2-20);x.font='800 36px "Big Shoulders Display",Impact,sans-serif';x.fillText('#'+String(c.n).padStart(2,'0'),W/2,H-60)}
+  else{
+    if(c.rar==='dorado'){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fff3c0');g.addColorStop(.35,'#d8a520');g.addColorStop(.6,'#fff0a8');g.addColorStop(1,'#a87808');x.fillStyle=g}else x.fillStyle=R[1];
+    rr(0,0,W,H,16);x.fill();x.fillStyle=R[0];rr(12,12,W-24,H-24,10);x.fill();
+    const im=await cImg(c.img);const ix=22,iy=22,iw=W-44,ih=270;x.save();rr(ix,iy,iw,ih,6);x.clip();x.fillStyle=c.rar==='secreto'?'#000':'#222';x.fillRect(ix,iy,iw,ih);
+    if(im){if(c.rar==='secreto'){const s2=Math.min(iw,ih)*.86;x.drawImage(im,ix+(iw-s2)/2,iy+(ih-s2)/2,s2,s2)}else{const ar=im.width/im.height,tr=iw/ih;let sw=im.width,sh=im.height,ox=0,oy=0;if(ar>tr){sw=im.height*tr;ox=(im.width-sw)/2}else{sh=im.width/tr;oy=(im.height-sh)/2}x.drawImage(im,ox,oy,sw,sh,ix,iy,iw,ih)}}
+    if(c.rar==='dorado'||c.rar==='secreto'){const g2=x.createLinearGradient(ix,iy,ix+iw,iy+ih);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(.45,'rgba(255,255,255,.28)');g2.addColorStop(.55,'rgba(255,240,180,.05)');g2.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g2;x.fillRect(ix,iy,iw,ih)}
+    x.restore();x.fillStyle=R[2];x.textAlign='left';x.textBaseline='alphabetic';
+    x.font='800 30px "Big Shoulders Display",Impact,sans-serif';let t=c.title;while(x.measureText(t).width>W-90&&t.length>3)t=t.slice(0,-2)+'…';x.fillText(t,24,iy+ih+40);
+    x.font='600 17px "Instrument Sans",system-ui,sans-serif';x.globalAlpha=.8;x.fillText(c.rar==='secreto'?'Cromo secreto':(c.kind+(c.f?' · '+c.f.year:'')),24,iy+ih+66);x.globalAlpha=1;
+    x.textAlign='right';x.font='900 30px "Big Shoulders Display",Impact,sans-serif';x.fillStyle=R[1];x.fillText('#'+String(c.n).padStart(2,'0'),W-24,iy+ih+40);
+    x.font='16px system-ui';x.fillText({comun:'★',rara:'★★',dorado:'★★★',secreto:'♦'}[c.rar],W-24,iy+ih+66)}
+  return cURL[k]=cv.toDataURL('image/webp',.86)}
+function albumStats(){const have=CROMOS.filter(c=>album[c.id]>0).length,dups=CROMOS.reduce((a,c)=>a+Math.max(0,(album[c.id]||0)-1),0);return{have,dups,total:CROMOS.length}}
+async function renderAlbum(){const st=albumStats();$('albCount').textContent=`${st.have} / ${st.total}`;$('albBar').style.width=(100*st.have/st.total)+'%';
+  $('albMenuSub').textContent=st.have?`Llevas ${st.have} de ${st.total} cromos`:'Abre sobres y completa la colección';
+  $('albOpen').disabled=wallet.t<1;$('albSell').disabled=st.dups<2;$('albSell').textContent=st.dups>=2?`Cambiar ${st.dups-st.dups%2} repetidos · +${Math.floor(st.dups/2)} $`:'Cambiar repetidos (2 = 1 $)';
+  if(!$('album').classList.contains('open'))return;
+  const body=$('albBody');body.textContent='';
+  for(const sg of SAGAS.concat(['Especiales'])){const list=CROMOS.filter(c=>c.saga===sg);if(!list.length)continue;
+    const h=document.createElement('p');h.className='albsec';h.textContent=sg;const gr=document.createElement('div');gr.className='albgrid';body.append(h,gr);
+    for(const c of list){const b=document.createElement('button');b.type='button';b.className='slot';const own=(album[c.id]||0)>0;b.setAttribute('aria-label',own?`${c.title}, ${c.kind}`:`Cromo ${c.n} sin conseguir`);
+      const im=document.createElement('img');im.alt='';b.append(im);if((album[c.id]||0)>1){const n=document.createElement('span');n.className='cnt';n.textContent='×'+album[c.id];b.append(n)}
+      gr.append(b);cardURL(c,own).then(u=>im.src=u);if(own)b.addEventListener('click',async()=>{$('cbigImg').src=await cardURL(c,true);$('cbig').hidden=false})}}}
+function rollCromo(){const q=Math.random(),rar=q<.05?'dorado':q<.32?'rara':'comun';const pool=CROMOS.filter(c=>c.rar===rar);return pool[Math.floor(Math.random()*pool.length)]}
+let packCards=null;
+async function openPack(){if(!spendTicket('Un sobre de cromos'))return renderAlbum();
+  packCards=[rollCromo(),rollCromo(),rollCromo()];const res=packCards.map(c=>({c,isNew:!(album[c.id]>0)}));packCards.forEach(c=>album[c.id]=(album[c.id]||0)+1);saveAlbum();
+  const pk=$('pk');pk.classList.remove('tear');pk.hidden=false;$('pkCards').textContent='';$('pkOk').hidden=true;$('pkHint').textContent='';$('pack').hidden=false;pk.focus();
+  const back=document.createElement('img');back.src='media/optix-logo-alpha.webp';
+  const els=await Promise.all(res.map(async r=>{const d2=document.createElement('div');d2.className='fc'+(r.c.rar==='dorado'?' gold':'');d2.innerHTML='<div class="fci"><div class="fcb back"></div><div class="fcb front"><img alt=""></div></div>';
+    d2.querySelector('.back').append(back.cloneNode());d2.querySelector('.front img').src=await cardURL(r.c,true);d2.querySelector('.front img').alt=r.c.title;
+    const tg=document.createElement('span');tg.className='tag '+(r.isNew?'new':'dup');tg.textContent=r.isNew?(r.c.rar==='dorado'?'★ ¡DORADO NUEVO!':'¡NUEVO!'):'Repetido';d2.append(tg);return d2}));
+  const go=()=>{if(pk.classList.contains('tear'))return;pk.classList.add('tear');if(AU.on){noiseHit(1800,'bandpass',.35,.35,600)}
+    setTimeout(()=>{pk.hidden=true;els.forEach(e=>$('pkCards').append(e));els.forEach((e,i)=>setTimeout(()=>{e.classList.add('flip');if(AU.on)noiseHit(res[i].c.rar==='dorado'?5200:2600,'bandpass',.12,.25)},350+i*650));
+      setTimeout(()=>{const nn=res.filter(r=>r.isNew).length;$('pkHint').textContent=nn?`${nn} cromo${nn>1?'s':''} nuevo${nn>1?'s':''} para tu álbum`:'Todos repetidos… ¡cámbialos por dólares!';$('pkOk').hidden=false;$('pkOk').focus()},350+3*650)},520)};
+  pk.onclick=go;pk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function closePack(){$('pack').hidden=true;renderAlbum()}
+function sellDups(){let n=albumStats().dups;n-=n%2;if(n<2)return;let left=n;for(const c of CROMOS){while(left>0&&(album[c.id]||0)>1){album[c.id]--;left--}}saveAlbum();addDollars(n/2);
+  $('albMsg').className='tbmsg';$('albMsg').textContent=`Has cambiado ${n} repetidos por ${n/2} $`;renderAlbum()}
+function openAlbum(){openMenu('album');$('albMsg').textContent='';renderAlbum()}
 let popBurst=0;
 function doAction(a){
   if(a==='booth'){openMenu('taq');renderWallet()}
@@ -2078,6 +2184,10 @@ $('rotNo').addEventListener('click',()=>hideRot(true));
 (portrait.addEventListener?portrait.addEventListener('change',()=>{if(!portrait.matches)hideRot(false)}):portrait.addListener(()=>{if(!portrait.matches)hideRot(false)}));
 /* ---------- Globos Optix: botones ---------- */
 $('gExit').addEventListener('click',gameExit);$('gAgain').addEventListener('click',gameRound);
+/* ---------- Álbum ---------- */
+$('albClose').addEventListener('click',closeMenu);$('albOpenMenu').addEventListener('click',openAlbum);$('taqAlb').addEventListener('click',openAlbum);
+$('albOpen').addEventListener('click',openPack);$('albSell').addEventListener('click',sellDups);$('pkOk').addEventListener('click',closePack);
+$('cbig').addEventListener('click',()=>$('cbig').hidden=true);
 /* ---------- Taquilla ---------- */
 $('taqClose').addEventListener('click',closeMenu);$('taqCart').addEventListener('click',()=>openMenu('menu'));
 $('wallet').addEventListener('click',()=>{openMenu('taq');renderWallet()});
