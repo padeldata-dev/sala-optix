@@ -835,7 +835,8 @@ for(const sd of[-1,1])for(let i=0;i<5;i++){const z=LZ0+1.2+i*1.7,x=sd*1.65;POSTS
   const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.95,10),brassMat);post.position.set(x,FY+.475,z);scene.add(post);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.04,18),brassMat);base.position.set(x,FY+.02,z);scene.add(base);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),brassMat);knob.position.set(x,FY+.97,z);scene.add(knob);
-  if(i>0){const z0=z-1.7,pts=[];for(let k=0;k<=12;k++){const t=k/12;pts.push(new THREE.Vector3(x,FY+.9-Math.sin(t*Math.PI)*.2,z0+1.7*t))}
+  if(i>0&&!(sd===1&&i===1)){const z0=z-1.7,pts=[];   /* hueco a la derecha para llegar al tablón */
+    for(let k=0;k<=12;k++){const t=k/12;pts.push(new THREE.Vector3(x,FY+.9-Math.sin(t*Math.PI)*.2,z0+1.7*t))}
     const rope=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.025,6,false),ropeMat);scene.add(rope)}}
 
 /* «Hoy en cartel»: cuatro pósters en las paredes del fondo del vestíbulo */
@@ -896,7 +897,7 @@ function updateHeld(t,dt){
 }
 
 /* ---- tragaperras: tira de la palanca y la máquina elige qué película se proyecta ---- */
-const slotG=new THREE.Group();slotG.position.set(-3.1,FY,LZ0+7.6);slotG.rotation.y=.55;scene.add(slotG);
+const slotG=new THREE.Group();slotG.position.set(5.45,FY,LZ0+9.25);slotG.rotation.y=-Math.PI/2;scene.add(slotG);
 const lacq=new THREE.MeshStandardMaterial({color:0x9a0f1e,roughness:.3,metalness:.25});
 const sBase=new THREE.Mesh(new THREE.BoxGeometry(.86,1.0,.7),lacq);sBase.position.y=.5;slotG.add(sBase);
 const sHead=new THREE.Mesh(new THREE.BoxGeometry(.86,.95,.56),lacq);sHead.position.set(0,1.47,-.07);slotG.add(sHead);
@@ -957,9 +958,9 @@ function updateSlot(t,dt){
     const cell=Math.floor(r.p);if(cell!==r.last){r.last=cell;if(r.st&&AU.on&&Math.random()<.6)noiseHit(3200,'bandpass',.018,.12)}
     const pm=((r.p%RN)+RN)%RN;r.tex.offset.y=1-(pm+.5)/RN-REP/2});
   if(slotSpin&&allStop){slotSpin=false;slotWinT=t;slotDing();const f=slotWin;
-    toast(`🎰 ¡Te ha tocado ${f.full}! Pasa a la sala…`);setTimeout(()=>{if(mode!=='play')play(f)},2200)}
+    toast(`🎰 ¡Premio! Ha salido ${f.full}`)}
   /* bombillas: persecución mientras gira, parpadeo al ganar, suave en reposo */
-  const win=t-slotWinT<2.2;
+  const win=t-slotWinT<3.5;
   for(let i=0;i<SB.length;i++){let k;if(slotSpin)k=((i+Math.floor(t*14))%3===0)?1:.15;else if(win)k=Math.floor(t*8)%2?1:.1;else k=.55+.45*Math.sin(t*2+i*.7);
     sBulbs.setColorAt(i,sCol.setRGB(2.2*k,1.7*k,1.0*k))}
   sBulbs.instanceColor.needsUpdate=true;payline.material.opacity=win&&Math.floor(t*8)%2?1:.75;
@@ -2007,7 +2008,7 @@ function requestLock(){
 document.addEventListener('pointerlockerror',()=>{lockFail++});
 const SEAT_DEFAULT={pos:POSE.seat.pos.clone(),look:POSE.seat.look.clone()};
 const tmpV=new THREE.Vector3();
-const LOBBY_BLOCKS=[[-3.7,-2.5,LZ0+7.0,LZ0+8.2],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
+const LOBBY_BLOCKS=[[4.85,6.2,LZ0+8.75,LZ0+9.75],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
 function walkable(x,z){
   if(z>LZ0-.4){                                                     /* vestíbulo */
     if(z<LZ0+.3)return Math.abs(x)<=CW/2-.35;
