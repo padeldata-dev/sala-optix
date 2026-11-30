@@ -192,6 +192,7 @@ body.playing #exploreBtn{display:none}
   .xpanel{font-size:13px}
 }
 @media (max-width:430px){
+  body.canfs .top .fsTop{display:none}
   .brand{display:none}
   .top .right{gap:8px}
   .menuBtn{padding:9px 12px;font-size:13px}
@@ -210,6 +211,19 @@ body.playing #exploreBtn{display:none}
 .qbtns button[aria-checked="true"]{background:var(--panel-ink);color:var(--panel);border-color:var(--panel-ink)}
 .qbtns button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .qnote{font-size:13.5px;font-weight:500;line-height:1.45;color:var(--panel-muted);margin:10px 0 0}
+.fsTop{display:none;width:38px;padding:0!important;height:36px;font-size:17px!important}
+body.canfs .fsTop{display:inline-block}
+.rotcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(320px,calc(100vw - 40px));background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel-line);border-radius:14px;padding:22px 20px 18px;text-align:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.5);transition:opacity .4s}
+.rotcard[hidden]{display:none}
+.rotcard .ri{font-size:38px;line-height:1;display:inline-block;animation:rotph 2.4s ease-in-out infinite}
+@keyframes rotph{0%,30%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.rotcard .rt{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:800;font-size:30px;line-height:1;margin:12px 0 6px}
+.rotcard .rs{font-size:14.5px;font-weight:500;line-height:1.45;color:var(--panel-muted);margin:0 0 14px}
+.rotcard .rb{display:flex;flex-direction:column;gap:8px}
+.rotcard .rb button{font:600 15px/1 "Instrument Sans",system-ui,sans-serif;border-radius:999px;padding:13px 16px;cursor:pointer;border:1px solid var(--panel-line);background:transparent;color:var(--panel-ink)}
+.rotcard .rb .go{background:#d81f33;border-color:#d81f33;color:#fff}
+@media (prefers-reduced-motion:reduce){.rotcard .ri{animation:none}}
+.fsrow{margin-top:14px}
 /* móvil en horizontal: todo más compacto para que se vea la escena */
 @media (orientation:landscape) and (max-height:520px){
   .top{padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
@@ -245,7 +259,7 @@ body.playing #exploreBtn{display:none}
 
 <header class="top">
   <div class="brand">Optix Studio <span>Universo Optix</span></div>
-  <div class="right"><div class="hint" id="hint"></div><button class="menuBtn" id="exploreBtn" type="button" aria-pressed="false">Explorar</button><button class="menuBtn" id="soundBtn" type="button" aria-pressed="false">Activar sonido</button><button class="menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Cartelera</button></div>
+  <div class="right"><div class="hint" id="hint"></div><button class="menuBtn" id="exploreBtn" type="button" aria-pressed="false">Explorar</button><button class="menuBtn" id="soundBtn" type="button" aria-pressed="false">Activar sonido</button><button class="menuBtn fsTop" id="fsTop" type="button" aria-label="Pantalla completa" title="Pantalla completa">⤢</button><button class="menuBtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Cartelera</button></div>
 </header>
 
 <section class="corr" id="corr">
@@ -275,10 +289,11 @@ body.playing #exploreBtn{display:none}
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
   <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
   <div id="cartelera"></div>
-  <div class="qsel"><h3>Calidad gráfica</h3><div class="qbtns" role="radiogroup" aria-label="Calidad gráfica"><button type="button" role="radio" data-q="auto">Automática</button><button type="button" role="radio" data-q="alta">Alta</button><button type="button" role="radio" data-q="media">Media</button><button type="button" role="radio" data-q="baja">Baja</button></div><p class="qnote" id="qnote"></p></div>
+  <div class="qsel"><h3>Calidad gráfica</h3><div class="qbtns" role="radiogroup" aria-label="Calidad gráfica"><button type="button" role="radio" data-q="auto">Automática</button><button type="button" role="radio" data-q="alta">Alta</button><button type="button" role="radio" data-q="media">Media</button><button type="button" role="radio" data-q="baja">Baja</button></div><p class="qnote" id="qnote"></p><div class="qbtns fsrow" id="fsRow" hidden><button type="button" id="fsMenu">⤢ Pantalla completa en horizontal</button></div></div>
 </aside>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
 <div id="cross" aria-hidden="true"></div><div id="crossTip" aria-live="polite"></div>
 <div class="xpanel" id="lockMsg">Haz clic para mirar con el ratón<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado</small></div>
 <div class="xpanel" id="xhelp"></div>
@@ -1640,11 +1655,27 @@ qbtns.forEach(b=>b.addEventListener('click',()=>{qPref=b.dataset.q;try{localStor
   const t=qPref==='auto'?qAutoTier:qPref;if(t!==Q)setQuality(t);else updateQUI()}));
 updateQUI();
 /* pantalla completa y horizontal en móvil (donde el navegador lo permite) */
-const fsBtn=$('fsBtn');
-if(touch&&document.documentElement.requestFullscreen&&document.fullscreenEnabled){fsBtn.hidden=false;
-  fsBtn.addEventListener('click',()=>{if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
-    document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})});
-  document.addEventListener('fullscreenchange',()=>{fsBtn.textContent=document.fullscreenElement?'Salir de pantalla completa':'⤢ Pantalla completa'})}
+const fsBtn=$('fsBtn'),de=document.documentElement;
+const fsReq=de.requestFullscreen||de.webkitRequestFullscreen,canFS=touch&&!!fsReq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function goFS(){
+  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  try{const p=fsReq.call(de,{navigationUI:'hide'});const lock=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};
+    if(p&&p.then)p.then(lock).catch(()=>{});else setTimeout(lock,300)}catch(e){}}
+function fsLabel(){const on=!!fsEl();fsBtn.textContent=on?'Salir de pantalla completa':'⤢ Pantalla completa';$('fsMenu').textContent=on?'Salir de pantalla completa':'⤢ Pantalla completa en horizontal';$('fsTop').setAttribute('aria-pressed',String(on))}
+if(canFS){$('fsRow').hidden=false;document.body.classList.add('canfs');
+  [fsBtn,$('fsMenu'),$('fsTop')].forEach(b=>b.addEventListener('click',goFS));
+  document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel)}
+/* al abrir en el móvil en vertical: invitación a ponerlo en horizontal */
+const rotCard=$('rotCard'),portrait=matchMedia('(orientation:portrait)');
+function hideRot(remember){rotCard.hidden=true;if(remember)try{localStorage.setItem('sala-rot','1')}catch(e){}}
+function showRot(){let seen=null;try{seen=localStorage.getItem('sala-rot')}catch(e){}
+  if(!touch||!portrait.matches||seen||fsEl())return;
+  $('rotS').textContent=canFS?'Pulsa el botón y la sala ocupará toda la pantalla, en horizontal.':'Gira el móvil para ver la sala en grande. Si no gira, quita el bloqueo de rotación.';
+  $('rotGo').hidden=!canFS;$('rotNo').textContent=canFS?'Seguir así':'Entendido';rotCard.hidden=false}
+$('rotGo').addEventListener('click',()=>{hideRot(false);goFS()});
+$('rotNo').addEventListener('click',()=>hideRot(true));
+(portrait.addEventListener?portrait.addEventListener('change',()=>{if(!portrait.matches)hideRot(false)}):portrait.addListener(()=>{if(!portrait.matches)hideRot(false)}));
 const soundBtn=$('soundBtn');
 let userMuted=false;
 function setSound(on){
@@ -2037,7 +2068,7 @@ function frame(){
     else if(avg<1/57){if(++goodRuns>=4&&prScale<1&&time-lastDrop>20){prScale=Math.min(1,prScale+.15);applyPR();goodRuns=0}}else goodRuns=0;
     fpsAcc=fpsN=0}}
   if(first&&(texPending<=0||time>6)&&(reduceMotion||performance.now()-T0>2900)){first=false;const L=$('loader');$('lbarI').style.width='100%';$('lmsg').textContent='Adelante';
-    setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180)},350);setTimeout(()=>L.classList.add('done'),reduceMotion?400:1900)}
+    setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180)},350);setTimeout(()=>{L.classList.add('done');showRot()},reduceMotion?400:1900)}
   requestAnimationFrame(frame);
 }
 function worldUVs(){
