@@ -898,7 +898,7 @@ const lWallMat=new THREE.MeshStandardMaterial({color:0x2e181a,map:wallTex,normal
 for(const sd of[-1,1]){const w=plane(LD,LH,lWallMat);w.rotation.y=-sd*Math.PI/2;w.position.set(sd*LW/2,FY+LH/2,(LZ0+LZ1)/2);scene.add(w);
   const wn=new THREE.Mesh(new THREE.BoxGeometry(.05,1.1,LD),woodMat);wn.position.set(sd*(LW/2-.025),FY+.55,(LZ0+LZ1)/2);scene.add(wn);
   const rl=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,LD),brassMat);rl.position.set(sd*(LW/2-.04),FY+1.12,(LZ0+LZ1)/2);scene.add(rl)}
-const TD_W=HX*2+.12,TD_H=2.1;
+const TD_W=HX*2+.12,TD_H=2.1,CL2=8;   /* CL2: largo del pasadizo oscuro antes de la escalera */
 const lbShape=new THREE.Shape([new THREE.Vector2(-LW/2,0),new THREE.Vector2(LW/2,0),new THREE.Vector2(LW/2,LH),new THREE.Vector2(-LW/2,LH)]);
 lbShape.holes.push(new THREE.Path([new THREE.Vector2(-TD_W/2,0),new THREE.Vector2(-TD_W/2,TD_H),new THREE.Vector2(TD_W/2,TD_H),new THREE.Vector2(TD_W/2,0)].reverse()));
 const lbG=new THREE.ShapeGeometry(lbShape);{const p=lbG.attributes.position,uv=lbG.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+LW/2)/LW,p.getY(i)/LH);uv.needsUpdate=true}
@@ -1597,22 +1597,17 @@ function updateMaking(t){if(!MK_IN(camera.position.x,camera.position.z))return;i
 /* ---- el sótano: compuerta secreta bajo el neón de Optix Studio ---- */
 const BSM={open:false,below:false,anim:0,first:true,drone:null,nextDrip:0,fog0:null};try{BSM.first=!localStorage.getItem('optix-sotano')}catch(e){}
 bigLogo.userData.action='logo';lobbyTargets.push(bigLogo);
-const doorTex=canvasTex(256,(x,w)=>{x.fillStyle='#2a1c16';x.fillRect(0,0,w,w);
-  for(let i=0;i<500;i++){x.fillStyle=`rgba(${Math.random()<.5?'90,40,20':'10,6,4'},${Math.random()*.25})`;x.fillRect(Math.random()*w,Math.random()*w,2+Math.random()*6,1+Math.random()*3)}
-  x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=5;for(const y of[.06,.5,.94]){x.beginPath();x.moveTo(0,y*w);x.lineTo(w,y*w);x.stroke()}
-  x.fillStyle='#6a5a48';for(const y of[.06,.5,.94])for(let i=0;i<7;i++){x.beginPath();x.arc(14+i*(w-28)/6,y*w,4,0,7);x.fill()}
-  x.save();x.translate(w/2,w*.28);x.rotate(-.05);x.fillStyle='rgba(200,180,150,.28)';x.font='800 30px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('PRIVADO',0,0);x.restore()});
-const doorFrame=new THREE.Group();doorFrame.position.set(0,FY,LZ1);scene.add(doorFrame);
-for(const sx of[-1,1]){const j=new THREE.Mesh(new THREE.BoxGeometry(.12,TD_H+.08,.16),woodMat);j.position.set(sx*(TD_W/2+.06),(TD_H+.08)/2,-.06);doorFrame.add(j)}
-{const hd=new THREE.Mesh(new THREE.BoxGeometry(TD_W+.36,.14,.18),woodMat);hd.position.set(0,TD_H+.07,-.07);doorFrame.add(hd)}
-const trapDoor=new THREE.Mesh(new THREE.PlaneGeometry(TD_W,TD_H),new THREE.MeshStandardMaterial({map:doorTex,roughness:.75,metalness:.2}));trapDoor.rotation.y=Math.PI;trapDoor.position.set(0,FY+TD_H/2,LZ1-.03);scene.add(trapDoor);
-trapDoor.userData.action='logo';lobbyTargets.push(trapDoor);
+
+/* el trozo de pared bajo el neón: idéntico a la pared; al abrirse se hunde en el suelo */
+const trapDoor=new THREE.Mesh(new THREE.PlaneGeometry(TD_W,TD_H),lWallMat);
+{const p=trapDoor.geometry.attributes.position,uv=trapDoor.geometry.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+LW/2)/LW,(p.getY(i)+TD_H/2)/LH);uv.needsUpdate=true}
+trapDoor.rotation.y=Math.PI;trapDoor.position.set(0,FY+TD_H/2,LZ1);scene.add(trapDoor);
 const trapHole=new THREE.Mesh(new THREE.PlaneGeometry(TD_W,TD_H),new THREE.MeshBasicMaterial({visible:false}));trapHole.rotation.y=Math.PI;trapHole.position.set(0,FY+TD_H/2,LZ1-.05);scene.add(trapHole);
 trapHole.userData.action='basement';
-const bsRoot=new THREE.Group();bsRoot.position.set(0,0,HZ1+LZ1);bsRoot.rotation.y=Math.PI;scene.add(bsRoot);
+const bsRoot=new THREE.Group();bsRoot.position.set(0,0,HZ1+LZ1+CL2);bsRoot.rotation.y=Math.PI;scene.add(bsRoot);
 const bsG=new THREE.Group();bsG.visible=false;bsRoot.add(bsG);
 /* del mundo a las coordenadas «antiguas» del sótano */
-const toB=(x,z)=>[-x,HZ1+LZ1-z];
+const toB=(x,z)=>[-x,HZ1+LZ1+CL2-z];
 /* materiales «horneados» del sótano: la bombilla parpadeante los oscurece a la vez */
 const BMATS=[];const bm=(o)=>{const m=new THREE.MeshBasicMaterial(o);m.color.convertSRGBToLinear();m.userData.base=m.color.clone();BMATS.push(m);return m};
 const stoneT=new THREE.TextureLoader().load('media/tex/room_stone.webp');stoneT.encoding=THREE.sRGBEncoding;stoneT.wrapS=stoneT.wrapT=THREE.RepeatWrapping;
@@ -1630,8 +1625,19 @@ for(const sx of[-1,1])bwall(BW/2-HX-.06,BH,sx*(HX+.06+(BW/2-HX-.06)/2),BASE_Y+BH
 const SL=HZ1+.3-STZ0;bwall(SL,BH,-HX-.06,BASE_Y+BH/2,(STZ0+HZ1+.3)/2,Math.PI/2,0x9a9a88);bwall(SL,BH,HX+.06,BASE_Y+BH/2,(STZ0+HZ1+.3)/2,-Math.PI/2,0x9a9a88);
 bwall(HX*2+.12,BH,0,BASE_Y+BH/2,HZ1+.02,Math.PI,0x8a8a78);
 /* tramo alto del túnel (detrás de la puerta): paredes, techo y dintel */
-for(const sx of[-1,1])bwall(HZ1-HZ0,TD_H+.04,sx*(HX+.06),FY-.04+(TD_H+.04)/2,(HZ0+HZ1)/2,-sx*Math.PI/2,0x9a9a88);
-{const tc=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+.12,HZ1-HZ0+.04),bm({color:0x0c0c0a}));tc.rotation.x=Math.PI/2;tc.position.set(0,FY+TD_H,(HZ0+HZ1)/2);bsG.add(tc)}
+{const L=HZ1+CL2-HZ0,zc=(HZ0+HZ1+CL2)/2;
+  for(const sx of[-1,1])bwall(L,TD_H+.04,sx*(HX+.06),FY-.04+(TD_H+.04)/2,zc,-sx*Math.PI/2,0x5e5e52);
+  const tc=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+.12,L+.04),bm({color:0x070706}));tc.rotation.x=Math.PI/2;tc.position.set(0,FY+TD_H,zc);bsG.add(tc);
+  const cf=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+.12,CL2+.02),bm({map:stoneF,color:0x55554a}));cf.rotation.x=-Math.PI/2;cf.position.set(0,FY+.001,HZ1+CL2/2);bsG.add(cf)}
+/* pasadizo: dos farolillos rojos casi apagados y telarañas */
+const corrLamps=[];
+for(const [sx,dz] of[[1,2.2],[-1,5.6]]){const z=HZ1+dz,y=FY+1.75;
+  const cage=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,.12),bm({color:0x1a1210}));cage.position.set(sx*(HX-.02),y,z);bsG.add(cage);
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff3020,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));gl.scale.set(1.3,1.3,1);gl.position.set(sx*(HX-.1),y,z);bsG.add(gl);
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.6),new THREE.MeshBasicMaterial({color:0xa01810,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.18}));pool.rotation.x=-Math.PI/2;pool.position.set(sx*.25,FY+.01,z);bsG.add(pool);
+  corrLamps.push({gl,pool,ph:Math.random()*9})}
+for(const [sx,dz] of[[-1,1.0],[1,4.0],[-1,7.2]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:webT0(),transparent:true,depthWrite:false,side:THREE.DoubleSide,opacity:.4}));m.scale.setScalar(.75);
+  m.position.set(sx*(HX-.2),FY+TD_H-.25,HZ1+dz);m.rotation.set(0,sx>0?-Math.PI/2:Math.PI/2,0);m.rotateX(-.7);bsG.add(m)}
 bwall(HX*2+.12,TD_H+.07,0,FY-.07+(TD_H+.07)/2,HZ0,0,0x8a8a78);
 const scl=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+.12,HZ0-STZ0),bm({color:0x0c0c0a}));scl.rotation.x=Math.PI/2;scl.position.set(0,FY-.07,(STZ0+HZ0)/2);bsG.add(scl);
 const NST=18,stepM=bm({map:new THREE.TextureLoader().load('media/tex/wood.webp'),color:0x6a5040});stepM.map.encoding=THREE.sRGBEncoding;
@@ -1639,18 +1645,20 @@ for(let i=0;i<NST;i++){const z=HZ1-(i+.5)*(HZ1-STZ0)/NST,y=FY-(i+1)*BH/NST;const
   const rs=new THREE.Mesh(new THREE.PlaneGeometry(HX*2-.04,BH/NST),bm({color:0x1a120c}));rs.position.set(0,y+BH/NST/2,z+(HZ1-STZ0)/NST/2);bsG.add(rs)}
 const glowDown=new THREE.Mesh(new THREE.PlaneGeometry(HX*2,HZ1-HZ0),new THREE.MeshBasicMaterial({color:0x9a2a10,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));glowDown.rotation.x=-Math.PI/2;glowDown.position.set(0,FY-1.2,(HZ0+HZ1)/2);bsG.add(glowDown);
 function stairY(wx,wz){const [x,z]=toB(wx,wz);if(z>STZ0&&Math.abs(x)<HX)return BASE_Y+Math.max(0,Math.min(1,(z-STZ0)/(HZ1-STZ0)))*BH;return BASE_Y}
-function baseWalk(wx,wz){const [x,z]=toB(wx,wz);if(z>STZ0-.05)return Math.abs(x)<HX-.1&&z<HZ1+.25;if(x<-BW/2+.4||x>BW/2-.4||z<BZ0+.4)return false;
+function baseWalk(wx,wz){const [x,z]=toB(wx,wz);if(z>STZ0-.05)return Math.abs(x)<HX-.1&&z<HZ1+CL2+.6;if(x<-BW/2+.4||x>BW/2-.4||z<BZ0+.4)return false;
   for(const b of BS_BLOCKS)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return false;return true}
-function basementStep(){if(!BSM.open)return;const inHole=Math.abs(P.x)<HX-.08&&P.z>LZ1+.02&&P.z<LZ1+(HZ1-HZ0);
-  if(!BSM.below&&inHole){BSM.below=true;basementMood(true)}else if(BSM.below&&P.z<LZ1){BSM.below=false;basementMood(false)}}
+function basementStep(){if(!BSM.open)return;const inHole=Math.abs(P.x)<HX-.08&&P.z>LZ1+.15&&P.z<LZ1+CL2+(HZ1-HZ0);
+  if(!BSM.below&&inHole){BSM.below=true;basementMood(true)}else if(BSM.below&&P.z<LZ1+.05){BSM.below=false;basementMood(false)}}
 /* atrezo: bombilla, telarañas, proyector viejo, latas de película, cajas, charco */
 const bulbY=FY-.9,bulbZ=BMID+.6;
 const bulbCord=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.8,4),bm({color:0x111111}));bulbCord.position.set(0,FY-.47,bulbZ);bsG.add(bulbCord);
 const bulbMat=new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false});const bulbB=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),bulbMat);bulbB.position.set(0,bulbY,bulbZ);bsG.add(bulbB);
 const bulbGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.6}));bulbGlow.scale.set(2.6,2.6,1);bulbGlow.position.copy(bulbB.position);bsG.add(bulbGlow);
 const bulbPool=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xffa050,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.22}));bulbPool.rotation.x=-Math.PI/2;bulbPool.position.set(0,BASE_Y+.025,bulbZ);bsG.add(bulbPool);
-const webT=canvasTex(256,(x,w)=>{x.strokeStyle='rgba(235,235,225,.55)';x.lineWidth=1.2;for(let i=0;i<9;i++){const a=i/8*Math.PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*w);x.stroke()}
-  for(let r=20;r<w;r+=22){x.beginPath();for(let i=0;i<=8;i++){const a=i/8*Math.PI/2,rr=r+(i%2?6:-4);const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}});
+var webTx;function webT0(){return webTx||(webTx=webTex())}
+function webTex(){return canvasTex(256,(x,w)=>{x.strokeStyle='rgba(235,235,225,.55)';x.lineWidth=1.2;for(let i=0;i<9;i++){const a=i/8*Math.PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*w);x.stroke()}
+  for(let r=20;r<w;r+=22){x.beginPath();for(let i=0;i<=8;i++){const a=i/8*Math.PI/2,rr=r+(i%2?6:-4);const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}})}
+const webT=webT0();
 [[-BW/2+.02,BZ0+.02,0],[BW/2-.02,BZ0+.02,Math.PI/2],[-BW/2+.02,STZ0-.02,-Math.PI/2],[BW/2-.02,STZ0-.02,Math.PI]].forEach(([x,z,r])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({map:webT,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(x+(x<0?.5:-.5),FY-.6,z+(z<BMID?.5:-.5));m.rotation.set(0,r+Math.PI/4,0);m.rotateX(-.6);bsG.add(m)});
 const rust=bm({color:0x5a3a28}),dark=bm({color:0x1a1814});
@@ -1660,9 +1668,6 @@ const rust=bm({color:0x5a3a28}),dark=bm({color:0x1a1814});
   const body=new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.32),rust);body.position.set(0,1.03,0);g.add(body);const lens=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.24,14),dark);lens.rotation.z=Math.PI/2;lens.position.set(.36,1.05,0);g.add(lens);
   for(const [x,y] of[[-.12,1.42],[.18,1.36]]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.04,24),rust);r.rotation.x=Math.PI/2;r.position.set(x,y,0);g.add(r)}
   const strip=new THREE.Mesh(new THREE.PlaneGeometry(.9,.03),dark);strip.position.set(.3,.86,.2);strip.rotation.set(-Math.PI/2,0,.4);g.add(strip)}
-for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.05,22),bm({color:i%2?0x5a5a52:0x6a4a30}));c.position.set(-4.2+i*.2*(i%2?1:-1),BASE_Y+.025+i*.05,BMID+1.8-i*.1);c.rotation.z=(Math.random()-.5)*.2;bsG.add(c)}
-[[-4.6,BZ0+1.2,.9],[-5.4,BZ0+1.1,.6],[5.2,BZ0+1.3,.8]].forEach(([x,z,s2])=>{const c=new THREE.Mesh(new THREE.BoxGeometry(s2,s2*.8,s2*.9),bm({color:0x4a3624}));c.position.set(x,BASE_Y+s2*.4,z);c.rotation.y=Math.random()*.6;bsG.add(c)});
-const puddle=new THREE.Mesh(new THREE.CircleGeometry(.6,28),new THREE.MeshBasicMaterial({color:0x2a3a30,transparent:true,opacity:.55}));puddle.rotation.x=-Math.PI/2;puddle.scale.set(1.3,.8,1);puddle.position.set(-2.2,BASE_Y+.015,BMID-.4);puddle.material.polygonOffset=true;puddle.material.polygonOffsetFactor=-2;bsG.add(puddle);
 const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,BW,10),rust);pipe.rotation.z=Math.PI/2;pipe.position.set(0,FY-.35,BMID-.4);bsG.add(pipe);
 const drop=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),new THREE.MeshBasicMaterial({color:0x9ab0a8}));drop.position.set(-2.2,FY-.42,BMID-.4);bsG.add(drop);
 /* tele vieja con «SEÑAL PERDIDA» */
@@ -1694,13 +1699,13 @@ LOST.forEach((L,i)=>{const w=L.big?1.5:1.0,h=w*740/512;const m=new THREE.Mesh(ne
   m.rotation.z+=(Math.random()-.5)*.08;bsG.add(m);m.userData.action=L.id;lobbyTargets.push(m);lostPosters.push({m,act:L.id,L});
   if(L.big){for(const sx of[-1,1]){const ch=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,6,10),rust);for(let k=0;k<7;k++){const l2=ch.clone();l2.position.set(sx*(.55-k*.02),BASE_Y+2.65-k*.07,BZ0+.06);l2.rotation.set(0,k%2?Math.PI/2:0,0);bsG.add(l2)}}
     const sp=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.6),new THREE.MeshBasicMaterial({color:0xff5a30,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.12}));sp.position.set(0,BASE_Y+1.7,BZ0+.02);bsG.add(sp)}});
-const BS_BLOCKS=[[2.8,4.4,BMID+.5,BMID+1.9],[-5.9,-3.9,BZ0,BZ0+1.8],[4.6,5.8,BZ0,BZ0+1.9],[-4.7,-3.6,BMID+1.4,BMID+2.2]];
+const BS_BLOCKS=[[2.8,4.4,BMID+.5,BMID+1.9],[-4.1,-3.1,BZ0,BZ0+1.3]];
 function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbigImg').src=L.url||'';$('cbig').hidden=false;toast('🕯️ '+L.info);if(AU.on)noiseHit(220,'lowpass',.8,.35,90)}
 /* abrir la compuerta */
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
   toast('🕳️ Algo se ha abierto en la pared, bajo el neón…');lobbyTargets.push(trapHole)}
-function enterBasement(){if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.25;P.y=FY;P.yaw=Math.PI;P.pitch=-.35;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
+function enterBasement(){if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;
@@ -1714,8 +1719,9 @@ function basementMood(on){
 let flick=1;
 function updateBasement(t,dt){
   bsG.visible=BSM.below||(BSM.open&&Math.hypot(camera.position.x,camera.position.z-LZ1)<16);
+  if(bsG.visible)corrLamps.forEach(c=>{const f=.55+.45*Math.sin(t*1.7+c.ph)*Math.sin(t*5.3+c.ph*2)+(Math.random()<.03?-.5:0);c.gl.material.opacity=.32*Math.max(.1,f);c.pool.material.opacity=.16*Math.max(.1,f)});
   if(BSM.open&&BSM.anim<1){BSM.anim=Math.min(1,BSM.anim+dt*.55);const e=BSM.anim<.15?0:Math.min(1,(BSM.anim-.15)/.85),k=e*e*(3-2*e);
-    trapDoor.position.y=FY+TD_H/2-k*(TD_H+.05);trapDoor.position.x=BSM.anim<.15?Math.sin(t*60)*.01:0;glowDown.material.opacity=.5*k;
+    trapDoor.position.y=FY+TD_H/2-k*(TD_H+.05);trapDoor.position.z=LZ1+(BSM.anim<.15?Math.abs(Math.sin(t*60))*.008:0);glowDown.material.opacity=.5*k;
     if(BSM.anim>=1)trapDoor.visible=false}
   if(!BSM.below&&!(BSM.open&&camera.position.z>LZ1-6))return;
   /* bombilla que parpadea */
@@ -2862,7 +2868,7 @@ function walkable(x,z){
   if(MK_IN(x,z))return mkWalk(x,z);
   if(z>LZ0-.4){                                                     /* vestíbulo */
     if(z<LZ0+.3)return Math.abs(x)<=CW/2-.35;
-    if(Math.abs(x)>LW/2-.45||(z>LZ1-.45&&!(BSM.open&&Math.abs(x)<HX-.1&&z<LZ1+.3)))return false;
+    if(Math.abs(x)>LW/2-.45||(z>LZ1-.45&&!(BSM.open&&Math.abs(x)<HX-.1&&z<LZ1+.6)))return false;
     for(const b of LOBBY_BLOCKS)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return false;
     for(const [px,pz] of POSTS)if(Math.hypot(x-px,z-pz)<.2)return false;
     return true;
