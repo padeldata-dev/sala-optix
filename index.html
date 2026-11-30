@@ -224,6 +224,8 @@ body.canfs .fsTop{display:inline-block}
 .rotcard .rb .go{background:#d81f33;border-color:#d81f33;color:#fff}
 @media (prefers-reduced-motion:reduce){.rotcard .ri{animation:none}}
 .fsrow{margin-top:14px}
+body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.panel-open #cross,body.panel-open .tip{display:none!important}
+.tablon{transition-duration:.25s}
 .tbopen{display:flex;align-items:center;gap:10px;width:100%;font:600 15px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:transparent;border:1px solid var(--panel-line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;margin:0 0 6px}
 .tbopen:hover{border-color:var(--panel-ink)}
 .tbopen small{display:block;font-weight:500;font-size:13px;color:var(--panel-muted)}
@@ -390,9 +392,9 @@ const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classL
 if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la sala. Toca un cuadro para verlo de cerca y otra vez para ver su tráiler.';
 let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
-  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');
-  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else setTimeout(()=>$('tbClose').focus(),60)}
-function closeMenu(){if(!menuOpen)return;menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')}
+  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');
+  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
+function closeMenu(){if(!menuOpen)return;menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');document.body.classList.remove('panel-open');$('menuBtn').setAttribute('aria-expanded','false')}
 $('menuBtn').addEventListener('click',()=>menuOpen?closeMenu():openMenu());
 $('menuClose').addEventListener('click',()=>{closeMenu();$('menuBtn').focus()});
 $('scrim').addEventListener('click',closeMenu);
