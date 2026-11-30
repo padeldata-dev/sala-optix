@@ -2613,8 +2613,8 @@ const ofPins=[];
   const board=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),new THREE.MeshStandardMaterial({map:wb,roughness:.35}));board.position.set(OW/2-.03,1.65,1.9);board.rotation.y=-Math.PI/2;ofG.add(board);
   const bf=new THREE.Mesh(new THREE.BoxGeometry(.04,1.36,2.26),new THREE.MeshStandardMaterial({color:0x9a9ea2,roughness:.3,metalness:.8}));bf.position.set(OW/2-.05,1.65,1.9);ofG.add(bf);board.position.x=OW/2-.075;
   regAct('of-plan','mirar el plan de rodaje',[board],()=>{toast('🗓️ El viernes, ¡rodaje! El equipo de Optix Studio ya prepara lo próximo');beep(660,.08,.04);later(110,()=>beep(880,.1,.04))})}
-let ofLoaded=false;
-function loadOfficePhotos(){if(ofLoaded)return;ofLoaded=true;
+const ofPosters=[];let ofLoaded=false;
+function loadOfficePhotos(){if(ofLoaded)return;ofLoaded=true;ofPosters.forEach(([pm,f])=>{pm.material.map=loadTex(f.poster);pm.material.color.setScalar(.9);pm.material.needsUpdate=true});
   ofPins.forEach(([p,n,cap])=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=256;c.height=172;const x=c.getContext('2d');x.fillStyle='#f4efe6';x.fillRect(0,0,256,172);
       const tw=240,th=136,k=Math.max(tw/im.width,th/im.height),dw=im.width*k,dh=im.height*k;x.save();x.beginPath();x.rect(8,8,tw,th);x.clip();x.drawImage(im,8+(tw-dw)/2,8+(th-dh)/2,dw,dh);x.restore();
       x.fillStyle='#3a2e2a';x.font='italic 600 15px "Instrument Sans",system-ui';x.textAlign='center';x.fillText(cap,128,163);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;p.material.map=t;p.material.color.setScalar(1);p.material.needsUpdate=true};im.src=fotoURL(n);
@@ -2663,6 +2663,18 @@ regAct('of-coffee','preparar un café',[(()=>{const h=new THREE.Mesh(new THREE.B
   noiseHit(900,'lowpass',1.6,.12,300);later(1500,()=>beep(1320,.12,.04));toast(ofCoffee%3?'☕ Café recién hecho. ¡A seguir montando!':'☕ Tercer café… el montaje va para largo')});
 regAct('of-boombox','encender la radio del equipo',[(()=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,.6),new THREE.MeshBasicMaterial({visible:false}));h.position.set(OW/2-.42,.85,4.95);ofG.add(h);return h})()],()=>{
   [392,523,659,523,587,698,880,698,659,523,587,494,523].forEach((f,i)=>later(i*180,()=>beep(f,.14,.045)));toast('📻 Música para el montaje')});
+/* portátil con el guion de lo próximo (primera lectura: +1 $) y cámara para hacer fotos */
+{const hb=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);ofG.add(m);return m};
+  const LINES=['📝 «ESCENA 1. INT. SÓTANO DEL CINE – NOCHE. Una bombilla se balancea…»','📝 «ESCENA 7. EXT. CARRETERA – AMANECER. El maletín vuelve a aparecer.»','📝 «ESCENA 12. INT. SALA DE CINE – NOCHE. Alguien se sienta en la última fila.»','📝 Nota del director: «Esto aún es secreto. No se lo cuentes a nadie.»'];let li=0;
+  regAct('of-script','leer el guion de lo próximo',[hb(.4,.3,.4,-OW/2+.75,.9,1.75)],()=>{toast(LINES[li++%LINES.length]);noiseHit(3200,'highpass',.06,.08);
+    let first=false;try{first=!localStorage.getItem('optix-guion');localStorage.setItem('optix-guion','1')}catch(e){}if(first)later(2600,()=>{addDollars(1);toast('🤫 +1 $ por descubrir el guion secreto')})});
+  regAct('of-camera','coger la cámara y hacer una foto',[hb(.35,.3,.5,OW/2-.42,1.42,4.45)],()=>photoStart())}
+/* carteles enmarcados junto a la puerta */
+{const fm=new THREE.MeshStandardMaterial({color:0x0c0b0d,roughness:.35,metalness:.6});
+  [['paramnesia',-2.6],['triangulo-azul',2.6]].forEach(([id,x])=>{const f=FILMS.find(q=>q.id===id);if(!f)return;
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(1.04,1.52,.04),fm);fr.position.set(x,1.65,-OD/2+.03);ofG.add(fr);
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(.96,1.44),new THREE.MeshBasicMaterial({color:0x111111}));pm.position.set(x,1.65,-OD/2+.055);ofG.add(pm);ofPosters.push([pm,f]);
+    regAct('of-p-'+id,'ver el cartel de '+f.title,[pm],()=>showImg(f.poster,'🎬 '+f.title+' ('+f.year+')'))})}
 /* zonas no transitables (coordenadas locales) */
 const OF_BLOCKS=[[-OW/2,-OW/2+1.95,.1,2.1],[-OW/2,-OW/2+.85,-1.55,-.45],[-OW/2,-OW/2+.85,2.6,6.4],[-OW/2+.9,-OW/2+2.1,3.9,5.3],
   [2.2,5.0,OD/2-6.2,OD/2-4.9],[2.85,4.35,OD/2-4.5,OD/2-3.5],[2.4,4.8,OD/2-1.4,OD/2],[OW/2-.9,OW/2,3.9,5.3],
