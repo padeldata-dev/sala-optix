@@ -436,7 +436,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
   <div class="mh"><h2>Taquilla</h2><button class="x" id="taqClose" type="button" aria-label="Cerrar la taquilla">✕</button></div>
   <p class="ms">Cambia tus dólares Optix por tickets. Con un ticket pides palomitas o tiras de la Ruleta Optix. Los tráileres son siempre gratis.</p>
   <div class="taqbal" aria-live="polite"><span>💵 <b id="taqD">0</b> $</span><span>🎟️ <b id="taqT">0</b> tickets</span></div>
-  <div class="taqbuy"><button type="button" data-n="1" data-c="2">1 ticket <b>2 $</b></button><button type="button" data-n="3" data-c="5">3 tickets <b>5 $</b></button><button type="button" data-n="6" data-c="9">6 tickets <b>9 $</b></button></div>
+  <div class="taqbuy"><button type="button" data-n="1" data-c="3">1 ticket <b>3 $</b></button><button type="button" data-n="3" data-c="8">3 tickets <b>8 $</b></button><button type="button" data-n="6" data-c="15">6 tickets <b>15 $</b></button></div>
   <p class="tbmsg" id="taqMsg" role="status" aria-live="polite"></p>
   <button type="button" class="tbopen" id="taqAlb" style="margin-top:12px"><span aria-hidden="true">📒</span><span>Álbum de cromos<small>Un sobre de 3 cromos cuesta 1 ticket</small></span></button>
   <p class="taqnote">¿Sin dólares? Gánalos en la caseta de Globos Optix, en el vestíbulo.</p>
@@ -446,10 +446,10 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <button type="button" class="wallet" id="wallet" aria-label="Monedero"><span id="wDs">💵 <b id="wD">0</b></span><span id="wTs">🎟️ <b id="wT">0</b></span></button>
 <aside class="menu tablon" id="pasaporte" aria-label="Pasaporte">
   <div class="mh"><h2>Pasaporte</h2><button class="x" id="passClose" type="button" aria-label="Cerrar el pasaporte">✕</button></div>
-  <p class="ms">En cada sala temática hay un objeto escondido. Encuéntralo, haz clic en él y te sellarán el pasaporte: +3 $ por sello. Con los seis, premio especial.</p>
+  <p class="ms">En cada sala temática hay un objeto escondido. Encuéntralo, haz clic en él y te sellarán el pasaporte: +2 $ por sello. Con los seis, premio especial.</p>
   <div class="albtop"><span id="passCount">0 / 6</span><div class="albbar"><i id="passBar"></i></div></div>
   <div class="pass" id="passGrid"></div>
-  <p class="passdone" id="passDone" hidden>🏆 ¡Pasaporte completo! Has ganado 10 $ y el cromo secreto «Universo Optix» para tu álbum.</p>
+  <p class="passdone" id="passDone" hidden>🏆 ¡Pasaporte completo! Has ganado 5 $ extra y el cromo secreto «Universo Optix» para tu álbum.</p>
 </aside>
 <aside class="menu tablon" id="album" aria-label="Álbum de cromos">
   <div class="mh"><h2>Álbum</h2><button class="x" id="albClose" type="button" aria-label="Cerrar el álbum">✕</button></div>
@@ -585,9 +585,9 @@ scene.background=new THREE.Color(0x050203);
 scene.fog=new THREE.FogExp2(0x050203,0.016);
 const camera=new THREE.PerspectiveCamera(55,1,0.05,100);
 
-const W=17,FRONT=-12,BACK=9,H=8.5;
-const SW=12.4,SH=5.33,SY=4.4,SZ=FRONT+0.25;
-const ROWS=9,PER=8,RISE=0.32,RD=1.15;
+const W=21,FRONT=-12,BACK=9,H=8.5;
+const SW=14.6,SH=6.28,SY=4.5,SZ=FRONT+0.25;
+const ROWS=9,PER=11,RISE=0.32,RD=1.15;
 const rowZ=r=>-5+r*RD;
 
 function canvasTex(size,draw,rep){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
@@ -863,7 +863,7 @@ posters.forEach(p=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,3.15),han
 function curtain(w,h,folds){const g=new THREE.PlaneGeometry(w,h,90,1);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin((x/w)*folds*Math.PI*2)*.14)}
   g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x6a0b15,map:velvetTex,roughness:.85,side:THREE.DoubleSide}))}
-for(const s of[-1,1]){const c=curtain(3,H,7);c.position.set(s*7.85,H/2,FRONT+.5);scene.add(c)}
+for(const s of[-1,1]){const c=curtain(3,H,7);c.position.set(s*(SW/2+1.65),H/2,FRONT+.5);scene.add(c)}
 const val=curtain(W,1.3,22);val.position.set(0,H-.65,FRONT+.55);scene.add(val);
 
 /* Neón del logo de Optix Studio (el fondo negro desaparece con mezcla aditiva) */
@@ -1006,7 +1006,7 @@ for(const sd of[-1,1]){const m=hoyTxt.clone();m.material=hoyTxt.material;m.rotat
 let toastT=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 /* ---- monedero: dólares Optix y tickets, guardados en este navegador ---- */
-const WAL_K='optix-monedero';let wallet={d:5,t:0};
+const WAL_K='optix-monedero';let wallet={d:3,t:0};
 try{const w=JSON.parse(localStorage.getItem(WAL_K)||'null');if(w&&Number.isFinite(w.d)&&Number.isFinite(w.t))wallet={d:Math.max(0,w.d|0),t:Math.max(0,w.t|0)}}catch(e){}
 function renderWallet(which){$('wD').textContent=wallet.d;$('wT').textContent=wallet.t;$('taqD').textContent=wallet.d;$('taqT').textContent=wallet.t;
   document.querySelectorAll('.taqbuy button').forEach(b=>b.disabled=wallet.d<+b.dataset.c);
@@ -1047,7 +1047,7 @@ async function cardURL(c,owned){const k=c.id+(owned?'1':'0');if(cURL[k])return c
 function albumStats(){const have=CROMOS.filter(c=>album[c.id]>0).length,dups=CROMOS.reduce((a,c)=>a+Math.max(0,(album[c.id]||0)-1),0);return{have,dups,total:CROMOS.length}}
 async function renderAlbum(){const st=albumStats();$('albCount').textContent=`${st.have} / ${st.total}`;$('albBar').style.width=(100*st.have/st.total)+'%';
   $('albMenuSub').textContent=st.have?`Llevas ${st.have} de ${st.total} cromos`:'Abre sobres y completa la colección';
-  $('albSell').disabled=st.dups<2;$('albSell').textContent=st.dups>=2?`Cambiar ${st.dups-st.dups%2} repetidos · +${Math.floor(st.dups/2)} $`:'Cambiar repetidos (2 = 1 $)';
+  $('albSell').disabled=st.dups<3;$('albSell').textContent=st.dups>=3?`Cambiar ${st.dups-st.dups%3} repetidos · +${Math.floor(st.dups/3)} $`:'Cambiar repetidos (3 = 1 $)';
   if(!$('album').classList.contains('open'))return;
   const body=$('albBody');body.textContent='';
   for(const sg of SAGAS.concat(['Especiales'])){const list=CROMOS.filter(c=>c.saga===sg);if(!list.length)continue;
@@ -1069,8 +1069,8 @@ async function openPack(){if(!spendTicket('Un sobre de cromos'))return renderAlb
       setTimeout(()=>{const nn=res.filter(r=>r.isNew).length;$('pkHint').textContent=nn?`${nn} cromo${nn>1?'s':''} nuevo${nn>1?'s':''} para tu álbum`:'Todos repetidos… ¡cámbialos por dólares!';$('pkOk').hidden=false;$('pkOk').focus()},350+3*650)},520)};
   pk.onclick=go;pk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
 function closePack(){$('pack').hidden=true;renderAlbum()}
-function sellDups(){let n=albumStats().dups;n-=n%2;if(n<2)return;let left=n;for(const c of CROMOS){while(left>0&&(album[c.id]||0)>1){album[c.id]--;left--}}saveAlbum();addDollars(n/2);
-  $('albMsg').className='tbmsg';$('albMsg').textContent=`Has cambiado ${n} repetidos por ${n/2} $`;renderAlbum()}
+function sellDups(){let n=albumStats().dups;n-=n%3;if(n<3)return;let left=n;for(const c of CROMOS){while(left>0&&(album[c.id]||0)>1){album[c.id]--;left--}}saveAlbum();addDollars(n/3);
+  $('albMsg').className='tbmsg';$('albMsg').textContent=`Has cambiado ${n} repetidos por ${n/3} $`;renderAlbum()}
 function openAlbum(){openMenu('album');$('albMsg').textContent='';renderAlbum()}
 let popBurst=0;
 function doAction(a){
@@ -1170,7 +1170,7 @@ let slotRes='none';
 function slotPull(){
   if(slotSpin)return;if(!spendTicket('Una tirada'))return;const t=clock.elapsedTime;slotSpin=true;slotPullT=t;
   const a=Math.floor(Math.random()*RN),other=()=>{let b;do{b=Math.floor(Math.random()*RN)}while(b===a);return b},q=Math.random();
-  let tg;if(q<.12){slotRes='jack';tg=[a,a,a]}else if(q<.4){slotRes='pair';const b=other(),k=Math.floor(Math.random()*3);tg=[a,a,a];tg[k]=b}
+  let tg;if(q<.08){slotRes='jack';tg=[a,a,a]}else if(q<.28){slotRes='pair';const b=other(),k=Math.floor(Math.random()*3);tg=[a,a,a];tg[k]=b}
   else{slotRes='none';let b=other(),c;do{c=Math.floor(Math.random()*RN)}while(c===a||c===b);tg=[a,b,c]}
   slotWin=FILMS[a];
   reels.forEach((r,k)=>{r.target=tg[k];r.st=1;r.v=9+k*1.5+Math.random()*2;r.stopAt=t+1.3+k*.6+Math.random()*.15});
@@ -1188,8 +1188,8 @@ function updateSlot(t,dt){
     const cell=Math.floor(r.p);if(cell!==r.last){r.last=cell;if(r.st&&AU.on&&Math.random()<.6)noiseHit(3200,'bandpass',.018,.12)}
     const pm=((r.p%RN)+RN)%RN;r.tex.offset.y=1-(pm+.5)/RN-REP/2});
   if(slotSpin&&allStop){slotSpin=false;const f=slotWin;
-    if(slotRes==='jack'){slotWinT=t;slotDing();addDollars(8);toast(`🎰 ¡PREMIO GORDO! Tres ${f.full}: +8 $`)}
-    else if(slotRes==='pair'){slotWinT=t-2;addDollars(2);if(AU.on)noiseHit(2600,'bandpass',.25,.2);toast('🎰 ¡Pareja! +2 $')}
+    if(slotRes==='jack'){slotWinT=t;slotDing();addDollars(6);toast(`🎰 ¡PREMIO GORDO! Tres ${f.full}: +6 $`)}
+    else if(slotRes==='pair'){slotWinT=t-2;addDollars(1);if(AU.on)noiseHit(2600,'bandpass',.25,.2);toast('🎰 ¡Pareja! +1 $')}
     else toast('🎰 Sin premio esta vez… ¡Prueba otra vez!')}
   /* bombillas: persecución mientras gira, parpadeo al ganar, suave en reposo */
   const win=t-slotWinT<3.5;
@@ -1359,7 +1359,7 @@ function makeDart(){const g=new THREE.Group();g.add(new THREE.Mesh(dartGeo,dartM
   const fz=new THREE.Group();fz.add(f1,f2);f1.rotation.set(0,Math.PI/2,0);f2.rotation.set(Math.PI/2,Math.PI/2,0);g.add(fz);g.visible=false;scene.add(g);return g}
 const darts=[makeDart(),makeDart(),makeDart()];
 /* estado de la partida */
-const GKEYS={darts:'optix-globos-t',cans:'optix-latas-t',ducks:'optix-patos-t',shoot:'optix-tiro-t'},GWAIT=45;
+const GKEYS={darts:'optix-globos-t',cans:'optix-latas-t',ducks:'optix-patos-t',shoot:'optix-tiro-t'},GWAIT=120;
 const GPOSE={pos:new THREE.Vector3(),look:new THREE.Vector3()};{const a=new THREE.Vector3(0,1.8,3.75),b=new THREE.Vector3(0,1.9,0);gG.updateMatrixWorld();GPOSE.pos.copy(gG.localToWorld(a));GPOSE.look.copy(gG.localToWorld(b))}
 const GPOSES={darts:GPOSE};
 const GM={on:false,kind:'darts',left:3,won:0,flying:[],prev:null,endT:0};
@@ -1382,7 +1382,7 @@ function gameRound(){const w=gWaitLeft();if(w>0){toast(`🎯 Nueva ronda en ${w}
   GM.max=GM.kind==='shoot'?5:3;GM.left=GM.max;GM.won=0;GM.endT=0;$('gAgain').hidden=true;if(window.rifle)rifle.visible=GM.kind==='shoot';
   if(GM.kind==='darts'){gResetBalloons();darts.forEach(d2=>d2.visible=false);$('gTxt').textContent='🎯 Apunta y lanza'}
   else if(GM.kind==='cans'){cansReset();$('gTxt').textContent='🥫 ¡Tumba todas las latas!'}
-  else if(GM.kind==='shoot'){shootReset();$('gTxt').textContent='🔫 4 vasos = 1 🎟️ · 5 vasos = 2 🎟️'}
+  else if(GM.kind==='shoot'){shootReset();$('gTxt').textContent='🔫 Derriba 5 de 5 y ganas 1 🎟️'}
   else{ducksReset();$('gTxt').textContent='🦆 Pesca 3 patitos'}
   gHud()}
 function gEnd(t,msg){GM.endT=t;$('gTxt').textContent=msg;$('gAgain').hidden=false}
@@ -1409,8 +1409,8 @@ function updateGame(t,dt){
     F.dart.position.lerpVectors(F.from,F.end,q);F.dart.position.y+=Math.sin(q*Math.PI)*.06;
     if(q>=1){GM.flying.splice(k,1);
       if(F.B&&F.B.alive){const B=F.B;B.alive=false;B.g.visible=false;const wp=B.g.getWorldPosition(new THREE.Vector3());confetti(wp,B.gold?0xffc83a:GCOL[balloons.indexOf(B)]);
-        const v=B.gold?3:1;GM.won+=v;addDollars(v);gHud();if(AU.on){noiseHit(2400,'highpass',.08,.5);noiseHit(160,'lowpass',.12,.4)}
-        $('gTxt').textContent=B.gold?'🌟 ¡Globo dorado! +3 $':'💥 ¡Bien! +1 $';F.dart.position.copy(F.stick)}
+        const v=B.gold?2:1;GM.won+=v;addDollars(v);gHud();if(AU.on){noiseHit(2400,'highpass',.08,.5);noiseHit(160,'lowpass',.12,.4)}
+        $('gTxt').textContent=B.gold?'🌟 ¡Globo dorado! +2 $':'💥 ¡Bien! +1 $';F.dart.position.copy(F.stick)}
       else{if(AU.on)noiseHit(500,'lowpass',.06,.35);$('gTxt').textContent='Casi… ¡apunta otra vez!'}
       if(GM.left===0&&!GM.flying.length)gEnd(t,GM.won?`🏆 ¡Has ganado ${GM.won} $!`:'Esta vez no ha habido suerte')}}
   if(GM.on&&GM.endT){const w=gWaitLeft();$('gAgain').textContent=w>0?`Otra ronda en ${w} s`:'Otra ronda';$('gAgain').disabled=w>0}
@@ -1466,9 +1466,9 @@ function updateCans(t,dt){
     if(c.m.position.y<floorY&&c.vel.y<0){c.m.position.y=floorY;c.vel.multiplyScalar(.35);c.vel.y=Math.abs(c.vel.y)*.3;c.spin.multiplyScalar(.4);
       if(c.vel.length()<.25){c.falling=false;c.down=true;c.m.rotation.x=Math.PI/2*(Math.random()<.5?1:-1)}}});
   if(GM.on&&GM.kind==='cans'&&!GM.endT&&GM.left===0&&cBalls.every(b=>!b.fly)&&t-GM.cansLast>1.6&&cans.every(c=>!c.falling)){
-    const k=cans.filter(c=>c.down).length,pr=k===6?5:k>=4?2:k>=2?1:0;GM.won=pr;if(pr)addDollars(pr);gHud();
+    const k=cans.filter(c=>c.down).length,pr=k===6?3:k>=4?1:0;GM.won=pr;if(pr)addDollars(pr);gHud();
     if(pr)confetti(cnG.localToWorld(new THREE.Vector3(0,1.3,.2)),0x7dff6a);
-    gEnd(t,k===6?'🏆 ¡PLENO! Todas las latas: +5 $':pr?`🥫 ${k} latas al suelo: +${pr} $`:`Solo ${k} lata${k===1?'':'s'}… ¡otra vez será!`)}}
+    gEnd(t,k===6?'🏆 ¡PLENO! Todas las latas: +3 $':pr?`🥫 ${k} latas al suelo: +${pr} $`:`Solo ${k} lata${k===1?'':'s'}… ¡otra vez será!`)}}
 /* ---- «Pesca el patito»: elige 3 patitos y mira qué premio llevan debajo ---- */
 const dkG=new THREE.Group();dkG.position.set(-2.7,FY,LZ0+10.6);scene.add(dkG);
 const dkTub=new THREE.Mesh(new THREE.CylinderGeometry(.98,1.04,.55,44,1,true),new THREE.MeshStandardMaterial({map:canvasTex(256,(x,w)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#f4ede0':'#2f7bff';x.fillRect(i*w/16,0,w/16+1,w)}}),roughness:.5,side:THREE.DoubleSide}));
@@ -1488,7 +1488,7 @@ for(let i=0;i<10;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE
 [dkTub,dkRim,dkWater,dkSign,dkSignB].forEach(o=>{o.userData.action='ducks';lobbyTargets.push(o)});
 {const C=dkG.position;GPOSES.ducks={pos:new THREE.Vector3(C.x+.5,C.y+2.15,C.z-2.05),look:new THREE.Vector3(C.x,C.y+.45,C.z)}}
 {const a=new THREE.Vector3(0,1.42,2.25),b=new THREE.Vector3(0,1.08,0);cnG.updateMatrixWorld();GPOSES.cans={pos:cnG.localToWorld(a),look:cnG.localToWorld(b)}}
-function ducksReset(){const pz=[0,0,0,0,1,1,1,2,2,4].sort(()=>Math.random()-.5);ducks.forEach((D,i)=>{D.picked=false;D.lift=0;D.prize=pz[i];D.lab.visible=false;D.g.visible=true})}
+function ducksReset(){const pz=[0,0,0,0,0,0,1,1,1,2].sort(()=>Math.random()-.5);ducks.forEach((D,i)=>{D.picked=false;D.lift=0;D.prize=pz[i];D.lab.visible=false;D.g.visible=true})}
 ducksReset();
 function prizeTex(p){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=p?'#ffd23a':'#f4ede0';x.beginPath();x.roundRect?x.roundRect(8,8,240,112,30):x.rect(8,8,240,112);x.fill();
   x.fillStyle=p?'#c4122c':'#6a5a50';x.font='900 72px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(p?`+${p} $`:'NADA',128,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
@@ -1681,8 +1681,8 @@ function enterBasement(){if(!exploreOn)startExplore();P.x=0;P.z=HZ1-.25;P.y=FY;P
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;
-    if(BSM.first){BSM.first=false;try{localStorage.setItem('optix-sotano','1')}catch(e){}addDollars(5);album['maldito-a3']=(album['maldito-a3']||0)+1;saveAlbum();
-      setTimeout(()=>toast('💀 Has encontrado el sótano. +5 $ y un cromo maldito para tu álbum'),600)}
+    if(BSM.first){BSM.first=false;try{localStorage.setItem('optix-sotano','1')}catch(e){}addDollars(3);album['maldito-a3']=(album['maldito-a3']||0)+1;saveAlbum();
+      setTimeout(()=>toast('💀 Has encontrado el sótano. +3 $ y un cromo maldito para tu álbum'),600)}
     if(AU.on&&AU.ctx&&!BSM.drone){const c=AU.ctx,g=c.createGain();g.gain.value=0;g.connect(AU.master);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;lp.connect(g);
       [[43.6,'sawtooth'],[44.1,'sawtooth'],[65.4,'sine']].forEach(([f,t])=>{const o=c.createOscillator();o.type=t;o.frequency.value=f;const og=c.createGain();og.gain.value=t==='sine'?.6:.25;o.connect(og).connect(lp);o.start()});
       const n=c.createBufferSource();n.buffer=AU.white;n.loop=true;const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=320;nf.Q.value=.7;const ng=c.createGain();ng.gain.value=.05;n.connect(nf).connect(ng).connect(g);n.start();BSM.drone=g}
@@ -2142,10 +2142,10 @@ ROOMS.forEach(r=>{const F=FINDS[r.theme];if(!F)return;const s=r.s;const g=new TH
   r.blocks.push([F.u-.2,F.u+.2,F.v-.2,F.v+.2])});
 function updateFinds(t){finds.forEach(it=>{if(!it.g.visible)return;const k=Math.max(0,Math.sin(t*2.2+it.ph));it.sp.material.opacity=.15+.45*k*k;it.sp.scale.setScalar(.35+.2*k)})}
 function findItem(theme){const it=finds.find(f=>f.r.theme===theme);if(!it||pass[theme])return;pass[theme]=Date.now();try{localStorage.setItem(PASS_K,JSON.stringify(pass))}catch(e){}
-  it.g.visible=false;confetti(it.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.2,0)),parseInt(it.r.neon.slice(1),16));addDollars(3);
+  it.g.visible=false;confetti(it.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.2,0)),parseInt(it.r.neon.slice(1),16));addDollars(2);
   const n=Object.keys(pass).length;if(AU.on){[0,.12,.24].forEach((d2,i)=>setTimeout(()=>noiseHit([2200,2900,3800][i],'bandpass',.1,.25),d2*1000))}
-  if(n>=6){addDollars(10);album.secreto=(album.secreto||0)+1;saveAlbum();toast('🏆 ¡Pasaporte completo! +13 $ y el cromo secreto para tu álbum')}
-  else toast(`🛂 ¡Has encontrado ${it.F.name}! Sello de ${it.r.saga}: +3 $ (${n}/6)`);renderPass()}
+  if(n>=6){addDollars(5);album.secreto=(album.secreto||0)+1;saveAlbum();toast('🏆 ¡Pasaporte completo! +7 $ y el cromo secreto para tu álbum')}
+  else toast(`🛂 ¡Has encontrado ${it.F.name}! Sello de ${it.r.saga}: +2 $ (${n}/6)`);renderPass()}
 const stampURL={};
 function stampImg(r){if(stampURL[r.theme])return stampURL[r.theme];const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.strokeStyle=x.fillStyle=r.neon;x.globalAlpha=.85;
   x.lineWidth=7;x.beginPath();x.arc(120,120,108,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(120,120,94,0,7);x.stroke();x.textAlign='center';x.textBaseline='middle';
@@ -2205,9 +2205,9 @@ function updateShoot(t,dt){
       cork.visible=false;shCork=null}}
   cups.forEach(c=>{if(!c.falling)return;c.vel.y-=9.8*dt;c.m.position.addScaledVector(c.vel,dt);c.m.rotation.x+=c.spin.x*dt;c.m.rotation.z+=c.spin.z*dt;if(c.m.position.z<.05){c.m.position.z=.05;c.vel.z*=-.3}
     if(c.m.position.y<.06&&c.vel.y<0){c.m.position.y=.06;c.vel.multiplyScalar(.3);if(c.vel.length()<.3){c.falling=false;c.down=true}}});
-  if(near&&!GM.endT&&GM.left===0&&!shCork&&t-shLastShot>1.4){const k=GM.won,tk=k>=5?2:k>=4?1:0;
+  if(near&&!GM.endT&&GM.left===0&&!shCork&&t-shLastShot>1.4){const k=GM.won,tk=k>=5?1:0;
     if(tk){wallet.t+=tk;saveWallet('t');if(AU.on)slotDing()}
-    gEnd(t,tk?`🏆 ¡${k} vasos! Ganas ${tk} ticket${tk>1?'s':''} 🎟️`:`${k} vaso${k===1?'':'s'}… necesitas 4 para ganar un ticket`)}}
+    gEnd(t,tk?`🏆 ¡${k} vasos! Ganas ${tk} ticket${tk>1?'s':''} 🎟️`:`${k} vaso${k===1?'':'s'}… necesitas los 5 para ganar el ticket`)}}
 [shBack,shCounter,shSign,shTop].forEach(o=>{o.userData.action='shoot';lobbyTargets.push(o)});
 {const a=new THREE.Vector3(0,1.55,2.9),b=new THREE.Vector3(0,1.3,0);shG.updateMatrixWorld();GPOSES.shoot={pos:shG.localToWorld(a),look:shG.localToWorld(b)}}
 let tvRoom=null,tvToken=0;
@@ -2273,7 +2273,7 @@ const hemi=new THREE.HemisphereLight(0x6a3a40,0x120406,.6);scene.add(hemi);
 const spot=new THREE.SpotLight(0xff3344,1,32,1.05,1,1.1);spot.position.set(0,SY,SZ+.6);spot.target.position.set(0,1.2,6);scene.add(spot,spot.target);
 const wash=new THREE.PointLight(0xff3344,.5,14,2);wash.position.set(0,1.6,FRONT+2.2);scene.add(wash);
 const curtainSpots=[];
-for(const s of[-1,1]){const L=new THREE.SpotLight(0xff3a48,1.2,12,.5,.8,1.4);L.position.set(s*5.2,.2,FRONT+3.4);L.target.position.set(s*7.8,5.5,FRONT+.5);scene.add(L,L.target);curtainSpots.push(L)}
+for(const s of[-1,1]){const L=new THREE.SpotLight(0xff3a48,1.2,12,.5,.8,1.4);L.position.set(s*(SW/2-1.0),.2,FRONT+3.4);L.target.position.set(s*(SW/2+1.6),5.5,FRONT+.5);scene.add(L,L.target);curtainSpots.push(L)}
 
 /* Proyector: cabina, haz y polvo */
 const booth=plane(1.4,.5,new THREE.MeshBasicMaterial({color:0xfff1d6,toneMapped:false}));booth.rotation.y=Math.PI;booth.position.set(0,6.8,BACK-.01);scene.add(booth);
@@ -2673,7 +2673,7 @@ async function photoTaken(src){const f=$('phFlash');f.classList.add('on');reques
   $('phImg').src=PH.url;$('phDown').href=PH.url;const file=new File([blob],'universo-optix.jpg',{type:'image/jpeg'});
   $('phShare').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));PH.file=file;
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('phRes').hidden=false;$('phDown').focus();
-  if(PH.first){PH.first=false;try{localStorage.setItem('optix-foto','1')}catch(e){}addDollars(3);toast('📸 ¡Primera foto! +3 $ por estrenar el fotomatón')}}
+  if(PH.first){PH.first=false;try{localStorage.setItem('optix-foto','1')}catch(e){}addDollars(1);toast('📸 ¡Primera foto! +1 $ por estrenar el fotomatón')}}
 $('phOpenMenu').addEventListener('click',photoStart);$('phShot').addEventListener('click',photoShoot);$('phExit').addEventListener('click',photoExit);
 $('phClose').addEventListener('click',photoExit);$('phAgain').addEventListener('click',()=>{$('phRes').hidden=true;document.body.classList.remove('snap');photoShoot()});
 $('phShare').addEventListener('click',()=>{navigator.share({files:[PH.file],title:'Universo Optix',text:'Mi visita al Universo Optix 🎬 sala.franperalta.es'}).catch(()=>{})});
@@ -2855,7 +2855,7 @@ function walkable(x,z){
   if(z>BACK-.35)return Math.abs(x)<=DWH-.3;                        /* puerta */
   if(Math.abs(x)>W/2-.5||z<FRONT+1.7)return false;                 /* paredes y escenario */
   const ax=Math.abs(x);
-  if(ax>=.62&&ax<=5.85&&z>=rowZ(0)-.42&&z<=rowZ(ROWS-1)+.55)return false; /* filas de butacas */
+  if(ax>=.62&&ax<=1.06+(PER-1)*.62+.45&&z>=rowZ(0)-.42&&z<=rowZ(ROWS-1)+.55)return false; /* filas de butacas */
   return true;
 }
 function canStand(x,z){const r=.26;return walkable(x-r,z-r)&&walkable(x+r,z-r)&&walkable(x-r,z+r)&&walkable(x+r,z+r)}
