@@ -492,6 +492,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/BokehShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/BokehPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
 <script>
 (function(){
 'use strict';
@@ -652,12 +653,13 @@ for(const sx of[-1,1])for(let z=FRONT+1.5;z<BACK;z+=1.6){
 
 /* Butacas */
 const N=ROWS*PER*2,NA=ROWS*(PER+1)*2;
-const iCush=new THREE.InstancedMesh(new THREE.BoxGeometry(.54,.13,.5),velvetMat,N);
-const iBack=new THREE.InstancedMesh(new THREE.BoxGeometry(.54,.72,.11),velvetMat,N);
+const RBox=(w,h,dd,r)=>THREE.RoundedBoxGeometry?new THREE.RoundedBoxGeometry(w,h,dd,3,r):new THREE.BoxGeometry(w,h,dd);
+const iCush=new THREE.InstancedMesh(RBox(.54,.15,.5,.06),velvetMat,N);
+const iBack=new THREE.InstancedMesh(RBox(.54,.74,.14,.06),velvetMat,N);
 const headG=new THREE.CylinderGeometry(.065,.065,.54,12);headG.rotateZ(Math.PI/2);
 const iHead=new THREE.InstancedMesh(headG,velvetMat,N);
 const iStand=new THREE.InstancedMesh(new THREE.BoxGeometry(.28,.38,.28),darkMat,N);
-const iArm=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,.07,.52),darkMat,NA);
+const iArm=new THREE.InstancedMesh(RBox(.08,.07,.52,.03),darkMat,NA);
 const iArmS=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.6,.08),darkMat,NA);
 const d=new THREE.Object3D();let k=0,ka=0;
 const setI=(im,i,x,y,z,rx)=>{d.position.set(x,y,z);d.rotation.set(rx||0,0,0);d.updateMatrix();im.setMatrixAt(i,d.matrix)};
@@ -1036,17 +1038,31 @@ if(THREE.Reflector){
   floorRefl.rotation.x=-Math.PI/2;floorRefl.position.set(0,FY+.003,LCZ);floorRefl.renderOrder=2;floorRefl.visible=false;scene.add(floorRefl);
   floorRefl.material.uniforms.uTex.value.set(1/Math.max(64,innerWidth*rs),1/Math.max(64,innerHeight*rs));
 }
-/* --- alfombra roja con ribete dorado hacia el pasillo --- */
-{const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');
+/* --- alfombra roja con ribete dorado hacia el pasillo (y en el pasillo de las salas) --- */
+const goldCarpet=(()=>{const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');
   x.fillStyle='#5a0a12';x.fillRect(0,0,128,1024);
   for(let i=0;i<5000;i++){x.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'140,30,40'},${Math.random()*.18})`;x.fillRect(Math.random()*128,Math.random()*1024,1,2)}
   x.fillStyle='#b08a4a';x.fillRect(6,0,5,1024);x.fillRect(117,0,5,1024);x.fillStyle='#7a5a2a';x.fillRect(14,0,2,1024);x.fillRect(112,0,2,1024);
   x.fillStyle='rgba(176,138,74,.35)';for(let y=40;y<1024;y+=96){x.save();x.translate(64,y);x.rotate(Math.PI/4);x.fillRect(-9,-9,18,18);x.restore()}
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
-  const L=CARPET.z1-CARPET.z0;
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.wrapT=THREE.RepeatWrapping;return t})();
+{const t=goldCarpet;const L=CARPET.z1-CARPET.z0;
   const cm=new THREE.Mesh(new THREE.PlaneGeometry(CARPET.x*2,L),new THREE.MeshStandardMaterial({map:t,roughness:.95,color:0xd0c8c8}));
   cm.rotation.x=-Math.PI/2;cm.position.set(0,FY+.006,(CARPET.z0+CARPET.z1)/2);cm.renderOrder=1;scene.add(cm);
   const edge=aoMat(softRect,.5);decal(CARPET.x*2+.5,L+.4,edge,[0,FY+.0045,(CARPET.z0+CARPET.z1)/2],[-D90,0,0])}
+
+/* --- pasillo de las salas: alfombra con ribete y apliques entre puertas --- */
+{const t2=goldCarpet.clone();t2.needsUpdate=true;t2.repeat.set(1,2.4);
+  const rw=2.3,L=CL-.6;const m=new THREE.Mesh(new THREE.PlaneGeometry(rw,L),new THREE.MeshStandardMaterial({map:t2,roughness:.95,color:0xd0c8c8}));
+  m.rotation.x=-Math.PI/2;m.position.set(0,FY+.004,BACK+CL/2);m.renderOrder=1;scene.add(m);
+  decal(rw+.5,L+.3,aoMat(softRect,.45),[0,FY+.003,BACK+CL/2],[-D90,0,0]);
+  const shadeM=new THREE.MeshBasicMaterial({color:0xffd9a8,toneMapped:false});shadeM.color.setRGB(2.2,1.6,1.0);
+  const plateG=new THREE.BoxGeometry(.04,.32,.16),shadeG=new THREE.CylinderGeometry(.07,.1,.2,14,1,true);
+  for(const r of ROOMS)for(const dz of[-2.65,2.65]){const z=r.dzc+dz,sx=r.s;if(z<BACK+.6||z>CZ-.6)continue;
+    const pl=new THREE.Mesh(plateG,brassMat);pl.position.set(sx*(CW/2-.02),FY+2.25,z);scene.add(pl);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.025),brassMat);arm.position.set(sx*(CW/2-.1),FY+2.3,z);scene.add(arm);
+    const sh=new THREE.Mesh(shadeG,shadeM);sh.position.set(sx*(CW/2-.18),FY+2.38,z);scene.add(sh);
+    const gl=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.5),new THREE.MeshBasicMaterial({map:glowTex,color:0xffb070,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.4}));
+    gl.rotation.y=-sx*Math.PI/2;gl.position.set(sx*(CW/2-.01),FY+2.45,z);scene.add(gl)}}
 /* --- sombras de contacto bajo los muebles y en los rincones --- */
 {const blob=aoMat(softRect,.62),wallAO=aoMat(edgeV0,.5);
   const softC=alphaTex(64,64,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return Math.pow(Math.max(0,1-d),1.6)});const ring=aoMat(softC,.7);
