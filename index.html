@@ -240,6 +240,29 @@ body.gaming .ghud{display:flex}
 body.gaming #c{cursor:crosshair}
 body.gaming .hint,body.gaming .corr,body.gaming .intro,body.gaming #xhelp,body.gaming #lockMsg,body.gaming #cross,body.gaming #crossTip{opacity:0!important;visibility:hidden!important}
 @media (max-width:430px){.ghud{gap:8px;padding-left:12px;font-size:13.5px}}
+.phframe{position:fixed;inset:14px;z-index:7;pointer-events:none;display:none;border:2px solid rgba(255,255,255,.55);border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.18)}
+.phframe::before,.phframe::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.7);border-radius:50%}
+.phframe::after{width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff}
+.phbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);z-index:8;display:none;gap:10px;align-items:center}
+.phbar button{font:700 15px/1 "Instrument Sans",system-ui,sans-serif;border-radius:999px;padding:14px 20px;cursor:pointer;border:1px solid rgba(255,255,255,.5);background:rgba(20,8,10,.75);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.phbar button.go{background:#d81f33;border-color:#d81f33;font-size:16px;padding:16px 24px}
+.phbar button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+body.photo .phframe{display:block}body.photo .phbar{display:flex}
+body.photo .top,body.photo .corr,body.photo .intro,body.photo .info,body.photo .wallet,body.photo #xhelp,body.photo #lockMsg,body.photo #cross,body.photo #crossTip,body.photo .prog,body.photo .hint,body.photo .toast{opacity:0!important;visibility:hidden!important}
+body.photo.snap .phframe,body.photo.snap .phbar{display:none}
+.phcount{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;font:900 min(30vw,220px)/1 "Big Shoulders Display",Impact,sans-serif;color:#fff;text-shadow:0 0 40px rgba(255,43,61,.8)}
+.phcount[hidden]{display:none}
+.phflash{position:fixed;inset:0;z-index:9;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+.phflash.on{opacity:1;transition:none}
+.phres{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(6,2,3,.86);padding:16px}
+.phres[hidden]{display:none}
+.phres .in{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
+.phres img{max-width:min(92vw,900px);max-height:68vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:rotate(-1.2deg);animation:phin .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes phin{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.phres .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.phres .row a,.phres .row button{font:700 15px/1 "Instrument Sans",system-ui,sans-serif;border-radius:999px;padding:13px 18px;cursor:pointer;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;text-decoration:none}
+.phres .row .go{background:#d81f33;border-color:#d81f33}
+.phres .row a:focus-visible,.phres .row button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .pass{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
 .stamp{aspect-ratio:1;border:1.5px dashed var(--panel-line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:8px;position:relative}
 .stamp img{width:92%;transform:rotate(var(--rot,-8deg))}
@@ -381,6 +404,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <aside class="menu" id="menu" aria-label="Cartelera">
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
   <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
+  <button type="button" class="tbopen" id="phOpenMenu"><span aria-hidden="true">📸</span><span>Fotomatón<small>Hazte una foto del cine con marco Universo Optix</small></span></button>
   <button type="button" class="tbopen" id="passOpenMenu"><span aria-hidden="true">🛂</span><span>Pasaporte<small id="passMenuSub">Encuentra los objetos escondidos en las salas</small></span></button>
   <button type="button" class="tbopen" id="albOpenMenu"><span aria-hidden="true">📒</span><span>Álbum de cromos<small id="albMenuSub">Abre sobres y completa la colección</small></span></button>
   <button type="button" class="tbopen" id="tbOpenMenu"><span aria-hidden="true">📌</span><span>Tablón de los fans<small>Lee y deja tu mensaje sobre Optix Studio</small></span></button>
@@ -427,6 +451,10 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
   <div id="albBody"></div>
 </aside>
 <div class="pack" id="pack" hidden role="dialog" aria-label="Sobre de cromos"><div class="pkbox"><div class="pk" id="pk" role="button" tabindex="0" aria-label="Abrir el sobre"><span>UNIVERSO OPTIX</span><b>SOBRE DE<br>CROMOS</b><i>3 cromos · toca para abrir</i></div><div class="pkcards" id="pkCards"></div><p class="pkhint" id="pkHint"></p><button type="button" class="pkok" id="pkOk" hidden>Guardar en el álbum</button></div></div>
+<div class="phframe" aria-hidden="true"></div>
+<div class="phbar" role="toolbar" aria-label="Fotomatón"><button type="button" class="go" id="phShot">📸 Hacer foto</button><button type="button" id="phExit">Salir</button></div>
+<div class="phcount" id="phCount" hidden></div><div class="phflash" id="phFlash"></div>
+<div class="phres" id="phRes" hidden role="dialog" aria-label="Tu foto"><div class="in"><img id="phImg" alt="Tu foto del Universo Optix"><div class="row"><a class="go" id="phDown" download="universo-optix.jpg" href="#">⬇️ Descargar</a><button type="button" id="phShare" hidden>Compartir</button><button type="button" id="phAgain">Otra foto</button><button type="button" id="phClose">Cerrar</button></div></div></div>
 <div class="cbig" id="cbig" hidden><img id="cbigImg" alt=""></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -500,6 +528,7 @@ $('skipBtn').addEventListener('click',()=>enterSala());
 $('corrSound').addEventListener('click',()=>$('soundBtn').click());
 $('backBtn').addEventListener('click',()=>backToCorridor());
 addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&PH.on){photoExit();return}
   if(e.key==='Escape'&&!$('cbig').hidden){$('cbig').hidden=true;return}
   if(e.key==='Escape'&&!$('pack').hidden){if(!$('pkOk').hidden)closePack();return}
   if(e.key==='Escape'&&mode==='game'&&!menuOpen){gameExit();return}
@@ -1030,13 +1059,14 @@ function doAction(a){
   if(a==='slot')slotPull();
   if(a==='board')openTablon();
   if(a==='darts')gameStart();
+  if(a==='photo')photoStart();
   if(a.startsWith('find:'))findItem(a.slice(5));
   if(a==='soon'){toast('🚧 Próxima apertura: algo nuevo se está construyendo en el Universo Optix');soonKnock(true)}
   if(a==='popcorn'){if(hasPop){toast('Ya llevas tus palomitas 🍿 Mira hacia abajo');return}if(!spendTicket('Un cubo de palomitas'))return;popBurst=1.6;const first=!hasPop;hasPop=true;popGotT=clock.elapsedTime;
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
-const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',darts:'Globos Optix: lanza dardos y gana dólares'};
+const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',photo:'fotomatón: hazte una foto',darts:'Globos Optix: lanza dardos y gana dólares'};
 /* ---- cubo de palomitas en la mano: va con el cuerpo (no con la mirada), así aparece al mirar hacia abajo ---- */
 const holder=new THREE.Group();holder.visible=false;scene.add(holder);
 const held=new THREE.Group();holder.add(held);
@@ -1243,6 +1273,19 @@ function soonKnock(now){if(!AU.on)return;const n=3+Math.floor(Math.random()*4);
 function updateSoon(t){const on=(t*1.6)%1<.5;amberM.color.setRGB(on?2.4:.25,on?1.4:.12,on?.25:.02);amberGlow.material.opacity=on?.55:0;amberWash.material.opacity=on?.07:0;
   /* de vez en cuando se oyen martillazos al otro lado */
   if(t>soonNext){soonNext=t+7+Math.random()*9;if(camera.position.distanceTo(soonW)<9)soonKnock(false)}}
+
+/* ---- fotomatón: cabina en la esquina del fondo, a la izquierda ---- */
+const phG=new THREE.Group();phG.position.set(-4.35,FY,LZ1-.72);phG.rotation.y=Math.PI;scene.add(phG);
+const phBody=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.3,1.25),new THREE.MeshStandardMaterial({color:0x1d4fd8,roughness:.35,metalness:.2}));phBody.position.y=1.15;phG.add(phBody);
+const phTrim=new THREE.Mesh(new THREE.BoxGeometry(1.3,.08,1.3),brassMat);phTrim.position.y=2.32;phG.add(phTrim);
+const phCurT=canvasTex(256,(x,w)=>{for(let i=0;i<w;i+=16){const g=x.createLinearGradient(i,0,i+16,0);g.addColorStop(0,'#5a0812');g.addColorStop(.5,'#c4122c');g.addColorStop(1,'#5a0812');x.fillStyle=g;x.fillRect(i,0,16,w)}});
+const phCur=new THREE.Mesh(new THREE.PlaneGeometry(.62,1.75),new THREE.MeshStandardMaterial({map:phCurT,roughness:.8,side:THREE.DoubleSide}));phCur.position.set(.28,1.05,.63);phG.add(phCur);
+const phIn=new THREE.Mesh(new THREE.PlaneGeometry(.52,1.75),new THREE.MeshBasicMaterial({color:0xfff2dc}));phIn.material.color.setRGB(.85,.78,.66);phIn.position.set(-.3,1.05,.626);phG.add(phIn);
+const phSign=neonSign('FOTOMATÓN',1.3,.32,'#7fd8ff','rgba(80,190,255,.55)');phSign.position.set(0,2.58,.5);phG.add(phSign);
+const phStrip=new THREE.Mesh(new THREE.PlaneGeometry(.26,.86),new THREE.MeshBasicMaterial({map:canvasTex(256,(x,w)=>{x.fillStyle='#f4ede0';x.fillRect(0,0,w,w);const cols=['#c4122c','#1d4fd8','#ffb21a','#22b35a'];
+  for(let i=0;i<4;i++){x.fillStyle='#222';x.fillRect(w*.33,10+i*61,w*.34,52);x.fillStyle=cols[i];x.globalAlpha=.55;x.fillRect(w*.35,13+i*61,w*.3,46);x.globalAlpha=1}}),toneMapped:false}));
+phStrip.material.map.repeat.set(.36,1);phStrip.material.map.offset.set(.32,0);phStrip.position.set(.66,1.5,.15);phStrip.rotation.y=Math.PI/2;phG.add(phStrip);
+const phBooth=phBody;[phBody,phCur,phIn,phSign].forEach(o=>{o.userData.action='photo';lobbyTargets.push(o)});
 
 /* ---- caseta «Globos Optix»: dardos a globos con personajes; cada globo da dólares ---- */
 const gG=new THREE.Group();gG.position.set(-LW/2+.08,FY,LZ0+8.1);gG.rotation.y=Math.PI/2;scene.add(gG);
@@ -2240,6 +2283,31 @@ $('rotNo').addEventListener('click',()=>hideRot(true));
 (portrait.addEventListener?portrait.addEventListener('change',()=>{if(!portrait.matches)hideRot(false)}):portrait.addListener(()=>{if(!portrait.matches)hideRot(false)}));
 /* ---------- Globos Optix: botones ---------- */
 $('gExit').addEventListener('click',gameExit);$('gAgain').addEventListener('click',gameRound);
+/* ---------- Fotomatón ---------- */
+const PH={on:false,pending:false,url:null,first:true};try{PH.first=!localStorage.getItem('optix-foto')}catch(e){}
+function photoStart(){if(PH.on)return;closeMenu();if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();PH.on=true;document.body.classList.add('photo');
+  toast('📸 Encuadra la escena (puedes moverte) y pulsa «Hacer foto»');setTimeout(()=>$('phShot').focus(),50)}
+function photoExit(){PH.on=false;document.body.classList.remove('photo','snap');$('phRes').hidden=true;if(exploreOn&&mode==='explore')requestLock()}
+function photoShoot(){if(!PH.on||document.body.classList.contains('snap'))return;document.body.classList.add('snap');const c=$('phCount');let n=3;c.hidden=false;c.textContent=n;
+  if(AU.on)beep(880,.08,.1);const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;if(AU.on)beep(880,.08,.1)}else{clearInterval(iv);c.hidden=true;PH.pending=true}},800)}
+function photoCompose(src){
+  const sw=src.width,sh=src.height,W=1600,iw=W-120,ih=Math.round(iw*sh/sw),H=ih+60+190,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#0d0405';x.fillRect(0,0,W,H);x.drawImage(src,60,60,iw,ih);
+  x.fillStyle='#1a0a0c';for(let y=18;y<H;y+=44){x.fillRect(16,y,26,22);x.fillRect(W-42,y,26,22)}x.fillStyle='#f3ebdc';for(let y=18;y<H;y+=44){x.globalAlpha=.22;x.fillRect(19,y+3,20,16);x.fillRect(W-39,y+3,20,16)}x.globalAlpha=1;
+  x.strokeStyle='#ff2b3d';x.lineWidth=4;x.shadowColor='#ff2b3d';x.shadowBlur=18;x.strokeRect(60,60,iw,ih);x.shadowBlur=0;
+  const by=60+ih+40;x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='#f3ebdc';x.font='900 92px "Big Shoulders Display",Impact,sans-serif';x.shadowColor='#ff2b3d';x.shadowBlur=24;x.fillText('UNIVERSO OPTIX',150,by+90);x.shadowBlur=0;
+  x.font='600 30px "Instrument Sans",system-ui,sans-serif';x.fillStyle='rgba(243,235,227,.75)';x.fillText('El cine de Optix Studio · sala.franperalta.es',152,by+136);
+  x.textAlign='right';x.font='800 36px "Big Shoulders Display",Impact,sans-serif';x.fillStyle='#ff5c68';x.fillText(new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}).toUpperCase(),W-80,by+90);
+  return new Promise(r=>{const lg=new Image();lg.onload=()=>{x.drawImage(lg,60,by+20,84,84);r(cv)};lg.onerror=()=>r(cv);lg.src='media/optix-logo-alpha.webp'})}
+async function photoTaken(src){const f=$('phFlash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));if(AU.on)noiseHit(3500,'highpass',.15,.5);
+  const cv=await photoCompose(src);const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(PH.url)URL.revokeObjectURL(PH.url);PH.url=URL.createObjectURL(blob);PH.blob=blob;
+  $('phImg').src=PH.url;$('phDown').href=PH.url;const file=new File([blob],'universo-optix.jpg',{type:'image/jpeg'});
+  $('phShare').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));PH.file=file;
+  $('phRes').hidden=false;$('phDown').focus();
+  if(PH.first){PH.first=false;try{localStorage.setItem('optix-foto','1')}catch(e){}addDollars(3);toast('📸 ¡Primera foto! +3 $ por estrenar el fotomatón')}}
+$('phOpenMenu').addEventListener('click',photoStart);$('phShot').addEventListener('click',photoShoot);$('phExit').addEventListener('click',photoExit);
+$('phClose').addEventListener('click',photoExit);$('phAgain').addEventListener('click',()=>{$('phRes').hidden=true;document.body.classList.remove('snap');$('phShot').focus()});
+$('phShare').addEventListener('click',()=>{navigator.share({files:[PH.file],title:'Universo Optix',text:'Mi visita al Universo Optix 🎬 sala.franperalta.es'}).catch(()=>{})});
 /* ---------- Pasaporte ---------- */
 $('passClose').addEventListener('click',closeMenu);$('passOpenMenu').addEventListener('click',()=>{openMenu('pasaporte');renderPass()});renderPass();
 /* ---------- Álbum ---------- */
@@ -2395,7 +2463,7 @@ function requestLock(){
 document.addEventListener('pointerlockerror',()=>{lockFail++});
 const SEAT_DEFAULT={pos:POSE.seat.pos.clone(),look:POSE.seat.look.clone()};
 const tmpV=new THREE.Vector3();
-const LOBBY_BLOCKS=[[-7,-5.55,LZ0+6.8,LZ0+9.4],[3.05,6.05,LZ0,LZ0+1.05],[4.85,6.2,LZ0+8.75,LZ0+9.75],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
+const LOBBY_BLOCKS=[[-5.05,-3.65,LZ1-1.45,LZ1],[-7,-5.55,LZ0+6.8,LZ0+9.4],[3.05,6.05,LZ0,LZ0+1.05],[4.85,6.2,LZ0+8.75,LZ0+9.75],[-5.85,-3.55,LZ0+3.05,LZ0+6.15],[4.25,5.75,LZ0+4.05,LZ0+8.75]];
 function walkable(x,z){
   if(z>LZ0-.4){                                                     /* vestíbulo */
     if(z<LZ0+.3)return Math.abs(x)<=CW/2-.35;
@@ -2469,7 +2537,7 @@ function nearTarget(){
   const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
-  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);finds.forEach(it=>{if(it.g.visible)test(it.g,{action:'find:'+it.r.theme},2.4)});test(gBoard,{action:'darts'},4.5);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
+  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);test(phBooth,{action:'photo'},3.4);finds.forEach(it=>{if(it.g.visible)test(it.g,{action:'find:'+it.r.theme},2.4)});test(gBoard,{action:'darts'},4.5);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
   return best;
 }
 function aim(){
@@ -2657,6 +2725,7 @@ function frame(){
   if(bokeh){const want=(mode==='corridor'&&focus&&!focus.via&&focusSt&&focusSt.fr.room)?1:0;dofK+=(want-dofK)*(1-Math.exp(-dt*(want?1.4:4)));
     bokeh.enabled=dofK>.02;if(bokeh.enabled){bokeh.uniforms.focus.value=camera.position.distanceTo(focusSt?focusSt.fr.pos:curLook);bokeh.uniforms.aperture.value=.0045*dofK}}
   if(composer){grade.uniforms.uTime.value=time;composer.render(dt)}else renderer.render(scene,camera);
+  if(PH.pending){PH.pending=false;const cc=document.createElement('canvas');cc.width=renderer.domElement.width;cc.height=renderer.domElement.height;cc.getContext('2d').drawImage(renderer.domElement,0,0);photoTaken(cc)}
   /* resolución adaptativa: si el dispositivo va justo, baja la resolución interna */
   if(time>4&&!fixedRes){fpsAcc+=dt;fpsN++;if(fpsAcc>2){const avg=fpsAcc/fpsN;
     if(avg>1/34&&qPref==='auto'&&Q!=='baja'&&prScale<=.71&&time-lastTier>8){lastTier=lastDrop=time;goodRuns=0;prScale=.85;setQuality(Q==='alta'?'media':'baja',true)}
