@@ -1450,7 +1450,7 @@ function soonKnock(now){if(!AU.on)return;const n=3+Math.floor(Math.random()*4);
   for(let i=0;i<n;i++)setTimeout(()=>{noiseHit(140+Math.random()*60,'lowpass',.09,.55);noiseHit(1100,'bandpass',.03,.18)},i*(230+Math.random()*60)+(now?200:0))}
 function updateSoon(t){const on=(t*1.6)%1<.5;amberM.color.setRGB(on?2.4:.25,on?1.4:.12,on?.25:.02);amberGlow.material.opacity=on?.55:0;amberWash.material.opacity=on?.07:0;
   /* de vez en cuando se oyen martillazos al otro lado */
-  if(t>soonNext){soonNext=t+7+Math.random()*9;if(camera.position.distanceTo(soonW)<9)soonKnock(false)}}
+  if(!MAKING_OPEN&&t>soonNext){soonNext=t+7+Math.random()*9;if(camera.position.distanceTo(soonW)<9)soonKnock(false)}}
 
 
 /* ---- fotomatón: cabina en la esquina del fondo, a la izquierda ---- */
@@ -1659,9 +1659,17 @@ function updateDucks(t,dt){
   if(GM.on&&GM.kind==='ducks'&&!GM.endT&&GM.left===0&&ducks.every(D=>!D.picked||t-D.pickT>1.4))gEnd(t,GM.won?`🏆 ¡Has pescado ${GM.won} $!`:'Hoy los patitos no traían premio');}
 
 /* ---- «Detrás de las cámaras»: plató preparado tras el pasillo en obras (cerrado; se abre con ?obras para probar) ---- */
-const MAKING_OPEN=/[?&]obras\b/.test(location.search);
+const MAKING_OPEN=true;
 /* Aquí irán las fotos de rodaje y los bloopers: {src:'media/making/xx.webp', pie:'texto'} y {video:'media/making/bloopers.mp4'} */
 const MAKING={photos:[],bloopers:null};
+/* el plató ya está abierto: fuera tablones, cinta y conos; entrada con su propio rótulo */
+if(MAKING_OPEN){soonG.children.forEach(c=>{if(c.material!==jambM&&c!==sVoid&&c!==soonPlate)c.visible=false});soonNeon.visible=false;
+  const mn=neonSign('DETRÁS DE LAS CÁMARAS',2.7,.38,'#ff3346','rgba(255,40,60,.6)');mn.position.set(0,SH2+.62,.06);soonG.add(mn);
+  const pt=canvasTex(512,(x,w)=>{x.fillStyle='#1a0a0c';x.fillRect(0,0,w,w);x.fillStyle='#ffd23a';x.font='900 72px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('¡YA ABIERTO!',w/2,w*.125)});
+  pt.repeat.set(1,.25);pt.offset.set(0,.75);soonPlate.material.map=pt;soonPlate.material.needsUpdate=true;
+  const cur=new THREE.Mesh(new THREE.PlaneGeometry(SW2,SH2),new THREE.MeshStandardMaterial({map:velvetTex,normalMap:velvetN,color:0x6a0c18,roughness:.85}));cur.position.set(0,SH2/2,.02);soonG.add(cur);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(SW2*1.3,SH2*.9),new THREE.MeshBasicMaterial({map:glowTex,color:0xff4050,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));g.position.set(0,SH2/2,.03);soonG.add(g);
+  cur.userData.action='soon';lobbyTargets.push(cur);ACTION_LABEL.soon='entrar: detrás de las cámaras'}
 const MX=40,MZ=LZ0+7,MW=10,MD=12,MH=5;
 const mkG=new THREE.Group();mkG.position.set(MX,FY,MZ);scene.add(mkG);
 const mkFloorT=new THREE.TextureLoader().load('media/tex/floor_concrete.webp');mkFloorT.encoding=THREE.sRGBEncoding;mkFloorT.wrapS=mkFloorT.wrapT=THREE.RepeatWrapping;mkFloorT.repeat.set(4,5);
