@@ -6,3 +6,8 @@ compatibility_date = "2024-09-23"
 binding = "DB"
 database_name = "optix-tablon"
 database_id = "f5a81ab6-7ec3-48be-aca0-daa8c9142d99"
+
+# Servidor de presencia (siluetas de otros visitantes): Worker aparte, carpeta presencia/
+[[services]]
+binding = "PRESENCIA"
+service = "optix-presencia"
