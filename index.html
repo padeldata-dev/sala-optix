@@ -366,9 +366,10 @@ function gpuTier(){try{const c=document.createElement('canvas'),g=c.getContext('
   const e=g.getExtension('WEBGL_debug_renderer_info');gpuName=String((e&&g.getParameter(e.UNMASKED_RENDERER_WEBGL))||g.getParameter(g.RENDERER)||'');
   const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();const r=gpuName;
   if(/swiftshader|llvmpipe|softpipe|software|microsoft basic/i.test(r))return 'baja';
-  if(/mali|adreno|powervr|videocore/i.test(r))return 'media';
-  if(/intel/i.test(r)){if(/\barc\b/i.test(r))return 'alta';if(/iris/i.test(r)&&/xe/i.test(r))return 'media';return 'baja'}  /* gráficas integradas de ordenadores de oficina */
-  if(/radeon\(tm\) (r\d|graphics)|radeon graphics|vega \d/i.test(r))return 'media';
+  if(/intel/i.test(r)){                                   /* gráficas integradas de Intel */
+    if(/\barc\b|iris.*xe/i.test(r))return 'alta';          /* modernas: como un equipo normal */
+    if(/uhd|iris/i.test(r))return 'media';                  /* portátiles de oficina recientes */
+    return 'baja'}                                          /* Intel HD antiguas (2011-2016) */
   return (navigator.hardwareConcurrency||8)<=2?'media':'alta'}catch(e){return 'media'}}
 function gpuLabel(){if(/swiftshader|llvmpipe|softpipe|software|microsoft basic/i.test(gpuName))return 'ninguna (el navegador dibuja sin aceleración)';let r=gpuName.replace(/^ANGLE \(/,'').replace(/\)$/,'');const p=r.split(', ');if(p.length>1)r=p[1];return r.replace(/\s*(Direct3D|vs_|\(0x).*$/,'').replace(/\(R\)|\(TM\)/g,'').trim().slice(0,60)}
 const qAutoTier=(t=>lowTier&&t==='alta'?'media':t)(gpuTier());
