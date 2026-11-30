@@ -240,6 +240,12 @@ body.gaming .ghud{display:flex}
 body.gaming #c{cursor:crosshair}
 body.gaming .hint,body.gaming .corr,body.gaming .intro,body.gaming #xhelp,body.gaming #lockMsg,body.gaming #cross,body.gaming #crossTip{opacity:0!important;visibility:hidden!important}
 @media (max-width:430px){.ghud{gap:8px;padding-left:12px;font-size:13.5px}}
+.pass{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
+.stamp{aspect-ratio:1;border:1.5px dashed var(--panel-line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:8px;position:relative}
+.stamp img{width:92%;transform:rotate(var(--rot,-8deg))}
+.stamp .q{font:600 13px/1.3 "Instrument Sans",system-ui,sans-serif;color:var(--panel-muted)}
+.stamp .q b{display:block;font:800 18px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--panel-ink);margin-bottom:4px}
+.passdone{font:700 14.5px/1.4 "Instrument Sans",system-ui,sans-serif;background:linear-gradient(90deg,#ffe7a0,#ffd23a);color:#2a1a00;border-radius:10px;padding:12px 14px;margin:4px 0 0}
 .albtop{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font:700 15px/1 "Instrument Sans",system-ui,sans-serif}
 .albbar{flex:1;height:8px;border-radius:99px;background:var(--panel-line);overflow:hidden}.albbar i{display:block;height:100%;background:linear-gradient(90deg,#d81f33,#ffb43a);width:0}
 .albact{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
@@ -375,6 +381,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <aside class="menu" id="menu" aria-label="Cartelera">
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
   <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
+  <button type="button" class="tbopen" id="passOpenMenu"><span aria-hidden="true">🛂</span><span>Pasaporte<small id="passMenuSub">Encuentra los objetos escondidos en las salas</small></span></button>
   <button type="button" class="tbopen" id="albOpenMenu"><span aria-hidden="true">📒</span><span>Álbum de cromos<small id="albMenuSub">Abre sobres y completa la colección</small></span></button>
   <button type="button" class="tbopen" id="tbOpenMenu"><span aria-hidden="true">📌</span><span>Tablón de los fans<small>Lee y deja tu mensaje sobre Optix Studio</small></span></button>
   <div id="cartelera"></div>
@@ -404,6 +411,13 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 </aside>
 <div class="ghud" id="ghud" role="status" aria-live="polite"><span id="gTxt">🎯 Globos Optix</span><span class="gd" id="gDarts" aria-label="Dardos">➶➶➶</span><span id="gWon">+0 $</span><button type="button" class="go" id="gAgain" hidden>Otra ronda</button><button type="button" id="gExit">Salir</button></div>
 <button type="button" class="wallet" id="wallet" aria-label="Monedero"><span id="wDs">💵 <b id="wD">0</b></span><span id="wTs">🎟️ <b id="wT">0</b></span></button>
+<aside class="menu tablon" id="pasaporte" aria-label="Pasaporte">
+  <div class="mh"><h2>Pasaporte</h2><button class="x" id="passClose" type="button" aria-label="Cerrar el pasaporte">✕</button></div>
+  <p class="ms">En cada sala temática hay un objeto escondido. Encuéntralo, haz clic en él y te sellarán el pasaporte: +3 $ por sello. Con los seis, premio especial.</p>
+  <div class="albtop"><span id="passCount">0 / 6</span><div class="albbar"><i id="passBar"></i></div></div>
+  <div class="pass" id="passGrid"></div>
+  <p class="passdone" id="passDone" hidden>🏆 ¡Pasaporte completo! Has ganado 10 $ y el cromo secreto «Universo Optix» para tu álbum.</p>
+</aside>
 <aside class="menu tablon" id="album" aria-label="Álbum de cromos">
   <div class="mh"><h2>Álbum</h2><button class="x" id="albClose" type="button" aria-label="Cerrar el álbum">✕</button></div>
   <p class="ms">Colecciona los cromos del Universo Optix. Cada sobre trae 3 cromos: carteles, escenas y los dorados de cada saga.</p>
@@ -476,7 +490,7 @@ if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la s
 let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');
-  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else if(id==='taq'||id==='album')setTimeout(()=>$(id==='taq'?'taqClose':'albClose').focus(),30);else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
+  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else if(id==='taq'||id==='album'||id==='pasaporte')setTimeout(()=>$({taq:'taqClose',album:'albClose',pasaporte:'passClose'}[id]).focus(),30);else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
 function closeMenu(){if(!menuOpen)return;menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');document.body.classList.remove('panel-open');$('menuBtn').setAttribute('aria-expanded','false')}
 $('menuBtn').addEventListener('click',()=>menuOpen?closeMenu():openMenu());
 $('menuClose').addEventListener('click',()=>{closeMenu();$('menuBtn').focus()});
@@ -1016,6 +1030,7 @@ function doAction(a){
   if(a==='slot')slotPull();
   if(a==='board')openTablon();
   if(a==='darts')gameStart();
+  if(a.startsWith('find:'))findItem(a.slice(5));
   if(a==='soon'){toast('🚧 Próxima apertura: algo nuevo se está construyendo en el Universo Optix');soonKnock(true)}
   if(a==='popcorn'){if(hasPop){toast('Ya llevas tus palomitas 🍿 Mira hacia abajo');return}if(!spendTicket('Un cubo de palomitas'))return;popBurst=1.6;const first=!hasPop;hasPop=true;popGotT=clock.elapsedTime;
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
@@ -1741,6 +1756,47 @@ ROOMS.forEach(r=>{const P=TV_POS[r.theme];if(!P)return;const s=r.s;
   screen.userData.film=null;screen.userData.tv=true;lobbyTargets.push(screen);
   tvs.push({room:r,mat,screen,glow,pool,led,on:0,target:0,film:null});
 });
+/* ---- objetos escondidos: uno por sala; sellan el pasaporte ---- */
+const PASS_K='optix-pasaporte';let pass={};try{pass=JSON.parse(localStorage.getItem(PASS_K)||'{}')||{}}catch(e){pass={}}
+const FINDS={pool:{u:5.35,v:3.75,name:'el patito de goma',what:'Patito de goma'},bunker:{u:3.1,v:6.95,name:'la chapa del soldado',what:'Chapa militar'},chapel:{u:5.45,v:6.85,name:'el rosario',what:'Rosario'},
+  street:{u:3.2,v:.55,name:'la estaca',what:'Estaca'},crime:{u:5.4,v:6.85,name:'la placa de policía',what:'Placa'},feria:{u:.6,v:.6,name:'el abanico',what:'Abanico'}};
+const finds=[];const sparkT=glowTex;
+ROOMS.forEach(r=>{const F=FINDS[r.theme];if(!F)return;const s=r.s;const g=new THREE.Group();g.position.set(s*(CW/2+F.u),FY,r.z0+F.v);scene.add(g);
+  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45},o));let hit;
+  if(r.theme==='pool'){const b=new THREE.Mesh(new THREE.SphereGeometry(.11,18,14),M(0xffd21a,{emissive:0x553300}));b.scale.set(1.2,.8,1);b.position.y=.09;const h=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),b.material);h.position.set(.08,.2,0);
+    const k=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,10),M(0xff6a10));k.rotation.z=-Math.PI/2;k.position.set(.16,.19,0);g.add(b,h,k);hit=b}
+  else if(r.theme==='bunker'){const m=M(0xe8ecf0,{metalness:.6,roughness:.3,emissive:0x303438});for(const o of[0,.025]){const t=new THREE.Mesh(new THREE.BoxGeometry(.11,.006,.065),m);t.position.set(o,.01+o*.3,o);t.rotation.y=o*8;g.add(t)}
+    const ch=new THREE.Mesh(new THREE.TorusGeometry(.09,.004,6,30),m);ch.rotation.x=Math.PI/2;ch.position.y=.005;g.add(ch);hit=new THREE.Mesh(new THREE.BoxGeometry(.24,.06,.24),new THREE.MeshBasicMaterial({visible:false}));g.add(hit)}
+  else if(r.theme==='chapel'){const m=M(0x6a3a1a);const tr=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,8,24),m);tr.rotation.x=Math.PI/2;tr.position.y=.012;g.add(tr);
+    const c1=new THREE.Mesh(new THREE.BoxGeometry(.02,.006,.09),M(0xd8b048,{metalness:.8})),c2=new THREE.Mesh(new THREE.BoxGeometry(.06,.006,.02),c1.material);c1.position.set(0,.01,.14);c2.position.set(0,.01,.125);g.add(c1,c2);
+    hit=new THREE.Mesh(new THREE.BoxGeometry(.26,.06,.32),new THREE.MeshBasicMaterial({visible:false}));hit.position.z=.04;g.add(hit)}
+  else if(r.theme==='street'){const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.42,10),M(0x8a5a30,{roughness:.9}));st.rotation.z=Math.PI/2;st.position.y=.03;const tp=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,10),st.material);tp.rotation.z=-Math.PI/2;tp.position.set(.255,.03,0);g.add(st,tp);hit=st;g.rotation.y=.6}
+  else if(r.theme==='crime'){const bd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.014,6),M(0xd8b048,{metalness:.85,roughness:.25}));bd.position.y=.008;const ct=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.016,20),M(0x1d4fd8,{metalness:.4}));ct.position.y=.012;g.add(bd,ct);hit=bd}
+  else if(r.theme==='feria'){const ft=canvasTex(128,(x,w)=>{for(let i=0;i<10;i++){x.fillStyle=i%2?'#1a0406':'#d8122a';x.beginPath();x.moveTo(w/2,w);x.arc(w/2,w,w,Math.PI+i*Math.PI/10,Math.PI+(i+1)*Math.PI/10);x.fill()}});
+    const fan=new THREE.Mesh(new THREE.CircleGeometry(.17,20,0,Math.PI),new THREE.MeshStandardMaterial({map:ft,side:THREE.DoubleSide,roughness:.6}));fan.rotation.x=-Math.PI/2+.25;fan.position.y=.04;g.add(fan);hit=fan}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkT,color:0xffe6a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));sp.scale.setScalar(.5);sp.position.y=.12;g.add(sp);
+  const it={r,F,g,hit,sp,ph:Math.random()*6};finds.push(it);if(pass[r.theme])g.visible=false;
+  g.traverse(o=>{if(o.isMesh){o.userData.action='find:'+r.theme;lobbyTargets.push(o)}});ACTION_LABEL['find:'+r.theme]='¿Qué es esto?';
+  r.blocks.push([F.u-.2,F.u+.2,F.v-.2,F.v+.2])});
+function updateFinds(t){finds.forEach(it=>{if(!it.g.visible)return;const k=Math.max(0,Math.sin(t*2.2+it.ph));it.sp.material.opacity=.15+.45*k*k;it.sp.scale.setScalar(.35+.2*k)})}
+function findItem(theme){const it=finds.find(f=>f.r.theme===theme);if(!it||pass[theme])return;pass[theme]=Date.now();try{localStorage.setItem(PASS_K,JSON.stringify(pass))}catch(e){}
+  it.g.visible=false;confetti(it.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.2,0)),parseInt(it.r.neon.slice(1),16));addDollars(3);
+  const n=Object.keys(pass).length;if(AU.on){[0,.12,.24].forEach((d2,i)=>setTimeout(()=>noiseHit([2200,2900,3800][i],'bandpass',.1,.25),d2*1000))}
+  if(n>=6){addDollars(10);album.secreto=(album.secreto||0)+1;saveAlbum();toast('🏆 ¡Pasaporte completo! +13 $ y el cromo secreto para tu álbum')}
+  else toast(`🛂 ¡Has encontrado ${it.F.name}! Sello de ${it.r.saga}: +3 $ (${n}/6)`);renderPass()}
+const stampURL={};
+function stampImg(r){if(stampURL[r.theme])return stampURL[r.theme];const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.strokeStyle=x.fillStyle=r.neon;x.globalAlpha=.85;
+  x.lineWidth=7;x.beginPath();x.arc(120,120,108,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(120,120,94,0,7);x.stroke();x.textAlign='center';x.textBaseline='middle';
+  x.font='900 26px "Big Shoulders Display",Impact,sans-serif';x.fillText('UNIVERSO OPTIX',120,62);x.font='900 34px "Big Shoulders Display",Impact,sans-serif';
+  const w=r.saga.split(' ');if(w.length>2){x.fillText(w.slice(0,2).join(' '),120,112);x.fillText(w.slice(2).join(' '),120,146)}else x.fillText(r.saga,120,128,180);
+  x.font='700 18px "Instrument Sans",system-ui,sans-serif';x.fillText('★ VISITADO ★',120,184);
+  for(let i=0;i<500;i++){x.globalCompositeOperation='destination-out';x.fillRect(Math.random()*240,Math.random()*240,2,2)}x.globalCompositeOperation='source-over';
+  return stampURL[r.theme]=c.toDataURL()}
+function renderPass(){const n=Object.keys(pass).length;$('passCount').textContent=`${n} / 6`;$('passBar').style.width=(100*n/6)+'%';$('passDone').hidden=n<6;
+  $('passMenuSub').textContent=n?`${n} de 6 sellos`:'Encuentra los objetos escondidos en las salas';
+  const gr=$('passGrid');gr.textContent='';ROOMS.forEach((r,i)=>{const d2=document.createElement('div');d2.className='stamp';
+    if(pass[r.theme]){const im=document.createElement('img');im.src=stampImg(r);im.alt='Sello de '+r.saga;d2.style.setProperty('--rot',((i*37)%21-10)+'deg');d2.append(im)}
+    else{const q=document.createElement('div');q.className='q';q.innerHTML='<b></b>Busca en su sala…';q.firstChild.textContent=r.saga;d2.append(q)}gr.append(d2)})}
 let tvRoom=null,tvToken=0;
 function tvStart(tv){
   const pool=FILMS.filter(f=>f.saga===tv.room.saga);const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
@@ -2184,6 +2240,8 @@ $('rotNo').addEventListener('click',()=>hideRot(true));
 (portrait.addEventListener?portrait.addEventListener('change',()=>{if(!portrait.matches)hideRot(false)}):portrait.addListener(()=>{if(!portrait.matches)hideRot(false)}));
 /* ---------- Globos Optix: botones ---------- */
 $('gExit').addEventListener('click',gameExit);$('gAgain').addEventListener('click',gameRound);
+/* ---------- Pasaporte ---------- */
+$('passClose').addEventListener('click',closeMenu);$('passOpenMenu').addEventListener('click',()=>{openMenu('pasaporte');renderPass()});renderPass();
 /* ---------- Álbum ---------- */
 $('albClose').addEventListener('click',closeMenu);$('albOpenMenu').addEventListener('click',openAlbum);$('taqAlb').addEventListener('click',openAlbum);
 $('albOpen').addEventListener('click',openPack);$('albSell').addEventListener('click',sellDups);$('pkOk').addEventListener('click',closePack);
@@ -2411,7 +2469,7 @@ function nearTarget(){
   const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
-  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);test(gBoard,{action:'darts'},4.5);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
+  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);finds.forEach(it=>{if(it.g.visible)test(it.g,{action:'find:'+it.r.theme},2.4)});test(gBoard,{action:'darts'},4.5);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
   return best;
 }
 function aim(){
@@ -2446,7 +2504,7 @@ function stepExplore(dt){
   P.y+=(floorAt(P.z)-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode}};
+if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
@@ -2590,7 +2648,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on){stepAcc+=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(stepAcc>.72){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateTV(time,dt);updateHeld(time,dt);
+  updateTV(time,dt);updateHeld(time,dt);updateFinds(time);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
