@@ -264,6 +264,14 @@ body.photo.snap .phframe,body.photo.snap .phbar{display:none}
 .phres .row .go{background:#d81f33;border-color:#d81f33}
 .phres .row a:focus-visible,.phres .row button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .mkfade{position:fixed;inset:0;z-index:65;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}.mkfade.on{opacity:1}
+.hold{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:8}
+.hold[hidden]{display:none}
+.hold button{display:flex;align-items:center;gap:12px;font:600 14px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:var(--panel);border:1px solid var(--panel-line);border-radius:999px;padding:8px 18px 8px 8px;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:none;text-align:left;max-width:calc(100vw - 32px)}
+.hold button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.hold .ring{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#d81f33 calc(var(--p,0)*1turn),rgba(216,31,51,.18) 0);font-size:16px}
+.hold .ring i{width:36px;height:36px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-style:normal;color:#d81f33}
+.hold b{display:block;font:800 18px/1.05 "Big Shoulders Display",Impact,sans-serif}.hold small{display:block;color:var(--panel-muted);font-size:12.5px;margin-top:2px}
+body.playing .hold{display:none}
 .pass{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
 .stamp{aspect-ratio:1;border:1.5px dashed var(--panel-line);border-radius:12px;display:grid;place-items:center;text-align:center;padding:8px;position:relative}
 .stamp img{width:92%;transform:rotate(var(--rot,-8deg))}
@@ -457,6 +465,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="phcount" id="phCount" hidden></div><div class="phflash" id="phFlash"></div>
 <div class="phres" id="phRes" hidden role="dialog" aria-label="Tu foto"><div class="in"><img id="phImg" alt="Tu foto del Universo Optix"><div class="row"><a class="go" id="phDown" download="universo-optix.jpg" href="#">⬇️ Descargar</a><button type="button" id="phShare" hidden>Compartir</button><button type="button" id="phAgain">Otra foto</button><button type="button" id="phClose">Cerrar</button></div></div></div>
 <div class="mkfade" id="mkFade"></div>
+<div class="hold" id="hold" hidden><button type="button" id="holdBtn"><span class="ring"><i>▶</i></span><span><b id="holdT"></b><small id="holdS">Mantén pulsado para ir a la sala</small></span></button></div>
 <div class="cbig" id="cbig" hidden><img id="cbigImg" alt=""></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -993,11 +1002,11 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');c
 const WAL_K='optix-monedero';let wallet={d:5,t:0};
 try{const w=JSON.parse(localStorage.getItem(WAL_K)||'null');if(w&&Number.isFinite(w.d)&&Number.isFinite(w.t))wallet={d:Math.max(0,w.d|0),t:Math.max(0,w.t|0)}}catch(e){}
 function renderWallet(which){$('wD').textContent=wallet.d;$('wT').textContent=wallet.t;$('taqD').textContent=wallet.d;$('taqT').textContent=wallet.t;
-  document.querySelectorAll('.taqbuy button').forEach(b=>b.disabled=wallet.d<+b.dataset.c);const ao=$('albOpen');if(ao)ao.disabled=wallet.t<1;
+  document.querySelectorAll('.taqbuy button').forEach(b=>b.disabled=wallet.d<+b.dataset.c);
   if(which){const el=$(which==='d'?'wDs':'wTs');el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),220)}}
 function saveWallet(which){try{localStorage.setItem(WAL_K,JSON.stringify(wallet))}catch(e){}renderWallet(which)}
 function addDollars(n){wallet.d+=n;saveWallet('d');if(AU.on&&n>0)for(let i=0;i<Math.min(6,n);i++)setTimeout(()=>noiseHit(4200+Math.random()*800,'bandpass',.04,.16),i*70)}
-function spendTicket(what){if(wallet.t<1){toast(`🎟️ ${what} cuesta 1 ticket. Cámbialo en la taquilla`);return false}wallet.t--;saveWallet('t');return true}
+function spendTicket(what){if(wallet.t<1){openMenu('taq');renderWallet();const m=$('taqMsg');m.className='tbmsg err';m.textContent=`🎟️ ${what} cuesta 1 ticket. Cámbialo aquí por dólares:`;return false}wallet.t--;saveWallet('t');return true}
 /* ---- álbum de cromos ---- */
 const SAGAS=[...new Set(FILMS.map(f=>f.saga))];
 const CROMOS=[];
@@ -1030,7 +1039,7 @@ async function cardURL(c,owned){const k=c.id+(owned?'1':'0');if(cURL[k])return c
 function albumStats(){const have=CROMOS.filter(c=>album[c.id]>0).length,dups=CROMOS.reduce((a,c)=>a+Math.max(0,(album[c.id]||0)-1),0);return{have,dups,total:CROMOS.length}}
 async function renderAlbum(){const st=albumStats();$('albCount').textContent=`${st.have} / ${st.total}`;$('albBar').style.width=(100*st.have/st.total)+'%';
   $('albMenuSub').textContent=st.have?`Llevas ${st.have} de ${st.total} cromos`:'Abre sobres y completa la colección';
-  $('albOpen').disabled=wallet.t<1;$('albSell').disabled=st.dups<2;$('albSell').textContent=st.dups>=2?`Cambiar ${st.dups-st.dups%2} repetidos · +${Math.floor(st.dups/2)} $`:'Cambiar repetidos (2 = 1 $)';
+  $('albSell').disabled=st.dups<2;$('albSell').textContent=st.dups>=2?`Cambiar ${st.dups-st.dups%2} repetidos · +${Math.floor(st.dups/2)} $`:'Cambiar repetidos (2 = 1 $)';
   if(!$('album').classList.contains('open'))return;
   const body=$('albBody');body.textContent='';
   for(const sg of SAGAS.concat(['Especiales'])){const list=CROMOS.filter(c=>c.saga===sg);if(!list.length)continue;
@@ -1057,7 +1066,7 @@ function sellDups(){let n=albumStats().dups;n-=n%2;if(n<2)return;let left=n;for(
 function openAlbum(){openMenu('album');$('albMsg').textContent='';renderAlbum()}
 let popBurst=0;
 function doAction(a){
-  if(a==='booth'){openMenu('taq');renderWallet()}
+  if(a==='booth'){openMenu('taq');renderWallet();$('taqMsg').textContent=''}
   if(a==='slot')slotPull();
   if(a==='board')openTablon();
   if(a==='darts'||a==='cans'||a==='ducks')gameStart(a);
@@ -2494,7 +2503,7 @@ $('albOpen').addEventListener('click',openPack);$('albSell').addEventListener('c
 $('cbig').addEventListener('click',()=>$('cbig').hidden=true);
 /* ---------- Taquilla ---------- */
 $('taqClose').addEventListener('click',closeMenu);$('taqCart').addEventListener('click',()=>openMenu('menu'));
-$('wallet').addEventListener('click',()=>{openMenu('taq');renderWallet()});
+$('wallet').addEventListener('click',()=>toast('💵 Gana dólares en las casetas de feria · 🎟️ los tickets se cambian en la taquilla'));
 document.querySelectorAll('.taqbuy button').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n,c=+b.dataset.c;
   if(wallet.d<c){$('taqMsg').className='tbmsg err';$('taqMsg').textContent='No tienes dólares suficientes. Gánalos en Globos Optix.';return}
   wallet.d-=c;wallet.t+=n;saveWallet('t');$('taqMsg').className='tbmsg';$('taqMsg').textContent=`¡Hecho! +${n} ticket${n>1?'s':''} 🎟️`;
@@ -2612,7 +2621,7 @@ canvas.addEventListener('pointerleave',()=>{hovered=hoveredSt=null;tip.classList
 canvas.addEventListener('pointerdown',e=>{if(mode==='game'){if(!menuOpen)gameThrow(e.clientX,e.clientY);return}if(menuOpen||mode==='explore')return;dragging=true;lx=dx0=e.clientX;ly=dy0=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing')});
 canvas.addEventListener('pointerup',e=>{if(mode==='explore'||!dragging||Math.hypot(e.clientX-dx0,e.clientY-dy0)>=7)return;const r=pick(e.clientX,e.clientY);if(!r)return;tip.classList.remove('on');
   if(r.action){doAction(r.action);return}
-  if(r.film){if(r.film!==film||phase==='ended')play(r.film)}else if(r.st){if(focusSt===r.st)play(r.st.f);else focusOn(r.st.fr)}});
+  if(r.film){if(r.film!==film||phase==='ended')requestPlay(r.film)}else if(r.st){if(focusSt===r.st)requestPlay(r.st.f);else focusOn(r.st.fr)}});
 canvas.addEventListener('pointermove',e=>{
   if(mode==='explore')return;
   if(e.pointerType==='mouse'){px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1}
@@ -2708,7 +2717,26 @@ function pickExplore(cx,cy){
   const h=ray.intersectObjects(posters.map(p=>p.face).concat(frames.map(f=>f.img),lobbyTargets))[0];ray.far=Infinity;
   if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still};
 }
-function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}play(r.film||r.st.f)}
+function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}requestPlay(r.film||r.st.f)}
+/* en las salas temáticas, ir a la sala grande exige mantener pulsado (evita saltos por error) */
+const HOLD_MS=1800,HOLD={f:null,p:0,on:false,t0:0,mouse:false,key:false};
+function inThemedRoom(){const x=mode==='explore'?P.x:curPos.x,z=mode==='explore'?P.z:curPos.z;return Math.abs(x)>CW/2+.05&&z>BACK&&z<LZ0}
+function requestPlay(f){if(!inThemedRoom()){play(f);return}
+  if(HOLD.f!==f){HOLD.f=f;HOLD.p=0}HOLD.t0=performance.now();$('holdT').textContent='Ver «'+f.full+'»';
+  $('holdS').textContent=mode==='explore'&&locked?'Mantén pulsado clic o E para ir a la sala':'Mantén pulsado este botón para ir a la sala';$('hold').hidden=false;
+  HOLD.on=(locked&&HOLD.mouse)||HOLD.key}
+function hideHold(){HOLD.f=null;HOLD.p=0;HOLD.on=false;$('hold').hidden=true;$('hold').style.setProperty('--p',0)}
+function updateHold(dt){if(!HOLD.f)return;
+  if(!inThemedRoom()||mode==='play'||menuOpen){hideHold();return}
+  if(HOLD.on){HOLD.p=Math.min(1,HOLD.p+dt*1000/HOLD_MS);HOLD.t0=performance.now()}else HOLD.p=Math.max(0,HOLD.p-dt*1.5);
+  $('hold').querySelector('.ring').style.setProperty('--p',HOLD.p.toFixed(3));
+  if(HOLD.p>=1){const f=HOLD.f;hideHold();play(f);return}
+  if(!HOLD.on&&performance.now()-HOLD.t0>6000)hideHold()}
+{const b=$('holdBtn');const on=e=>{e.preventDefault();HOLD.on=true;HOLD.t0=performance.now()},off=()=>{HOLD.on=false};
+  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off));
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();HOLD.on=true}});b.addEventListener('keyup',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
+document.addEventListener('mousedown',e=>{if(e.button===0)HOLD.mouse=true});document.addEventListener('mouseup',e=>{if(e.button===0){HOLD.mouse=false;if(locked)HOLD.on=false}});
+addEventListener('keydown',e=>{if(e.code==='KeyE')HOLD.key=true});addEventListener('keyup',e=>{if(e.code==='KeyE'){HOLD.key=false;HOLD.on=false}});
 /* objetivo: lo que hay en la mirilla, o el cartel/cuadro más cercano hacia el que miras */
 const aimW=new THREE.Vector3(),aimD=new THREE.Vector3();
 function nearTarget(){
@@ -2751,7 +2779,7 @@ function stepExplore(dt){
   P.y+=(floorAt(P.z)-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode}};
+if(/[?&]debug\b/.test(location.search))window.__sala={P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
@@ -2895,7 +2923,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on){stepAcc+=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(stepAcc>.72){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateTV(time,dt);updateHeld(time,dt);updateFinds(time);
+  updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateFinds(time);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
