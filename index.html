@@ -395,7 +395,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <section class="corr" id="corr">
   <p class="kick">Optix Studio presenta</p>
   <h1>El universo<br>Optix</h1>
-  <p class="lead" id="corrLead">Desplázate para avanzar hasta la sala. Haz clic en un cuadro para verlo de cerca y otra vez para ver su tráiler.</p>
+  <p class="lead" id="corrLead">Desplázate para avanzar hasta la sala. Haz clic en un cuadro para verlo de cerca. Los tráileres, en la Cartelera.</p>
   <div class="corrBtns"><button class="ghost" id="corrSound" type="button">♪ Activar música</button><button class="ghost" id="skipBtn" type="button">Ir directo a la sala</button><button class="ghost" id="exploreBtn2" type="button">Explorar libremente</button><button class="ghost" id="fsBtn" type="button" hidden>⤢ Pantalla completa</button></div>
 </section>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
@@ -531,7 +531,7 @@ FILMS.forEach(f=>{
   f.btn=b;cart.appendChild(b);
 });
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touchdev');
-if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la sala. Toca un cuadro para verlo de cerca y otra vez para ver su tráiler.';
+if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la sala. Toca un cuadro para verlo de cerca. Los tráileres, en la Cartelera.';
 let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');
@@ -1003,7 +1003,7 @@ const lobbyPosters=[];
   const f=FILMS.find(x=>x.id===id);if(!f)return;const src=posters.find(p=>p.f===f);
   const g=new THREE.Group();g.position.set(sd*(LW/2-.12),FY+2.35,z);g.rotation.y=-sd*Math.PI/2;
   const fr=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.16,.08),brassMat);fr.position.z=-.04;g.add(fr);
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(1.36,2.04),new THREE.MeshBasicMaterial({map:src.face.material.map,color:0xf2f2f2,toneMapped:false}));face.position.z=.006;face.userData.film=f;g.add(face);
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(1.36,2.04),new THREE.MeshBasicMaterial({map:src.face.material.map,color:0xf2f2f2,toneMapped:false}));face.position.z=.006;face.userData.film=f;face.userData.lobby=true;g.add(face);
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.62,2.28),new THREE.MeshBasicMaterial({color:0xff2b3d,toneMapped:false,transparent:true,opacity:0}));glow.position.z=-.085;g.add(glow);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.6),new THREE.MeshBasicMaterial({color:0,map:softRect,transparent:true,opacity:.7,depthWrite:false}));sh.position.set(.04,-.1,-.1);g.add(sh);
   scene.add(g);lobbyTargets.push(face);lobbyPosters.push({f,face,glow,g,h:0});
@@ -2823,17 +2823,18 @@ function exitSala(){
 let yaw=0,pitch=0,yawT=0,pitchT=0,px=0,py=0,dragging=false,lx=0,ly=0;
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let hovered=null,hoveredSt=null,dx0=0,dy0=0;
 function pick(cx,cy){if(mode==='game')return null;mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);
-  if(mode==='corridor'){const h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets))[0];if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still}}
+  if(mode==='corridor'){const h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets))[0];if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still}}
   const h=ray.intersectObjects(posters.map(p=>p.face))[0];return h?{film:h.object.userData.film}:null}
 const tip=$('tip');
 canvas.addEventListener('pointermove',e=>{if(mode==='explore'||e.pointerType!=='mouse'||dragging)return;const r=pick(e.clientX,e.clientY);
   hovered=r&&r.film||null;hoveredSt=r&&r.st||null;canvas.style.cursor=r?'pointer':'';
-  if(r){tip.textContent=r.action?ACTION_LABEL[r.action]:r.film?(film===r.film?'Proyectándose':`Ver ${r.film.title}`):(focusSt===r.st?'Ver el tráiler en la sala':'Ver de cerca');tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.classList.add('on')}else tip.classList.remove('on')});
+  if(r){tip.textContent=r.action?ACTION_LABEL[r.action]:r.lp?(focus&&focus.lp===r.lp?'Volver':'Ver de cerca'):r.film?(film===r.film?'Proyectándose':`Ver ${r.film.title}`):(focusSt===r.st?'Volver':'Ver de cerca');tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.classList.add('on')}else tip.classList.remove('on')});
 canvas.addEventListener('pointerleave',()=>{hovered=hoveredSt=null;tip.classList.remove('on')});
 canvas.addEventListener('pointerdown',e=>{if(mode==='game'){if(!menuOpen)gameThrow(e.clientX,e.clientY);return}if(menuOpen||mode==='explore')return;dragging=true;lx=dx0=e.clientX;ly=dy0=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing')});
 canvas.addEventListener('pointerup',e=>{if(mode==='explore'||!dragging||Math.hypot(e.clientX-dx0,e.clientY-dy0)>=7)return;const r=pick(e.clientX,e.clientY);if(!r)return;tip.classList.remove('on');
   if(r.action){doAction(r.action);return}
-  if(r.film){if(r.film!==film||phase==='ended')requestPlay(r.film)}else if(r.st){if(focusSt===r.st)requestPlay(r.st.f);else focusOn(r.st.fr)}});
+  if(r.lp){lobbyFocus(r.lp);return}
+  if(r.film){if(r.film!==film||phase==='ended')requestPlay(r.film)}else if(r.st){if(focusSt===r.st){focus=null;focusSt=null}else focusOn(r.st.fr)}});
 canvas.addEventListener('pointermove',e=>{
   if(mode==='explore')return;
   if(e.pointerType==='mouse'){px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1}
@@ -2928,28 +2929,38 @@ function seatFromPlayer(){
 function pickExplore(cx,cy){
   mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);ray.far=9;
   const h=ray.intersectObjects(posters.map(p=>p.face).concat(frames.map(f=>f.img),lobbyTargets))[0];ray.far=Infinity;
-  if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film}:{st:u.still};
+  if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still};
 }
-function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}requestPlay(r.film||r.st.f)}
+function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}if(r.lp){zoomPoster(r.lp);return}requestPlay(r.film||r.st.f)}
+/* carteles «Hoy en cartel»: solo se miran de cerca (no llevan a la sala) */
+const lpV=new THREE.Vector3(),lpN=new THREE.Vector3();
+function lobbyFocus(face){if(focus&&focus.lp===face){focus=null;focusSt=null;return}
+  face.getWorldPosition(lpV);face.getWorldDirection(lpN);lpN.y=0;lpN.normalize();
+  focusSt=null;focus={lp:face,pos:lpV.clone().addScaledVector(lpN,camera.aspect<1?3.4:2.3).setY(lpV.y-.1),look:lpV.clone()};document.body.classList.add('moved');yawT=pitchT=0}
+function zoomPoster(face){const im=face.material.map&&face.material.map.image;if(!im)return;
+  try{const c=document.createElement('canvas');c.width=im.width||im.naturalWidth;c.height=im.height||im.naturalHeight;c.getContext('2d').drawImage(im,0,0,c.width,c.height);$('cbigImg').src=c.toDataURL('image/jpeg',.9)}catch(e){return}
+  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
+  $('cbig').hidden=false;const f=face.userData.film;if(f)toast('🎞️ '+(f.full||f.title)+' · su tráiler está en la Cartelera')}
 /* en las salas temáticas, ir a la sala grande exige mantener pulsado (evita saltos por error) */
-const HOLD_MS=1800,HOLD={f:null,p:0,on:false,t0:0,mouse:false,key:false};
+const HOLD_MS=1800,HOLD={f:null,p:0,on:false,t0:0,mouse:false,key:false,btn:false};
 function inThemedRoom(){const x=mode==='explore'?P.x:curPos.x,z=mode==='explore'?P.z:curPos.z;return Math.abs(x)>CW/2+.05&&z>BACK&&z<LZ0}
 function requestPlay(f){if(!inThemedRoom()){play(f);return}
   if(HOLD.f!==f){HOLD.f=f;HOLD.p=0}HOLD.t0=performance.now();$('holdT').textContent='Ver «'+f.full+'»';
-  $('holdS').textContent=mode==='explore'&&locked?'Mantén pulsado clic o E para ir a la sala':'Mantén pulsado este botón para ir a la sala';$('hold').hidden=false;
-  HOLD.on=(locked&&HOLD.mouse)||HOLD.key}
+  $('holdS').textContent=mode==='explore'&&locked?'Mantén pulsado clic o E para ir a la sala':'Mantén pulsado este botón para ir a la sala';$('hold').hidden=false}
 function hideHold(){HOLD.f=null;HOLD.p=0;HOLD.on=false;$('hold').hidden=true;$('hold').style.setProperty('--p',0)}
 function updateHold(dt){if(!HOLD.f)return;
   if(!inThemedRoom()||mode==='play'||menuOpen){hideHold();return}
+  HOLD.on=HOLD.btn||HOLD.key||(locked&&HOLD.mouse);
   if(HOLD.on){HOLD.p=Math.min(1,HOLD.p+dt*1000/HOLD_MS);HOLD.t0=performance.now()}else HOLD.p=Math.max(0,HOLD.p-dt*1.5);
   $('hold').querySelector('.ring').style.setProperty('--p',HOLD.p.toFixed(3));
   if(HOLD.p>=1){const f=HOLD.f;hideHold();play(f);return}
   if(!HOLD.on&&performance.now()-HOLD.t0>6000)hideHold()}
-{const b=$('holdBtn');const on=e=>{e.preventDefault();HOLD.on=true;HOLD.t0=performance.now()},off=()=>{HOLD.on=false};
+{const b=$('holdBtn');const on=e=>{e.preventDefault();HOLD.btn=true;HOLD.t0=performance.now()},off=()=>{HOLD.btn=false};
   b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off));
-  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();HOLD.on=true}});b.addEventListener('keyup',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
-document.addEventListener('mousedown',e=>{if(e.button===0)HOLD.mouse=true});document.addEventListener('mouseup',e=>{if(e.button===0){HOLD.mouse=false;if(locked)HOLD.on=false}});
-addEventListener('keydown',e=>{if(e.code==='KeyE')HOLD.key=true});addEventListener('keyup',e=>{if(e.code==='KeyE'){HOLD.key=false;HOLD.on=false}});
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();HOLD.btn=true}});b.addEventListener('keyup',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
+document.addEventListener('mousedown',e=>{if(e.button===0)HOLD.mouse=true});document.addEventListener('mouseup',e=>{if(e.button===0)HOLD.mouse=false});
+addEventListener('keydown',e=>{if(e.code==='KeyE'&&!(e.target.closest&&e.target.closest('input,textarea')))HOLD.key=true});addEventListener('keyup',e=>{if(e.code==='KeyE')HOLD.key=false});
+addEventListener('blur',()=>{HOLD.mouse=HOLD.key=HOLD.btn=false});document.addEventListener('pointerlockchange',()=>{HOLD.mouse=false});
 /* objetivo: lo que hay en la mirilla, o el cartel/cuadro más cercano hacia el que miras */
 const aimW=new THREE.Vector3(),aimD=new THREE.Vector3();
 function nearTarget(){
@@ -3001,7 +3012,7 @@ addEventListener('keydown',e=>{
   if(exploreOn&&mode==='play'&&MOVE_KEYS.includes(e.code)){exitSala();return}   /* levantarse de la butaca */
   if(mode!=='explore')return;
   if(MOVE_KEYS.includes(e.code)||e.code==='Space')e.preventDefault();
-  if(e.code==='KeyE'&&aimTarget)interactWith(aimTarget);
+  if(e.code==='KeyE'&&!e.repeat&&aimTarget)interactWith(aimTarget);
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -3015,7 +3026,7 @@ addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||(e.target.c
   sens=Math.max(.0006,Math.min(.006,sens*(k==='+'||k==='='?1.2:1/1.2)));
   try{localStorage.setItem('sala-sens',String(sens))}catch(err){}
   toast('Sensibilidad del ratón: '+Math.round(sens/.0022*100)+' %')});
-document.addEventListener('mousedown',e=>{if(locked&&mode==='explore'&&e.button===0&&aimTarget)interactWith(aimTarget)});
+document.addEventListener('mousedown',e=>{if(locked&&mode==='explore'&&e.button===0&&aimTarget&&$('cbig').hidden)interactWith(aimTarget)});
 /* táctil: joystick a la izquierda, mirar a la derecha, tocar para elegir */
 const joyEl=$('joy'),knob=$('knob'),joy={x:0,y:0},jo={x:0,y:0};let joyId=null,lookId=null,lookLast=null,tapStart=null;
 canvas.addEventListener('pointerdown',e=>{
