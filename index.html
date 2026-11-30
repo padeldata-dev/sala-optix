@@ -735,11 +735,11 @@ function loopScreen(src){const v=document.createElement('video');v.muted=true;v.
 let mdlTick=0;const MODELS=[];const gltfL=THREE.GLTFLoader?new THREE.GLTFLoader():null;const mdlCache={};
 function model(url,o){const m={url,o,state:0};MODELS.push(m);return m}
 function loadModel(m){m.state=1;const src=mdlCache[m.url]||(mdlCache[m.url]=new Promise(res=>gltfL.load(m.url,g=>res(g.scene),undefined,()=>res(null))));
-  src.then(sc=>{if(!sc)return;const o=m.o,obj=sc.clone(true);
+  src.then(sc=>{if(!sc)return;const o=m.o,obj=sc.clone(true);if(o.rx)obj.rotation.x=o.rx;
     const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new THREE.Vector3()),k=o.h/sz.y;obj.scale.setScalar(k);
     const b2=new THREE.Box3().setFromObject(obj),c=b2.getCenter(new THREE.Vector3());obj.position.set(-(o.cx??c.x),-b2.min.y,-(o.cz??c.z));
     obj.traverse(n=>{if(n.isMesh){n.material=n.material.clone();if(n.material.map)n.material.map.anisotropy=4;if(o.tint)n.material.color.multiplyScalar(o.tint);if(o.bake)BMATS.push(Object.assign(n.material,{userData:{base:n.material.color.clone()}}))}});
-    const g=new THREE.Group();g.add(obj);g.position.set(o.x,o.y,o.z);g.rotation.y=o.ry||0;if(o.tilt)obj.rotation.x=-o.tilt;(o.parent||scene).add(g);m.g=g;if(o.hide)o.hide.forEach(h=>h.visible=false);if(o.onload)o.onload(g)})}
+    const g=new THREE.Group();g.add(obj);g.position.set(o.x,o.y,o.z);g.rotation.y=o.ry||0;if(o.tilt)obj.rotation.x=-o.tilt;(o.parent||scene).add(g);m.g=g;if(o.hide)o.hide.forEach(h=>h.visible=false);if(o.onload)o.onload(g)}).catch(e=>console.error('modelo',m.url,e))}
 function updateModels(){if(!gltfL)return;const c=camera.position;for(const m of MODELS){if(m.state)continue;const o=m.o;const p=o.parent?o.parent.localToWorld(new THREE.Vector3(o.x,o.y,o.z)):new THREE.Vector3(o.x,o.y,o.z);if(c.distanceTo(p)<(o.near||16)&&(!o.when||o.when()))loadModel(m)}}
 function showImg(url,cap){$('cbig').className='cbig';if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('cbigImg').src=url;$('cbig').hidden=false;if(cap)toast(cap)}
 function loadTex(url){texPending++;const t=texLoader.load(url,()=>{texPending--},undefined,()=>{texPending--});t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
@@ -2394,6 +2394,9 @@ RM('chapel','brass-candleholders',3.0,7.12,{y:.99,ry:Math.PI,h:.3});
 RM('pool','outdoor-table-chair-set-01',5.2,1.5,{ry:0,h:.86});RM('pool','outdoor-table-chair-set-01',5.2,6.2,{ry:Math.PI,h:.86});
 for(const v of[1.3,6.2]){[[.62,0,.05],[1.27,0,-.08],[1.92,0,.1],[.95,.17,-.12],[1.6,.17,.06]].forEach(([u,y,j],i)=>RM('bunker','cement-bag',u,v+j*.3,{y,ry:Math.PI/2+j,h:.19,tint:.75}))}
 {const r=Rf('bunker');if(r&&r.radioG)model(MDL('vintage-radio-transceiver'),{parent:r.radioG,x:0,y:-.13,z:0,h:.32,near:13,onload:()=>{const g=r.radioG;g.children.forEach((c,i)=>{if(c.isMesh){if(i===0)c.material=new THREE.MeshBasicMaterial({visible:false});else c.visible=false}})}})}
+RM('bunker','bolt-action-rifle-7-62',5.68,6.4,{y:.3,ry:Math.PI/2,rx:Math.PI/2,h:.07,tint:.85});
+RM('bunker','old-gas-mask',1.1,ROOM_LEN-.12,{y:.95,ry:Math.PI,h:.95,tint:.8});
+RM('crime','cigarette-pack',5.3,6.5,{y:.8,ry:.6,h:.09});
 RM('crime','round-wooden-table-01',5.1,6.7,{h:.8,tint:.7});
 RM('feria','round-wooden-table-01',3.0,3.2,{h:.9});
 for(const a of[.3,2.4,4.5])RM('feria','bar-chair-round-01',3.0+Math.cos(a)*.98,3.2+Math.sin(a)*.98,{ry:-a-Math.PI/2,h:.75});
