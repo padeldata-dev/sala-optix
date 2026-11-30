@@ -224,6 +224,31 @@ body.canfs .fsTop{display:inline-block}
 .rotcard .rb .go{background:#d81f33;border-color:#d81f33;color:#fff}
 @media (prefers-reduced-motion:reduce){.rotcard .ri{animation:none}}
 .fsrow{margin-top:14px}
+.tbopen{display:flex;align-items:center;gap:10px;width:100%;font:600 15px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:transparent;border:1px solid var(--panel-line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;margin:0 0 6px}
+.tbopen:hover{border-color:var(--panel-ink)}
+.tbopen small{display:block;font-weight:500;font-size:13px;color:var(--panel-muted)}
+.tbopen:focus-visible,.tbsend:focus-visible,.tbdel:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.tbform{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.tablon input,.tablon textarea{font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:rgba(255,255,255,.5);border:1px solid var(--panel-line);border-radius:8px;padding:10px 12px;width:100%}
+:root[data-theme="dark"] .tablon input,:root[data-theme="dark"] .tablon textarea{background:rgba(0,0,0,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tablon input,:root:not([data-theme="light"]) .tablon textarea{background:rgba(0,0,0,.28)}}
+.tablon textarea{min-height:96px;resize:vertical}
+.tablon input:focus-visible,.tablon textarea:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.tbrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tbcount{font-size:12.5px;font-weight:500;color:var(--panel-muted)}
+.tbsend{font:600 14px/1 "Instrument Sans",system-ui,sans-serif;background:#d81f33;color:#fff;border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
+.tbsend:disabled{opacity:.55;cursor:default}
+.tbmsg{font-size:13.5px;font-weight:600;min-height:1.3em;margin:0;color:var(--panel-muted)}
+.tbmsg.err{color:#c0182b}
+.tbhp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.tblist{list-style:none;margin:10px 0 0;padding:0}
+.tbitem{border-top:1px solid var(--panel-line);padding:12px 0}
+.tbh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tbn{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:800;font-size:21px;line-height:1.05;overflow-wrap:anywhere}
+.tbd{font-size:12.5px;font-weight:500;color:var(--panel-muted);white-space:nowrap}
+.tbitem p{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.tbdel{font:600 12px/1 "Instrument Sans",system-ui,sans-serif;color:#c0182b;background:none;border:1px solid currentColor;border-radius:999px;padding:5px 10px;cursor:pointer;margin-top:8px}
+.tbempty{color:var(--panel-muted);font-size:14.5px;font-weight:500;padding:14px 0;border-top:1px solid var(--panel-line)}
 /* móvil en horizontal: todo más compacto para que se vea la escena */
 @media (orientation:landscape) and (max-height:520px){
   .top{padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
@@ -288,8 +313,21 @@ body.canfs .fsTop{display:inline-block}
 <aside class="menu" id="menu" aria-label="Cartelera">
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
   <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
+  <button type="button" class="tbopen" id="tbOpenMenu"><span aria-hidden="true">📌</span><span>Tablón de los fans<small>Lee y deja tu mensaje sobre Optix Studio</small></span></button>
   <div id="cartelera"></div>
   <div class="qsel"><h3>Calidad gráfica</h3><div class="qbtns" role="radiogroup" aria-label="Calidad gráfica"><button type="button" role="radio" data-q="auto">Automática</button><button type="button" role="radio" data-q="alta">Alta</button><button type="button" role="radio" data-q="media">Media</button><button type="button" role="radio" data-q="baja">Baja</button></div><p class="qnote" id="qnote"></p><div class="qbtns fsrow" id="fsRow" hidden><button type="button" id="fsMenu">⤢ Pantalla completa en horizontal</button></div></div>
+</aside>
+<aside class="menu tablon" id="tablon" aria-label="Tablón de los fans">
+  <div class="mh"><h2>Tablón</h2><button class="x" id="tbClose" type="button" aria-label="Cerrar el tablón">✕</button></div>
+  <p class="ms">Deja tu mensaje sobre Optix Studio: tu película favorita, un personaje, una idea para la próxima… Se publica al momento.</p>
+  <form class="tbform" id="tbForm" novalidate>
+    <input id="tbName" maxlength="40" placeholder="Tu nombre" autocomplete="nickname" aria-label="Tu nombre">
+    <textarea id="tbBody" maxlength="500" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje"></textarea>
+    <input class="tbhp" id="tbWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="tbrow"><span class="tbcount" id="tbCount">0 / 500</span><button class="tbsend" id="tbSend" type="submit">Publicar</button></div>
+    <p class="tbmsg" id="tbMsg" role="status" aria-live="polite"></p>
+  </form>
+  <ul class="tblist" id="tbList"></ul>
 </aside>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -350,9 +388,11 @@ FILMS.forEach(f=>{
 });
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touchdev');
 if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la sala. Toca un cuadro para verlo de cerca y otra vez para ver su tráiler.';
-let menuOpen=false;
-function openMenu(){if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;$('menu').classList.add('open');$('scrim').classList.add('on');$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}
-function closeMenu(){if(!menuOpen)return;menuOpen=false;$('menu').classList.remove('open');$('scrim').classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')}
+let menuOpen=false,menuPanel='menu';
+function openMenu(id){id=typeof id==='string'?id:'menu';if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
+  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');
+  if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else setTimeout(()=>$('tbClose').focus(),60)}
+function closeMenu(){if(!menuOpen)return;menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');$('menuBtn').setAttribute('aria-expanded','false')}
 $('menuBtn').addEventListener('click',()=>menuOpen?closeMenu():openMenu());
 $('menuClose').addEventListener('click',()=>{closeMenu();$('menuBtn').focus()});
 $('scrim').addEventListener('click',closeMenu);
@@ -361,7 +401,7 @@ $('skipBtn').addEventListener('click',()=>enterSala());
 $('corrSound').addEventListener('click',()=>$('soundBtn').click());
 $('backBtn').addEventListener('click',()=>backToCorridor());
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(menuOpen){closeMenu();$('menuBtn').focus()}else exitSala();return}
+  if(e.key==='Escape'){if(menuOpen){const p=menuPanel;closeMenu();if(p==='menu')$('menuBtn').focus()}else exitSala();return}
   if(mode!=='corridor'||menuOpen)return;
   if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();advance(.06)}
   else if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();advance(-.06)}
@@ -819,11 +859,12 @@ let popBurst=0;
 function doAction(a){
   if(a==='booth'){toast('Taquilla: elige tu sesión en la cartelera');openMenu()}
   if(a==='slot')slotPull();
+  if(a==='board')openTablon();
   if(a==='popcorn'){popBurst=1.6;const first=!hasPop;hasPop=true;popGotT=clock.elapsedTime;
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
-const ACTION_LABEL={booth:'taquilla (elegir sesión)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?'};
+const ACTION_LABEL={booth:'taquilla (elegir sesión)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)'};
 /* ---- cubo de palomitas en la mano: va con el cuerpo (no con la mirada), así aparece al mirar hacia abajo ---- */
 const holder=new THREE.Group();holder.visible=false;scene.add(holder);
 const held=new THREE.Group();holder.add(held);
@@ -923,6 +964,53 @@ function updateSlot(t,dt){
     sBulbs.setColorAt(i,sCol.setRGB(2.2*k,1.7*k,1.0*k))}
   sBulbs.instanceColor.needsUpdate=true;payline.material.opacity=win&&Math.floor(t*8)%2?1:.75;
 }
+
+/* ---- tablón de los fans: corcho en la pared derecha con las últimas notas ---- */
+const TB={list:[],loaded:false,err:false,admin:null};
+try{const m=location.search.match(/[?&]admin=([\w-]{10,})/);if(m){sessionStorage.setItem('tb-admin',m[1]);const u=new URL(location.href);u.searchParams.delete('admin');history.replaceState(null,'',u.pathname+u.search+u.hash)}TB.admin=sessionStorage.getItem('tb-admin')}catch(e){}
+const boardC=document.createElement('canvas');boardC.width=1024;boardC.height=672;
+const boardTex=new THREE.CanvasTexture(boardC);boardTex.encoding=THREE.sRGBEncoding;boardTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const boardG=new THREE.Group();boardG.position.set(LW/2-.05,FY+2.15,LZ0+2.7);boardG.rotation.y=-Math.PI/2;scene.add(boardG);
+const boardFr=new THREE.Mesh(new THREE.BoxGeometry(2.42,1.62,.06),woodMat);boardFr.position.z=-.02;boardG.add(boardFr);
+const boardM=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.51),new THREE.MeshBasicMaterial({map:boardTex,toneMapped:false}));boardM.material.color.setScalar(.88);boardM.position.z=.012;boardG.add(boardM);
+const boardSh=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.1),new THREE.MeshBasicMaterial({color:0,map:softRect,transparent:true,opacity:.6,depthWrite:false}));boardSh.position.set(.03,-.08,-.06);boardG.add(boardSh);
+boardM.userData.action='board';lobbyTargets.push(boardM);boardFr.userData.action='board';lobbyTargets.push(boardFr);
+function tbAgo(ms){const s=(Date.now()-ms)/1000;if(s<60)return 'ahora mismo';const m=s/60;if(m<60)return `hace ${Math.floor(m)} min`;const h=m/60;if(h<24)return `hace ${Math.floor(h)} h`;const d=Math.floor(h/24);if(d<7)return d===1?'ayer':`hace ${d} días`;return new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}
+function wrapLines(x,text,maxW,maxL){const words=text.replace(/\s+/g,' ').split(' '),out=[];let line='';
+  for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);line=w;while(x.measureText(line).width>maxW&&line.length>1){let k=line.length;while(k>1&&x.measureText(line.slice(0,k)).width>maxW)k--;out.push(line.slice(0,k));line=line.slice(k)}if(out.length>=maxL)break}
+  if(out.length<maxL&&line)out.push(line);if(out.length>maxL)out.length=maxL;
+  const full=out.join(' ').length<text.replace(/\s+/g,' ').length;if(full&&out.length){let l=out[out.length-1];while(l&&x.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[out.length-1]=l+'…'}return out}
+function drawBoard(){const x=boardC.getContext('2d'),W=1024,H=672;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  x.fillStyle='#b4824f';x.fillRect(0,0,W,H);
+  for(let i=0;i<5200;i++){const v=rnd();x.fillStyle=v<.5?`rgba(90,52,22,${.12+rnd()*.25})`:`rgba(235,196,140,${.1+rnd()*.2})`;x.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*3)}
+  x.fillStyle='#1a0a0c';x.fillRect(0,0,W,88);x.textAlign='center';x.textBaseline='middle';
+  x.font='900 58px "Big Shoulders Display",Impact,sans-serif';x.shadowColor='#ff2b3d';x.shadowBlur=18;x.fillStyle='#ff5c68';x.fillText('TABLÓN DE LOS FANS',W/2,46);x.shadowBlur=0;
+  const notes=TB.list.slice(0,6),cols=['#fff4a8','#ffd5df','#d5ecff','#dcf7cb','#ffe0bd','#eadcff'];
+  if(!notes.length){x.save();x.translate(W/2,H/2+36);x.rotate(-.03);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(-300+8,-150+10,600,300);x.fillStyle='#fff4a8';x.fillRect(-300,-150,600,300);
+    x.fillStyle='#d81f33';x.beginPath();x.arc(0,-130,13,0,7);x.fill();x.fillStyle='#2a1a10';x.font='800 50px "Big Shoulders Display",Impact,sans-serif';x.fillText('¡Sé el primero',0,-40);x.fillText('en dejar tu mensaje!',0,18);
+    x.font='600 28px "Instrument Sans",system-ui,sans-serif';x.fillStyle='#6a4a30';x.fillText(touch?'Toca el tablón para escribir':'Haz clic en el tablón para escribir',0,90);x.restore()}
+  notes.forEach((c,i)=>{const col=i%3,row=Math.floor(i/3),cx=180+col*332,cy=232+row*262;let s2=c.id*9301+49297;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+    x.save();x.translate(cx,cy);x.rotate((r2()-.5)*.1);const w=296,h=232;x.fillStyle='rgba(0,0,0,.28)';x.fillRect(-w/2+7,-h/2+9,w,h);x.fillStyle=cols[Math.floor(r2()*cols.length)];x.fillRect(-w/2,-h/2,w,h);
+    x.fillStyle='#d81f33';x.beginPath();x.arc(0,-h/2+14,11,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(-3,-h/2+11,4,0,7);x.fill();
+    x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#2a1a10';x.font='800 32px "Big Shoulders Display",Impact,sans-serif';
+    const nm=wrapLines(x,c.name,w-36,1)[0]||'';x.fillText(nm,-w/2+18,-h/2+62);
+    x.font='500 23px "Instrument Sans",system-ui,sans-serif';wrapLines(x,c.body,w-36,4).forEach((l,k)=>x.fillText(l,-w/2+18,-h/2+98+k*29));
+    x.font='500 18px "Instrument Sans",system-ui,sans-serif';x.fillStyle='#7a5a40';x.fillText(tbAgo(c.created),-w/2+18,h/2-14);x.restore()});
+  boardTex.needsUpdate=true}
+drawBoard();neonSigns.push(drawBoard);
+function renderTB(){const ul=$('tbList');ul.textContent='';
+  if(!TB.list.length){const li=document.createElement('li');li.className='tbempty';li.textContent=!TB.loaded?'Cargando mensajes…':TB.err?'No se ha podido cargar el tablón. Prueba de nuevo en un rato.':'Aún no hay mensajes. ¡Estrena el tablón!';ul.appendChild(li)}
+  TB.list.forEach(c=>{const li=document.createElement('li');li.className='tbitem';const h=document.createElement('div');h.className='tbh';
+    const n=document.createElement('span');n.className='tbn';n.textContent=c.name;const d2=document.createElement('span');d2.className='tbd';d2.textContent=tbAgo(c.created);h.append(n,d2);
+    const p=document.createElement('p');p.textContent=c.body;li.append(h,p);
+    if(TB.admin){const b=document.createElement('button');b.type='button';b.className='tbdel';b.textContent='Ocultar mensaje';b.addEventListener('click',()=>tbHide(c.id,b));li.append(b)}
+    ul.appendChild(li)});
+  drawBoard()}
+async function loadTB(){try{const r=await fetch('/api/tablon',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();TB.list=j.comments||[];TB.err=false}catch(e){TB.err=true}TB.loaded=true;renderTB()}
+async function tbHide(id,btn){if(!confirm('¿Ocultar este mensaje del tablón?'))return;btn.disabled=true;
+  try{const r=await fetch('/api/tablon?id='+id,{method:'DELETE',headers:{'x-admin-key':TB.admin}});const j=await r.json();if(!r.ok)throw new Error(j.error||'error');TB.list=j.comments||[];renderTB()}
+  catch(e){btn.disabled=false;$('tbMsg').className='tbmsg err';$('tbMsg').textContent='No se pudo ocultar: '+e.message}}
+function openTablon(){openMenu('tablon');loadTB()}
 function updateLobby(t,dt){
   updateSlot(t,dt);
   /* bombillas de la marquesina en cadena */
@@ -1778,6 +1866,24 @@ function showRot(){let seen=null;try{seen=localStorage.getItem('sala-rot')}catch
 $('rotGo').addEventListener('click',()=>{hideRot(false);goFS()});
 $('rotNo').addEventListener('click',()=>hideRot(true));
 (portrait.addEventListener?portrait.addEventListener('change',()=>{if(!portrait.matches)hideRot(false)}):portrait.addListener(()=>{if(!portrait.matches)hideRot(false)}));
+/* ---------- Tablón: formulario ---------- */
+{const nm=$('tbName'),bd=$('tbBody'),cnt=$('tbCount'),msg=$('tbMsg'),send=$('tbSend');
+  try{nm.value=localStorage.getItem('tb-name')||''}catch(e){}
+  bd.addEventListener('input',()=>{cnt.textContent=bd.value.length+' / 500'});
+  $('tbOpenMenu').addEventListener('click',openTablon);
+  $('tbClose').addEventListener('click',closeMenu);
+  $('tbForm').addEventListener('submit',async e=>{e.preventDefault();const name=nm.value.trim(),body=bd.value.trim();msg.className='tbmsg';
+    if(name.length<2){msg.className='tbmsg err';msg.textContent='Escribe tu nombre (mínimo 2 letras).';nm.focus();return}
+    if(body.length<3){msg.className='tbmsg err';msg.textContent='Escribe tu mensaje.';bd.focus();return}
+    send.disabled=true;msg.textContent='Publicando…';
+    try{const r=await fetch('/api/tablon',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,body,web:$('tbWeb').value})});
+      let j={};try{j=await r.json()}catch(err){}
+      if(!r.ok)throw new Error(j.error||'No se ha podido publicar. Prueba de nuevo en un rato.');
+      TB.list=j.comments||TB.list;TB.loaded=true;TB.err=false;renderTB();bd.value='';cnt.textContent='0 / 500';msg.textContent='¡Publicado! Gracias por tu mensaje 🙌';
+      try{localStorage.setItem('tb-name',name)}catch(err){}
+      if(AU.on)for(let i=0;i<3;i++)setTimeout(()=>noiseHit(2400,'bandpass',.03,.2),i*60)}
+    catch(err){msg.className='tbmsg err';msg.textContent=err.message}
+    send.disabled=false})}
 const soundBtn=$('soundBtn');
 let userMuted=false;
 function setSound(on){
@@ -1975,7 +2081,7 @@ function nearTarget(){
   const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
-  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
+  test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
   return best;
 }
 function aim(){
@@ -2027,7 +2133,7 @@ document.addEventListener('mousemove',e=>{if(!locked||mode!=='explore')return;
   const mx=e.movementX||0,my=e.movementY||0;
   if(Math.abs(mx)>300||Math.abs(my)>300)return;   /* salto espurio de algunos navegadores */
   pend.x+=mx;pend.y+=my});
-addEventListener('keydown',e=>{if(mode!=='explore'||touch)return;
+addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||(e.target.closest&&e.target.closest('input,textarea')))return;
   const k=e.key;if(k!=='+'&&k!=='-'&&k!=='='&&k!=='_')return;
   sens=Math.max(.0006,Math.min(.006,sens*(k==='+'||k==='='?1.2:1/1.2)));
   try{localStorage.setItem('sala-sens',String(sens))}catch(err){}
@@ -2203,7 +2309,7 @@ function setupEnv(){
         m.envMapIntensity=m.metalness>.5?1.25:m.roughness<.4?.55:.16;m.needsUpdate=true})});
   }catch(e){}
 }
-let started=false;const start=()=>{if(started)return;started=true;worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}requestAnimationFrame(frame)};
+let started=false;const start=()=>{if(started)return;started=true;loadTB();worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}requestAnimationFrame(frame)};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
   STILLS.forEach(st=>{drawPlaque(st);st.fr.ptex.needsUpdate=true});neonSigns.forEach(fn=>fn());
   start()});
