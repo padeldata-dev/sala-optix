@@ -992,13 +992,7 @@ pmGlass.userData.action='popcorn';lobbyTargets.push(pmGlass);cBody.userData.acti
 /* catenarias de terciopelo que guían hacia el pasillo */
 const ropeMat=new THREE.MeshStandardMaterial({color:0x8a0f1c,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.3,.3),roughness:.8});
 const POSTS=[];
-for(const sd of[-1,1])for(let i=0;i<5;i++){const z=LZ0+1.2+i*1.7,x=sd*1.65;POSTS.push([x,z]);
-  const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.95,10),brassMat);post.position.set(x,FY+.475,z);scene.add(post);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.04,18),brassMat);base.position.set(x,FY+.02,z);scene.add(base);
-  const knob=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),brassMat);knob.position.set(x,FY+.97,z);scene.add(knob);
-  if(i>0&&!(sd===1&&i===1)){const z0=z-1.7,pts=[];   /* hueco a la derecha para llegar al tablón */
-    for(let k=0;k<=12;k++){const t=k/12;pts.push(new THREE.Vector3(x,FY+.9-Math.sin(t*Math.PI)*.2,z0+1.7*t))}
-    const rope=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.025,6,false),ropeMat);scene.add(rope)}}
+/* (sin catenarias: el vestíbulo queda despejado) */
 
 /* «Hoy en cartel»: cuatro pósters en las paredes del fondo del vestíbulo */
 const lobbyPosters=[];
@@ -1124,7 +1118,7 @@ function renderWallet(which){$('wD').textContent=wallet.d;$('wT').textContent=wa
   if(which){const el=$(which==='d'?'wDs':'wTs');el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),220)}}
 function saveWallet(which){try{localStorage.setItem(WAL_K,JSON.stringify(wallet))}catch(e){}renderWallet(which)}
 function addDollars(n){wallet.d+=n;saveWallet('d');if(AU.on&&n>0)for(let i=0;i<Math.min(6,n);i++)setTimeout(()=>noiseHit(4200+Math.random()*800,'bandpass',.04,.16),i*70)}
-function spendTicket(what){if(wallet.t<1){openMenu('taq');renderWallet();const m=$('taqMsg');m.className='tbmsg err';m.textContent=`🎟️ ${what} cuesta 1 ticket. Cámbialo aquí por dólares:`;return false}wallet.t--;saveWallet('t');return true}
+function spendTicket(what){if(wallet.t<1){toast(`🎟️ ${what} cuesta 1 ticket. Consíguelo en la taquilla.`);const w=$('wTs');if(w){w.classList.add('bump');setTimeout(()=>w.classList.remove('bump'),250)}return false}wallet.t--;saveWallet('t');return true}
 /* ---- álbum de cromos ---- */
 const SAGAS=[...new Set(FILMS.map(f=>f.saga))];
 const CROMOS=[];
@@ -2983,7 +2977,7 @@ function exitSala(){
 let yaw=0,pitch=0,yawT=0,pitchT=0,px=0,py=0,dragging=false,lx=0,ly=0;
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let hovered=null,hoveredSt=null,dx0=0,dy0=0;
 function pick(cx,cy){if(mode==='game')return null;mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);
-  if(mode==='corridor'){const h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets))[0];if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still}}
+  if(mode==='corridor'){const cp=camera.position,h=ray.intersectObjects(frames.map(f=>f.img).concat(lobbyTargets)).find(h=>seesTo(cp.x,cp.z,h.point.x,h.point.z));if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still}}
   const h=ray.intersectObjects(posters.map(p=>p.face))[0];return h?{film:h.object.userData.film}:null}
 const tip=$('tip');
 canvas.addEventListener('pointermove',e=>{if(mode==='explore'||e.pointerType!=='mouse'||dragging)return;const r=pick(e.clientX,e.clientY);
@@ -3086,9 +3080,19 @@ function seatFromPlayer(){
   for(let i=0;i<PER;i++){const sx=side*(1.06+i*.62),d=Math.abs(sx-P.x);if(d<bd){bd=d;best=sx}}
   POSE.seat.pos.set(best,r*RISE+1.18,rowZ(r)+.1);POSE.seat.look.set(best*.25,SY-.2,SZ);
 }
+/* zona en la que está un punto; desde una zona solo se alcanza lo que se ve por una puerta abierta */
+function areaOf(x,z){if(z>LZ1+.02)return 'bs';if(z>=LZ0-.05)return 'lobby';if(MK_IN(x,z))return 'mk';if(z<BACK)return 'cine';if(Math.abs(x)<=CW/2+.02)return 'corr';const r=roomAt(x<0?-1:1,z);return r?'r'+ROOMS.indexOf(r):'out'}
+function crossAt(ax,az,bx,bz,axis,val){const a=axis==='x'?ax:az,b=axis==='x'?bx:bz;if((a-val)*(b-val)>0||a===b)return null;const t=(val-a)/(b-a);return axis==='x'?az+(bz-az)*t:ax+(bx-ax)*t}
+function seesTo(ax,az,bx,bz){const A=areaOf(ax,az),B=areaOf(bx,bz);if(A===B)return true;
+  const pair=(p,q)=>(A===p&&B===q)||(A===q&&B===p);
+  if(pair('corr','lobby')){const x=crossAt(ax,az,bx,bz,'z',LZ0);return x!==null&&Math.abs(x)<CW/2}
+  if(pair('corr','cine')){const x=crossAt(ax,az,bx,bz,'z',BACK);return x!==null&&Math.abs(x)<CW/2}
+  const R0=A[0]==='r'?A:B[0]==='r'?B:null,O=R0===A?B:A;
+  if(R0&&O==='corr'){const r=ROOMS[+R0.slice(1)],z=crossAt(ax,az,bx,bz,'x',r.s*CW/2);return z!==null&&z>r.z0+DOOR_V0&&z<r.z0+DOOR_V1}
+  return false}
 function pickExplore(cx,cy){
   mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);ray.far=9;
-  const h=ray.intersectObjects(posters.map(p=>p.face).concat(frames.map(f=>f.img),lobbyTargets))[0];ray.far=Infinity;
+  const cp=camera.position,h=ray.intersectObjects(posters.map(p=>p.face).concat(frames.map(f=>f.img),lobbyTargets)).find(h=>seesTo(cp.x,cp.z,h.point.x,h.point.z));ray.far=Infinity;
   if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still};
 }
 function interactWith(r){if(!r)return;if(r.action){doAction(r.action);return}if(r.lp){zoomPoster(r.lp);return}requestPlay(r.film||r.st.f)}
@@ -3125,7 +3129,7 @@ addEventListener('blur',()=>{HOLD.mouse=HOLD.key=HOLD.btn=false});document.addEv
 const aimW=new THREE.Vector3(),aimD=new THREE.Vector3();
 function nearTarget(){
   camera.getWorldDirection(aimD);aimD.y=0;aimD.normalize();let best=null,bs=1e9;
-  const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;
+  const test=(obj,res,maxD)=>{obj.getWorldPosition(aimW);const dx=aimW.x-P.x,dz=aimW.z-P.z,d=Math.hypot(dx,dz);if(d>maxD||d<.2)return;if(!seesTo(P.x,P.z,aimW.x,aimW.z))return;
     const cos=(dx*aimD.x+dz*aimD.z)/d;if(cos<.82)return;const sc=d*(2-cos);if(sc<bs){bs=sc;best=res}};
   posters.forEach(p=>test(p.face,{film:p.f},4.5));frames.forEach(f=>test(f.img,{st:f.st},3.6));
   test(bWin,{action:'booth'},3.6);tvs.forEach(t=>{if(t.film&&t.target)test(t.screen,{film:t.film},3.2)});test(pmGlass,{action:'popcorn'},3.4);test(sWin,{action:'slot'},3.4);test(boardM,{action:'board'},4.2);test(soonBoard,{action:'soon'},4.2);test(phBooth,{action:'photo'},3.4);test(shBack,{action:'shoot'},4.2);if(BSM.open&&!BSM.below)test(trapHole,{action:'basement'},3);if(BSM.below)lostPosters.forEach(p=>test(p.m,{action:p.act},3.6));test(mkDoor,{action:'mkexit'},3.2);test(cnBack,{action:'cans'},4.2);test(dkTub,{action:'ducks'},3.6);finds.forEach(it=>{if(it.g.visible)test(it.g,{action:'find:'+it.r.theme},2.4)});test(gBoard,{action:'darts'},4.5);lobbyPosters.forEach(p=>test(p.face,{film:p.f},4));
