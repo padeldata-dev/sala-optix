@@ -968,8 +968,8 @@ const bSign=neonSign('TAQUILLA',1.9,.5,'#ff3346','rgba(255,40,60,.6)');bSign.rot
 
 bWin.userData.action='booth';lobbyTargets.push(bWin);bBody.userData.action='booth';lobbyTargets.push(bBody);
 
-/* puesto de palomitas (derecha) */
-const stand=new THREE.Group();stand.position.set(LW/2-.45,FY,LZ0+7.0);scene.add(stand);
+/* puesto de palomitas: zona de taquilla y bar, pared izquierda */
+const stand=new THREE.Group();stand.position.set(-(LW/2-.45),FY,LZ0+3.9);stand.rotation.y=Math.PI;scene.add(stand);
 const cBody=new THREE.Mesh(new THREE.BoxGeometry(.8,1.0,2.6),woodMat);cBody.position.y=.5;stand.add(cBody);
 const cTop=new THREE.Mesh(new THREE.BoxGeometry(.9,.06,2.72),brassMat);cTop.position.y=1.03;stand.add(cTop);
 const cStripe=new THREE.Mesh(new THREE.BoxGeometry(.02,.08,2.5),neonMat);cStripe.position.set(-.41,.82,0);stand.add(cStripe);
@@ -986,7 +986,7 @@ const dotTex=canvasTex(32,(x,s)=>{x.fillStyle='#fff';x.beginPath();x.arc(s/2,s/2
 const pcMat=new THREE.PointsMaterial({color:0xfff2c8,size:.04,map:dotTex,alphaTest:.5,transparent:true,toneMapped:false});pcMat.color.setRGB(1.3,1.15,.8);
 const popcorn=new THREE.Points(pcG,pcMat);pm.add(popcorn);
 
-const pSign=neonSign('PALOMITAS',2.6,.62,'#ffd23a','rgba(255,200,40,.55)');pSign.rotation.y=-Math.PI/2;pSign.position.set(LW/2-.03-stand.position.x,3.35,0);stand.add(pSign);
+const pSign=neonSign('PALOMITAS',2.6,.62,'#ffd23a','rgba(255,200,40,.55)');pSign.rotation.y=-Math.PI/2;pSign.position.set(LW/2-.03-Math.abs(stand.position.x),3.35,0);stand.add(pSign);
 pmGlass.userData.action='popcorn';lobbyTargets.push(pmGlass);cBody.userData.action='popcorn';lobbyTargets.push(cBody);
 
 /* catenarias de terciopelo que guían hacia el pasillo */
@@ -1002,7 +1002,7 @@ for(const sd of[-1,1])for(let i=0;i<5;i++){const z=LZ0+1.2+i*1.7,x=sd*1.65;POSTS
 
 /* «Hoy en cartel»: cuatro pósters en las paredes del fondo del vestíbulo */
 const lobbyPosters=[];
-[['anatolli-2',-1,LZ0+10.2],['eucaristia-fatal',-1,LZ0+12.4],['hermanos-hellsing',1,LZ0+10.2],['triangulo-azul',1,LZ0+12.4]].forEach(([id,sd,z])=>{
+[['anatolli-2',-1,LZ0+7.9],['eucaristia-fatal',-1,LZ0+9.9],['hermanos-hellsing',-1,LZ0+11.9],['triangulo-azul',-1,LZ0+13.9]].forEach(([id,sd,z])=>{
   const f=FILMS.find(x=>x.id===id);if(!f)return;const src=posters.find(p=>p.f===f);
   const g=new THREE.Group();g.position.set(sd*(LW/2-.12),FY+2.35,z);g.rotation.y=-sd*Math.PI/2;
   const fr=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.16,.08),brassMat);fr.position.z=-.04;g.add(fr);
@@ -1012,7 +1012,7 @@ const lobbyPosters=[];
   scene.add(g);lobbyTargets.push(face);lobbyPosters.push({f,face,glow,g,h:0});
 });
 const hoyTxt=neonSign('HOY EN CARTEL',3.4,.5,'#ff3346','rgba(255,40,60,.6)');
-for(const sd of[-1,1]){const m=hoyTxt.clone();m.material=hoyTxt.material;m.rotation.y=-sd*Math.PI/2;m.position.set(sd*(LW/2-.04),FY+4.1,LZ0+11.3);scene.add(m)}
+{const sd=-1,m=hoyTxt;m.rotation.y=-sd*Math.PI/2;m.position.set(sd*(LW/2-.04),FY+4.1,LZ0+10.9);scene.add(m)}
 
 /* ===== vestíbulo: acabado gráfico (reflejos, sombras de contacto, alfombra, lámpara de araña, vapor y polvo) ===== */
 const LCX=0,LCZ=(LZ0+LZ1)/2;
@@ -1067,8 +1067,8 @@ const goldCarpet=(()=>{const c=document.createElement('canvas');c.width=128;c.he
 /* --- sombras de contacto bajo los muebles y en los rincones --- */
 {const blob=aoMat(softRect,.62),wallAO=aoMat(edgeV0,.5);
   const softC=alphaTex(64,64,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return Math.pow(Math.max(0,1-d),1.6)});const ring=aoMat(softC,.7);
-  [[-5.5,LZ0+1.05,3.3,2.5],[LW/2-.45,LZ0+7.0,1.3,3.1],[LW/2-.5,LZ0+9.25,1.1,1.2],[-8.25,LZ0+8.1,2.1,3.1],[-6.35,LZ1-.75,1.9,1.9],[8.4,LZ1-.7,3.0,1.8],[6.55,LZ0+.75,3.4,1.6]].forEach(([x,z,w,d])=>decal(w,d,blob,[x,FY+.0042,z],[-D90,0,0]));
-  decal(2.9,2.9,ring,[-3.9,FY+.0042,LZ1-1.35],[-D90,0,0]);
+  [[-5.5,LZ0+1.05,3.3,2.5],[-(LW/2-.45),LZ0+3.9,1.3,3.1],[-(LW/2-.5),LZ0+6.0,1.1,1.2],[LW/2-.85,LZ0+6.4,2.1,3.1],[-6.35,LZ1-.75,1.9,1.9],[8.4,LZ1-.7,3.0,1.8],[6.55,LZ0+.75,3.4,1.6]].forEach(([x,z,w,d])=>decal(w,d,blob,[x,FY+.0042,z],[-D90,0,0]));
+  decal(2.9,2.9,ring,[LW/2-1.4,FY+.0042,LZ0+10.2],[-D90,0,0]);
   POSTS.forEach(([x,z])=>decal(.6,.6,ring,[x,FY+.0043,z],[-D90,0,0]));
   /* encuentro suelo-pared alrededor del vestíbulo */
   decal(LW,.7,wallAO,[0,FY+.004,LZ1-.35],[-D90,0,0]);
@@ -1233,7 +1233,7 @@ function updateHeld(t,dt){
 }
 
 /* ---- tragaperras: tira de la palanca y la máquina elige qué película se proyecta ---- */
-const slotG=new THREE.Group();slotG.position.set(LW/2-.5,FY,LZ0+9.25);slotG.rotation.y=-Math.PI/2;scene.add(slotG);
+const slotG=new THREE.Group();slotG.position.set(-(LW/2-.5),FY,LZ0+6.0);slotG.rotation.y=Math.PI/2;scene.add(slotG);
 const lacq=new THREE.MeshStandardMaterial({color:0x9a0f1e,roughness:.3,metalness:.25});
 const sBase=new THREE.Mesh(new THREE.BoxGeometry(.86,1.0,.7),lacq);sBase.position.y=.5;slotG.add(sBase);
 const sHead=new THREE.Mesh(new THREE.BoxGeometry(.86,.95,.56),lacq);sHead.position.set(0,1.47,-.07);slotG.add(sHead);
@@ -1424,7 +1424,7 @@ phStrip.material.map.repeat.set(.36,1);phStrip.material.map.offset.set(.32,0);ph
 const phBooth=phBody;[phBody,phCur,phIn,phSign].forEach(o=>{o.userData.action='photo';lobbyTargets.push(o)});
 
 /* ---- caseta «Globos Optix»: dardos a globos con personajes; cada globo da dólares ---- */
-const gG=new THREE.Group();gG.position.set(-LW/2+.08,FY,LZ0+8.1);gG.rotation.y=Math.PI/2;scene.add(gG);
+const gG=new THREE.Group();gG.position.set(LW/2-.08,FY,LZ0+6.4);gG.rotation.y=-Math.PI/2;scene.add(gG);
 const gRed=new THREE.MeshStandardMaterial({color:0xa8101f,roughness:.45});
 const gCounter=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.0,.55),woodMat);gCounter.position.set(0,.5,1.15);gG.add(gCounter);
 const gCTop=new THREE.Mesh(new THREE.BoxGeometry(2.6,.06,.65),brassMat);gCTop.position.set(0,1.03,1.15);gG.add(gCTop);
@@ -1581,7 +1581,7 @@ function updateCans(t,dt){
     if(pr)confetti(cnG.localToWorld(new THREE.Vector3(0,1.3,.2)),0x7dff6a);
     gEnd(t,k===6?'🏆 ¡PLENO! Todas las latas: +3 $':pr?`🥫 ${k} latas al suelo: +${pr} $`:`Solo ${k} lata${k===1?'':'s'}… ¡otra vez será!`)}}
 /* ---- «Pesca el patito»: elige 3 patitos y mira qué premio llevan debajo ---- */
-const dkG=new THREE.Group();dkG.position.set(-3.9,FY,LZ1-1.35);dkG.rotation.y=Math.PI/2;scene.add(dkG);
+const dkG=new THREE.Group();dkG.position.set(LW/2-1.4,FY,LZ0+10.2);dkG.rotation.y=Math.PI;scene.add(dkG);
 const dkTub=new THREE.Mesh(new THREE.CylinderGeometry(.98,1.04,.55,44,1,true),new THREE.MeshStandardMaterial({map:canvasTex(256,(x,w)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#f4ede0':'#2f7bff';x.fillRect(i*w/16,0,w/16+1,w)}}),roughness:.5,side:THREE.DoubleSide}));
 dkTub.material.map.wrapS=THREE.RepeatWrapping;dkTub.position.y=.275;dkG.add(dkTub);
 const dkRim=new THREE.Mesh(new THREE.TorusGeometry(.99,.05,10,48),new THREE.MeshStandardMaterial({color:0xf4ede0,roughness:.4}));dkRim.rotation.x=Math.PI/2;dkRim.position.y=.55;dkG.add(dkRim);
@@ -1597,7 +1597,7 @@ for(let i=0;i<10;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE
   g.add(b,h,k,e1,e2);dkG.add(g);b.userData.duck=i;h.userData.duck=i;const lab=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,toneMapped:false}));lab.scale.set(.45,.22,1);lab.position.y=.42;lab.visible=false;g.add(lab);
   ducks.push({g,hit:[b,h],lab,a:i/10*Math.PI*2,r:.62+(i%2)*.14,picked:false,lift:0,prize:0,ph:Math.random()*6})}
 [dkTub,dkRim,dkWater,dkSign,dkSignB].forEach(o=>{o.userData.action='ducks';lobbyTargets.push(o)});
-{const C=dkG.position;GPOSES.ducks={pos:new THREE.Vector3(C.x+.5,C.y+2.15,C.z-2.05),look:new THREE.Vector3(C.x,C.y+.45,C.z)}}
+{const C=dkG.position;GPOSES.ducks={pos:new THREE.Vector3(C.x-2.05,C.y+2.15,C.z+.4),look:new THREE.Vector3(C.x,C.y+.45,C.z)}}
 {const a=new THREE.Vector3(0,1.42,2.25),b=new THREE.Vector3(0,1.08,0);cnG.updateMatrixWorld();GPOSES.cans={pos:cnG.localToWorld(a),look:cnG.localToWorld(b)}}
 function ducksReset(){const pz=[0,0,0,0,0,0,1,1,1,2].sort(()=>Math.random()-.5);ducks.forEach((D,i)=>{D.picked=false;D.lift=0;D.prize=pz[i];D.lab.visible=false;D.g.visible=true})}
 ducksReset();
@@ -2965,7 +2965,7 @@ function requestLock(){
 document.addEventListener('pointerlockerror',()=>{lockFail++});
 const SEAT_DEFAULT={pos:POSE.seat.pos.clone(),look:POSE.seat.look.clone()};
 const tmpV=new THREE.Vector3();
-const LOBBY_BLOCKS=[[3.1+LDX,5.7+LDX,LZ1-1.3,LZ1],[-5.0,-2.8,LZ1-2.45,LZ1],[-5.05-LDX,-3.65-LDX,LZ1-1.45,LZ1],[-LW/2,-5.55-LDX,LZ0+6.8,LZ0+9.4],[3.05+LDX,6.05+LDX,LZ0,LZ0+1.05],[LW/2-1.15,LW/2,LZ0+8.7,LZ0+9.8],[-6.95,-4.05,LZ0,LZ0+2.1],[LW/2-.95,LW/2,LZ0+5.6,LZ0+8.4]];
+const LOBBY_BLOCKS=[[3.1+LDX,5.7+LDX,LZ1-1.3,LZ1],[LW/2-2.6,LW/2,LZ0+9.0,LZ0+11.45],[-5.05-LDX,-3.65-LDX,LZ1-1.45,LZ1],[LW/2-1.6,LW/2,LZ0+5.0,LZ0+7.8],[3.05+LDX,6.05+LDX,LZ0,LZ0+1.05],[-LW/2,-LW/2+1.15,LZ0+5.45,LZ0+6.55],[-6.95,-4.05,LZ0,LZ0+2.1],[-LW/2,-LW/2+.95,LZ0+2.5,LZ0+5.3]];
 function walkable(x,z){
   if(BSM.below)return baseWalk(x,z);
   if(MK_IN(x,z))return mkWalk(x,z);
