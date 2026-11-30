@@ -1036,6 +1036,7 @@ if(THREE.Reflector){
         }`}});
   floorRefl.material.transparent=true;floorRefl.material.blending=THREE.AdditiveBlending;floorRefl.material.depthWrite=false;
   floorRefl.rotation.x=-Math.PI/2;floorRefl.position.set(0,FY+.003,LCZ);floorRefl.renderOrder=2;floorRefl.visible=false;scene.add(floorRefl);
+  {const ob=floorRefl.onBeforeRender;let fc=0;floorRefl.onBeforeRender=function(){if((fc++)%(touch?3:2))return;ob.apply(this,arguments)}}
   floorRefl.material.uniforms.uTex.value.set(1/Math.max(64,innerWidth*rs),1/Math.max(64,innerHeight*rs));
 }
 /* --- alfombra roja con ribete dorado hacia el pasillo (y en el pasillo de las salas) --- */
@@ -3162,6 +3163,20 @@ function resize(){
 addEventListener('resize',resize);resize();
 
 const clock=new THREE.Clock();let goodRuns=0,lastDrop=-99,lastTier=-99,first=true,fpsAcc=0,fpsN=0,oePrev=0,stepAcc=0,stepAlt=false;const fixedRes=/[?&]hq\b/.test(location.search);
+/* ===== reserva de luces puntuales: el resto del código ajusta sus luces «virtuales» y aquí se copian las 5 más cercanas
+   a 5 luces reales. Así cada píxel calcula 5 luces y no 12, y como el número no cambia nunca se recompilan shaders. ===== */
+const LPOOL_N=5,LPOOL=[],LVIRT=[];
+function warmShaders(){try{const hidden=[];scene.traverse(o=>{if(!o.visible&&o!==scene){hidden.push(o);o.visible=true}});renderer.compile(scene,camera);hidden.forEach(o=>o.visible=false)}catch(e){}}
+function setupLightPool(){
+  scene.children.filter(o=>o.isPointLight).forEach(L=>{scene.remove(L);LVIRT.push(L)});
+  for(let i=0;i<LPOOL_N;i++){const L=new THREE.PointLight(0xffffff,0,1,2);scene.add(L);LPOOL.push(L)}
+  updateLightPool()}
+const lpScore=[];
+function updateLightPool(){if(!LVIRT.length)return;const c=camera.position;
+  for(let i=0;i<LVIRT.length;i++){const L=LVIRT[i];lpScore[i]=[L.intensity>0.001?c.distanceTo(L.position)-L.distance*.8:1e9,L]}
+  lpScore.length=LVIRT.length;lpScore.sort((a,b)=>a[0]-b[0]);
+  for(let i=0;i<LPOOL_N;i++){const P=LPOOL[i],e=lpScore[i];if(!e||e[0]>=1e8){P.intensity=0;continue}const L=e[1];
+    P.position.copy(L.position);P.color.copy(L.color);P.intensity=L.intensity;P.distance=L.distance;P.decay=L.decay}}
 /* ===== presencia: siluetas de los demás visitantes (servidor optix-presencia en Cloudflare) ===== */
 const PRES={ws:null,id:null,peers:new Map(),fails:0,retryT:0,sendT:0,last:null,count:0,off:/[?&]solo\b/.test(location.search),
   url:(()=>{const m=location.search.match(/[?&]pres=([^&]+)/);if(m)return decodeURIComponent(m[1]);return(location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/presencia'})()};
@@ -3255,7 +3270,7 @@ function frame(){
     else if(phase==='credits'){lum=drawCredits(film,t);target=tmpCol.setRGB(1,1,1)}
     else if(phase==='outro'){lum=drawOutro(film,t);target=tmpCol.setRGB(1,1,1)}
     else{lum=drawEnded(film,t);target=tmpCol.setRGB(1,.72,.5)}
-  }else{lum=drawIdle(time);target=tmpCol.setRGB(1,.17,.24)}
+  }else{if(curPos.z<BACK+1.5||time<1){lum=drawIdle(time)}else{lum=.35;screenDirty=false}target=tmpCol.setRGB(1,.17,.24)}
   const dark=mode==='play'&&phase!=='ended';
   if(screenDirty)screenTex.needsUpdate=true;
   lightCol.lerp(target,1-Math.exp(-dt*(phase==='film'?3:6)));
@@ -3316,7 +3331,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on){stepAcc+=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(stepAcc>.72){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);
+  updateLightPool();updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
@@ -3366,7 +3381,7 @@ function setupEnv(){
         m.envMapIntensity=m.metalness>.5?1.25:m.roughness<.4?.55:.16;m.needsUpdate=true})});
   }catch(e){}
 }
-let started=false;const start=()=>{if(started)return;started=true;loadTB();worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}requestAnimationFrame(frame);setTimeout(presConnect,1500)};
+let started=false;const start=()=>{if(started)return;started=true;loadTB();worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}setupLightPool();warmShaders();requestAnimationFrame(frame);setTimeout(presConnect,1500)};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
   STILLS.forEach(st=>{drawPlaque(st);st.fr.ptex.needsUpdate=true});neonSigns.forEach(fn=>fn());
   start()});
