@@ -2062,7 +2062,7 @@ function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').class
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
   toast('🕳️ Algo se ha abierto en la pared, bajo el neón…');lobbyTargets.push(trapHole)}
-function enterBasement(){track('sotano');arsLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
+function enterBasement(){track('sotano');arsLoad();zgLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;
@@ -2978,6 +2978,28 @@ function zPose(z,dt){const L=z.L,run=z.runner,sp=z.moving?(run?2.6:1.0):0;z.ph+=
   const atk=z.atk>0?Math.sin(Math.min(1,1-z.atk/.9)*Math.PI):0;
   L.aL.sh.rotation.set(aU+Math.sin(p*.5)*.12-atk*.5+(z.armOff?1.25:0),0,.12);L.aR.sh.rotation.set(aU+Math.sin(p*.5+1.3)*.12-atk*.5+(run?-s*.6:0),0,-.12);
   L.aL.el.rotation.x=aE+(z.armOff?.2:0);L.aR.el.rotation.x=aE-atk*.4;if(run)L.aL.sh.rotation.x+=s*.6}
+/* ---- ZOMBI ANIMADO de Fran: malla con esqueleto y animaciones (caminar, atacar, morir). Las cajas invisibles siguen sirviendo de blanco para los disparos ---- */
+const ZG={state:0,scene:null,clips:{}};
+/* desactivado: el primer GLB del zombi llegó con la malla deformada (piernas en cono, torso desplazado); se activa al recibir una versión buena */
+const ZG_ON=false;
+function zgLoad(){if(!ZG_ON||ZG.state||!gltfL||!THREE.SkeletonUtils)return;ZG.state=1;
+  gltfL.load('media/models/zombi-animado-optix.glb',gl=>{ZG.scene=gl.scene;gl.animations.forEach(c=>{const n=c.name.toLowerCase();ZG.clips[/camin|walk/.test(n)?'walk':/ataq|attack/.test(n)?'atk':/muer|death/.test(n)?'die':n]=c});
+    const b=new THREE.Box3().setFromObject(gl.scene);ZG.h=b.max.y-b.min.y;ZG.state=2},undefined,()=>{ZG.state=3})}
+function zgSkin(z){if(ZG.state!==2)return;const m=THREE.SkeletonUtils.clone(ZG.scene);const s=1.8/ZG.h*z.k;m.scale.setScalar(s);
+  const mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.emissive=new THREE.Color(0x5a0a0a);o.material.emissiveIntensity=.1;mats.push(o.material)}});
+  z.root.add(m);z.body.traverse(o=>{if(o.isMesh&&o!==z.hitH&&o!==z.hitB)o.visible=false});
+  z.mats=mats;z.glb=m;z.mix=new THREE.AnimationMixer(m);z.act={};for(const k in ZG.clips)z.act[k]=z.mix.clipAction(ZG.clips[k]);
+  if(z.act.walk){z.act.walk.time=Math.random()*ZG.clips.walk.duration;z.act.walk.play()}
+  ['atk','die'].forEach(k=>{const a=z.act[k];if(a){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}});z.cur='walk';z.prevAtk=0}
+function zgPose(z,dt){if(!z.mix)return;
+  const to=k=>{if(z.cur===k||!z.act[k])return;const a=z.act[k],b=z.act[z.cur];a.reset().play();if(b)a.crossFadeFrom(b,k==='die'?.15:.2,false);z.cur=k};
+  if(z.state==='dead'){to('die');z.glb.position.y=z.st>3?-(z.st-3)*.3:0}
+  else if(z.atk>0&&z.prevAtk<=0)to('atk');
+  else if(z.atk<=0&&z.cur==='atk')to('walk');
+  z.prevAtk=z.atk;
+  if(z.act.walk)z.act.walk.timeScale=z.moving?Math.max(.6,z.speed/(z.runner?1.2:.8)):.25;
+  z.mix.update(dt)}
+{const _mk=makeZombie,_po=zPose;makeZombie=function(r){const z=_mk(r);zgSkin(z);return z};zPose=function(z,dt){_po(z,dt);zgPose(z,dt)}}
 /* ---- pistola en primera persona ---- */
 scene.add(camera);
 const gun=new THREE.Group();gun.visible=false;camera.add(gun);
@@ -3021,7 +3043,7 @@ function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.c
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
-function zmStart(){track('zombis');arsLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
+function zmStart(){track('zombis');arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
   zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;
@@ -3102,7 +3124,7 @@ function updateZombies(t,dt){
   const px=P.x,pz=P.z;
   for(let i=ZM.zs.length-1;i>=0;i--){const z=ZM.zs[i];z.flinch=Math.max(0,z.flinch-dt*6);
     for(const m of z.mats)m.emissiveIntensity=.1+z.flinch*.9;
-    if(z.state==='dead'){z.st+=dt;const e=Math.min(1,z.st/.55);z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35;
+    if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35;
       z.shadow.material.opacity=Math.max(0,1-z.st/3);if(z.st>4.5){scene.remove(z.root);ZM.zs.splice(i,1)}continue}
     const dx=px-z.x,dz=pz-z.z,dist=Math.hypot(dx,dz);
     let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;if(Math.hypot(tx,tz)<.2)z.state='chase'}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
@@ -3284,6 +3306,12 @@ const LAB={x:-2.2,z:BMID-1.0,bub:[],zomb:null,g:new THREE.Group()};
   const liq=new THREE.MeshBasicMaterial({color:0x3aff70,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});cyl(.55,2.02,1.33,liq);
   const glass=new THREE.MeshStandardMaterial({color:0xaaffcc,transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide,emissive:0x0a3318});cyl(.58,2.04,1.34,glass);LAB.liq=liq;
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.6,.025,6,28),metal);r.rotation.x=Math.PI/2;r.position.y=.35+i*.66;g.add(r)}
+  /* tanque del sujeto 67 de Fran (escalado ×1,3 para que quepa el sujeto dentro); el líquido del modelo sustituye al de cajas */
+  {const old=g.children.slice();model('media/models/tanque-sujeto-67-optix.glb',{parent:g,x:0,y:0,z:0,rx:-Math.PI/2,cx:0,cz:0,h:3.34,ry:LAB.ry||0,near:30,onload:mg=>{glbFixN(mg);
+    mg.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';if(/Cristal/.test(n)){o.material.depthWrite=false;o.material.opacity=.14;o.material.side=THREE.DoubleSide;o.material.emissive=new THREE.Color(0x0a3318)}
+      if(/Liquido/.test(n)){const m=new THREE.MeshBasicMaterial({color:0x3aff70,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});o.material=m;LAB.liq=m}
+      if(/Indicadores/.test(n)){o.material.emissive=o.material.color.clone();o.material.emissiveIntensity=1.5}o.userData.action='lab67'});
+    old.forEach(o=>o.visible=false);LAB.zomb.root.position.y=.72;LAB.zomb.root.scale.setScalar(.82);LAB.y0=.72}})}
   const bm2=new THREE.MeshBasicMaterial({color:0xb8ffd0,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false});
   for(let i=0;i<16;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.02,6,5),bm2);b.userData={a:Math.random()*6.3,r:Math.random()*.42,ph:Math.random(),sp:.25+Math.random()*.35};g.add(b);LAB.bub.push(b)}
   const z=makeZombie(false);z.root.scale.setScalar(.88);z.root.position.y=.34;z.root.rotation.y=.25;z.mats.forEach(m=>{m.emissive.setHex(0x2aff60);m.emissiveIntensity=.12});g.add(z.root);LAB.zomb=z;
@@ -3343,7 +3371,7 @@ function loadLabPhotos(){ZB_FOTOS.slice(0,LABP.slots.length).forEach(([src,cap,f
 loadLabPhotos();
 const labL=new THREE.PointLight(0x40ff80,0,7,1.6);{const [wx,wz]=bsLocal(LAB.x,LAB.z);labL.position.set(wx,BASE_Y+1.6,wz)}scene.add(labL);
 function updateLab(t,dt){const on=bsG.visible;labL.intensity=on?.9+.25*Math.sin(t*3.1)*Math.sin(t*1.3):0;if(!on)return;
-  LAB.liq.opacity=.18+.04*Math.sin(t*2);LAB.zomb.root.position.y=.34+Math.sin(t*.8)*.03;LAB.zomb.root.rotation.y=.25+Math.sin(t*.3)*.08;
+  LAB.liq.opacity=.18+.04*Math.sin(t*2);LAB.zomb.root.position.y=(LAB.y0||.34)+Math.sin(t*.8)*.03;LAB.zomb.root.rotation.y=.25+Math.sin(t*.3)*.08;
   LAB.bub.forEach(b=>{const u=b.userData;u.ph=(u.ph+dt*u.sp/2)%1;b.position.set(Math.cos(u.a)*u.r,.35+u.ph*2,Math.sin(u.a)*u.r)})}
 /* ---- zonas que se desbloquean con puntos: LABORATORIO 67 (pared derecha) y SALA 0, un cine abandonado (pared del fondo) ---- */
 const DZL=BMID-3.8,LX0=BW/2,LX1=BW/2+4.2,CX0=-4.6,CX1=1.8,CZ0=BZ0-6,DXC=-1.95;
