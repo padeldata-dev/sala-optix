@@ -156,6 +156,23 @@ body.exploring:not(.playing) #crossTip.on{display:block}
 #xhelp kbd{font:600 12px/1 "Instrument Sans",system-ui,sans-serif;border:1px solid rgba(243,235,227,.4);border-bottom-width:2px;border-radius:4px;padding:2px 6px;margin:0 1px}
 body.exploring:not(.playing) #xhelp{display:block}
 #xhelp.gone{opacity:0}
+/* guía de inicio */
+#guia{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);width:min(92vw,420px);z-index:30;display:none;background:rgba(14,6,8,.92);color:var(--on-scene);border:1px solid rgba(255,59,74,.55);border-radius:14px;padding:14px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:500 14px/1.45 "Instrument Sans",system-ui,sans-serif}
+body.guiding #guia{display:block}body.guiding #xhelp,body.guiding #lockMsg{display:none!important}body.touring #guia,body.playing #guia,body.panel-open #guia{display:none!important}
+#guia .gh{display:flex;align-items:center;gap:10px;margin-bottom:6px}#guia .gn{font:800 13px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.08em;color:#ff5a66}#guia .gd{display:flex;gap:5px;margin-left:auto}#guia .gd i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}#guia .gd i.on{background:#ff3b4a}
+#guia h4{margin:0 0 4px;font:800 21px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em}#guia p{margin:0}#guia kbd{font:600 12px/1 "Instrument Sans",system-ui;border:1px solid rgba(243,235,227,.4);border-bottom-width:2px;border-radius:4px;padding:2px 6px}
+#guia .gb{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}#guia button{background:none;border:1px solid rgba(243,235,227,.3);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px "Instrument Sans",system-ui;cursor:pointer}#guia button.go{background:#ff3b4a;border-color:#ff3b4a;color:#fff}
+#guia .gbar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}#guia .gbar b{display:block;height:100%;width:0;background:#ff3b4a;transition:width .25s}
+#guia.ok{border-color:#3ad07a}#guia.ok .gbar b{background:#3ad07a}
+.gzone{position:fixed;top:0;bottom:0;width:50%;z-index:4;pointer-events:none;display:none}body.guiding .gzone.on{display:block}
+.gzone::after{content:'';position:absolute;left:50%;top:62%;width:64px;height:64px;margin:-32px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:gz 1.6s ease-in-out infinite}
+#gzL{left:0;background:linear-gradient(90deg,rgba(255,59,74,.12),transparent)}#gzR{right:0;background:linear-gradient(270deg,rgba(255,59,74,.12),transparent)}
+#gzL::after{animation-name:gzl}@keyframes gzl{0%{transform:translate(0,0);opacity:0}20%{opacity:1}70%{transform:translate(0,-60px);opacity:1}100%{opacity:0}}@keyframes gz{0%{transform:translate(-40px,0);opacity:0}20%{opacity:1}70%{transform:translate(50px,0);opacity:1}100%{opacity:0}}
+#mapBtn.pulse{animation:mpulse 1s ease-in-out infinite}@keyframes mpulse{50%{box-shadow:0 0 0 6px rgba(255,59,74,.55)}}
+@media (orientation:landscape) and (max-height:520px){#guia{top:calc(env(safe-area-inset-top,0px) + 54px);padding:10px 14px 10px}#guia h4{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.gzone::after,#mapBtn.pulse{animation:none}}
+body.gwait #guia,body.gwait .gzone{display:none!important}@media (max-width:430px){#guia{top:calc(env(safe-area-inset-top,0px) + 124px)}}
+
 #lockMsg{top:calc(50% - 70px);font-weight:600;transition:opacity .8s}#lockMsg.gone{opacity:0;pointer-events:none}
 body.exploring:not(.playing):not(.locked):not(.touchdev) #lockMsg{display:block}
 body.exploring .intro,body.exploring .corr{opacity:0!important;visibility:hidden!important}
@@ -572,7 +589,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="toast" id="toast" role="status"></div>
 <button type="button" id="popDrop" aria-label="Tirar las palomitas al suelo">🍿 Tirar palomitas</button>
 <button type="button" id="mapBtn" aria-pressed="false" aria-controls="mapP">🗺️ Mapa</button>
-<div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><button type="button" id="mapShare" class="mapshare">📤 Compartir este lugar</button><p>Toca un lugar para ir directamente<span class="nk"> · tecla M</span></p></div>
+<div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><button type="button" id="mapShare" class="mapshare">📤 Compartir este lugar</button><p>Toca un lugar para ir directamente<span class="nk"> · tecla M</span> · <a href="#" id="guiaAgain" style="color:inherit">¿cómo se juega?</a></p></div>
 <div id="tourUI" hidden><div id="tourFade"></div><div class="lb t"></div><div class="lb b"></div><div id="tourT" aria-live="polite"><small id="tourK"></small><b id="tourH"></b></div><button type="button" id="tourSkip">Saltar ✕</button></div>
 <div id="torchFx" aria-hidden="true"></div><div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
 <div id="zmHud" hidden><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><small id="zmWpn">Pistola</small><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmBuy"></div><div id="zmMsg" role="status"></div>
@@ -581,6 +598,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div id="cross" aria-hidden="true"></div><div id="crossTip" aria-live="polite"></div>
 <div class="xpanel" id="lockMsg">Haz clic para mirar con el ratón<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado</small></div>
 <div class="xpanel" id="xhelp"></div>
+<div id="guia" role="dialog" aria-live="polite" aria-label="Guía de inicio"><div class="gh"><span class="gn" id="guiaN">PASO 1 DE 4</span><span class="gd" id="guiaD"><i></i><i></i><i></i><i></i></span></div><h4 id="guiaT"></h4><p id="guiaP"></p><div class="gbar"><b id="guiaB"></b></div><div class="gb"><button type="button" id="guiaSkip">Saltar guía</button><button type="button" class="go" id="guiaNext" hidden>Siguiente</button></div></div><div class="gzone" id="gzL"></div><div class="gzone" id="gzR"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div class="loader" id="loader"><div class="ldoor l"></div><div class="ldoor r"></div><div class="lcore"><img class="llogo" src="media/optix-logo-alpha.webp" alt="Optix Studio"><p class="lkick">Optix Studio presenta</p><p class="ltitle">Universo Optix</p><div class="lbar"><i id="lbarI"></i></div><p class="lmsg" id="lmsg">Encendiendo el proyector…</p><p class="lpct" id="lpct">0 %</p></div></div>
 
@@ -1393,6 +1411,7 @@ function sellDups(){let n=albumStats().dups;n-=n%3;if(n<3)return;let left=n;for(
 function openAlbum(){track('cromos');openMenu('album');$('albMsg').textContent='';renderAlbum()}
 let popBurst=0;
 function doAction(a){
+  try{GUIA.used=true}catch(e){}
   if(SHOP_HINTS[a])setTimeout(()=>ctxHint(SHOP_HINTS[a]()),a==='booth'?0:400);
   if(RACT[a]){RACT[a]();return}
   if(a==='booth'){openMenu('taq');renderWallet();$('taqMsg').textContent=''}
@@ -3062,7 +3081,7 @@ function zmSpawn(){const r=ZM.round,avail=ZDOORS.filter(d=>!d.zone||BZONES[d.zon
   if(AU.on){noiseHit(300,'lowpass',.5,.6,80);zmGroan(z,true)}ZM.left--}
 function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round-1),newBest=rounds>ZM.best;if(newBest){ZM.best=rounds;try{localStorage.setItem('optix-zm-best',rounds)}catch(e){}}
   ZM.seen=true;try{localStorage.setItem('optix-zm-seen','1')}catch(e){}
-  const earned=ZM.earned||0,pay=rounds+Math.floor(earned/1500);ZM.result=rounds>=1?{rounds,pts:earned}:null;if(pay>0)addDollars(pay);
+  track('zmr:'+(rounds<1?'0':rounds<3?'1-2':rounds<6?'3-5':rounds<10?'6-9':'10+'),true);const earned=ZM.earned||0,pay=rounds+Math.floor(earned/1500);ZM.result=rounds>=1?{rounds,pts:earned}:null;if(pay>0)addDollars(pay);
   ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;if(ZM.slots&&ZM.slots.includes('palomitas')){hasPop=false;popUI()}ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
   document.body.classList.remove('zmode');$('zmHurt').style.opacity=0;
   const sum=`Rondas superadas: <b>${rounds}</b> · Puntos: <b>${earned}</b>${newBest?' · ¡nuevo récord!':' · Récord: '+ZM.best}${pay>0?`<br>+${pay} 💵`:''}`;
@@ -3518,7 +3537,12 @@ function updateLaser(){updateTorch();const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.ar
 /* estadísticas sin cookies: cada evento se cuenta una vez por visita (nada personal) */
 const TRK=new Set(),TRK_ON=/franperalta\.es$|pages\.dev$/.test(location.hostname);
 function track(ev,always){if(!TRK_ON||(!always&&TRK.has(ev)))return;TRK.add(ev);try{fetch('/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ev}),keepalive:true}).catch(()=>{})}catch(e){}}
-track('visita');
+track('visita');track('disp:'+(touch?'movil':'escritorio'));
+/* al irse: cuánto ha durado la visita y en qué zona estaba (una vez por visita, sin datos personales) */
+{const T0=performance.now();let sent=false;const beacon=ev=>{try{const b=new Blob([JSON.stringify({ev})],{type:'application/json'});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/visita',b)))fetch('/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ev}),keepalive:true})}catch(e){}};
+  const zone=()=>{try{if(ofIn)return'oficinas';if(mkIn)return'rodaje';if(BSM.below)return'sotano';if(mode==='play')return'viendo-trailer';if(!exploreOn)return'portada';const z=P.z;if(z<BACK)return'sala';if(inThemedRoom())return'sala-tematica';if(z<LZ0)return'pasillo';return'vestibulo'}catch(e){return'portada'}};
+  const bye=()=>{if(sent||!TRK_ON)return;sent=true;const s=(performance.now()-T0)/1000;beacon('dur:'+(s<30?'0-30s':s<120?'30s-2m':s<300?'2-5m':s<900?'5-15m':'15m'));beacon('sale:'+zone())};
+  addEventListener('pagehide',bye);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bye()})}
 if('serviceWorker'in navigator&&TRK_ON&&!/[?&]debug\b/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 /* enlaces a un lugar: /?ir=sala|vestibulo|oficinas|rodaje|<sala temática> */
 function goPlace(k){const r=ROOMS.find(q=>q.theme===k);
@@ -3631,7 +3655,7 @@ function updateZmAmb(t){if(ZM.state!=='on'||!AU.on)return;
 /* ---------- MAPA: plano del universo con viaje rápido ---------- */
 const MAP={open:false,t:0,hit:[]};
 function mapSeenBase(){try{return!!localStorage.getItem('optix-sotano')}catch(e){return false}}
-function mapToggle(on){const was=MAP.open;MAP.open=on===undefined?!MAP.open:on;if(was!==MAP.open)SFX.paper();if(MAP.open)track('mapa');$('mapP').hidden=!MAP.open;$('mapBtn').setAttribute('aria-pressed',String(MAP.open));if(MAP.open)drawMap()}
+function mapToggle(on){const was=MAP.open;MAP.open=on===undefined?!MAP.open:on;if(MAP.open)try{GUIA.map=true}catch(e){}if(was!==MAP.open)SFX.paper();if(MAP.open)track('mapa');$('mapP').hidden=!MAP.open;$('mapBtn').setAttribute('aria-pressed',String(MAP.open));if(MAP.open)drawMap()}
 function mapLeaveZones(){if(ofIn){ofIn=false;ofG.visible=false}if(mkIn)mkIn=false;if(BSM.below){BSM.below=false;basementMood(false)}}
 function mapGo(dest){if(ZM.state==='on'){toast('🧟 ¡No hay escapatoria! Termina la ronda o sube por las escaleras');return}
   mapToggle(false);
@@ -3927,7 +3951,7 @@ function sizeVideo(){
   videoPlane.scale.set(w,h,1);
 }
 vid.addEventListener('loadedmetadata',sizeVideo);
-vid.addEventListener('ended',()=>{videoEnded=true});
+vid.addEventListener('ended',()=>{videoEnded=true;if(film)track('fin:'+film.id,true)});
 vid.addEventListener('error',()=>{if(vid.getAttribute('src'))videoFailed=true});
 /* muestreo del color del vídeo para iluminar la sala */
 const smp=document.createElement('canvas');smp.width=16;smp.height=8;const smx=smp.getContext('2d',{willReadFrequently:true});
@@ -4574,6 +4598,33 @@ function ctxHint(html,secs){if(!html||mode!=='explore')return;const h=$('xhelp')
 /* el aviso de «haz clic para mirar» también se va solo y vuelve cada vez que sueltas el ratón */
 {let lt=0;const lm=$('lockMsg');new MutationObserver(()=>{const un=!document.body.classList.contains('locked');if(un&&!lm.dataset.un){lm.classList.remove('gone');clearTimeout(lt);lt=setTimeout(()=>lm.classList.add('gone'),6000)}lm.dataset.un=un?'1':''}).observe(document.body,{attributes:true,attributeFilter:['class']})}
 function setExploreUI(on){document.body.classList.toggle('exploring',on);const b=$('exploreBtn');b.textContent=on?'Salir de explorar':'Explorar';b.setAttribute('aria-pressed',String(on))}
+/* ---- GUÍA DE INICIO: cuatro pasos que se superan haciéndolos (andar, mirar, usar, mapa). Sale la primera vez que exploras; se puede repetir desde el mapa ---- */
+const GUIA={on:false,step:0,p:0,last:null,yaw:0,used:false,map:false,iv:0,okT:0};
+const GSTEPS=[
+  {t:'Muévete',p:()=>touch?'Pon el pulgar en la <b>mitad izquierda</b> de la pantalla y arrástralo hacia arriba para andar.':'Usa <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o las flechas para andar. <kbd>Mayús</kbd> para correr.',z:'L'},
+  {t:'Mira alrededor',p:()=>touch?'Desliza el otro dedo por la <b>mitad derecha</b> para girar la cámara.':'Mueve el ratón para mirar. Si no responde, haz <b>clic</b> en la escena.',z:'R'},
+  {t:'Usa lo que tengas delante',p:()=>(touch?'Toca':'Apunta con el punto blanco y haz <b>clic</b> en')+' algo que se ilumine: la taquilla, la tragaperras, las palomitas, un cartel…'},
+  {t:'Viaja con el mapa',p:()=>touch?'Pulsa <b>🗺️ Mapa</b> arriba a la derecha para saltar a cualquier zona.':'Pulsa <b>🗺️ Mapa</b> o la tecla <kbd>M</kbd> para saltar a cualquier zona.',map:true}];
+function guiaShow(){const st=GSTEPS[GUIA.step];$('guiaN').textContent='PASO '+(GUIA.step+1)+' DE '+GSTEPS.length;$('guiaT').textContent=st.t;$('guiaP').innerHTML=st.p();
+  [...$('guiaD').children].forEach((d,i)=>d.classList.toggle('on',i<=GUIA.step));$('guiaB').style.width='0%';$('guia').classList.remove('ok');$('guiaNext').hidden=true;
+  $('gzL').classList.toggle('on',touch&&st.z==='L');$('gzR').classList.toggle('on',touch&&st.z==='R');$('mapBtn').classList.toggle('pulse',!!st.map);
+  GUIA.p=0;GUIA.last={x:P.x,z:P.z};GUIA.yaw=P.yaw;GUIA.used=false;GUIA.map=false;GUIA.t0=performance.now()}
+function guiaStart(force){if(TOUR.on||GUIA.on)return;if(!force){try{if(localStorage.getItem('optix-guia'))return}catch(e){}}
+  GUIA.on=true;GUIA.step=0;document.body.classList.add('guiding');track('guia:inicio');guiaShow();clearInterval(GUIA.iv);GUIA.iv=setInterval(guiaTick,120)}
+function guiaEnd(done){if(!GUIA.on)return;GUIA.on=false;document.body.classList.remove('gwait');clearInterval(GUIA.iv);document.body.classList.remove('guiding');$('mapBtn').classList.remove('pulse');$('gzL').classList.remove('on');$('gzR').classList.remove('on');
+  try{localStorage.setItem('optix-guia','1')}catch(e){}track(done?'guia:fin':'guia:salta');
+  if(done)ctxHint('🎬 <b>¡Listo!</b> Hay salas temáticas, minijuegos en el vestíbulo, cromos que coleccionar… y algo esperando en el <b>sótano</b>.',8)}
+function guiaTick(){if(!GUIA.on)return;const wait=!$('rotCard').hidden;document.body.classList.toggle('gwait',wait);if(wait){GUIA.last={x:P.x,z:P.z};GUIA.yaw=P.yaw;return}if(!exploreOn||mode!=='explore'){if(!exploreOn)guiaEnd(false);return}
+  if(GUIA.okT){if(performance.now()>GUIA.okT){GUIA.okT=0;if(++GUIA.step>=GSTEPS.length)guiaEnd(true);else guiaShow()}return}
+  const st=GUIA.step;let p=0;
+  if(st===0){const d=Math.hypot(P.x-GUIA.last.x,P.z-GUIA.last.z);GUIA.p+=d;GUIA.last={x:P.x,z:P.z};p=GUIA.p/2.5}
+  else if(st===1){let d=P.yaw-GUIA.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));GUIA.p=Math.max(GUIA.p,Math.abs(d));p=GUIA.p/1.2}
+  else if(st===2){p=GUIA.used?1:0;if(!GUIA.used&&performance.now()-GUIA.t0>25000)$('guiaNext').hidden=false}
+  else if(st===3){p=GUIA.map?1:0}
+  $('guiaB').style.width=Math.min(100,p*100)+'%';
+  if(p>=1){$('guia').classList.add('ok');if(AU.on)SFX.tone(880,.12,.04,'triangle',1320);GUIA.okT=performance.now()+(st===3?900:700)}}
+$('guiaSkip').addEventListener('click',()=>guiaEnd(false));$('guiaNext').addEventListener('click',()=>{GUIA.used=true;GUIA.map=true});
+$('guiaAgain').addEventListener('click',e=>{e.preventDefault();mapToggle(false);if(!exploreOn)startExplore();setTimeout(()=>guiaStart(true),300)});
 function startExplore(){track('explorar');
   closeMenu();if(mode==='play')return;
   exploreOn=true;focus=null;focusSt=null;
@@ -4585,6 +4636,7 @@ function startExplore(){track('explorar');
   tmpV.copy(curLook).sub(curPos);P.yaw=Math.atan2(-tmpV.x,-tmpV.z);P.pitch=0;
   setMode('explore');setExploreUI(true);showHelp();
   pend.x=pend.y=0;requestLock();
+  setTimeout(()=>{if(exploreOn&&!TOUR.on&&!BSM.below&&(!ofIn)&&!mkIn)guiaStart(/[?&]guia\b/.test(location.search))},700);
 }
 function stopExplore(){
   if(!exploreOn)return;exploreOn=false;setExploreUI(false);

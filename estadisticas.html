@@ -1,31 +1,109 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Estadísticas · Universo Optix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0a0b;--ink:#f3ead8;--mut:rgba(243,234,216,.6);--red:#ff3b4a;--line:rgba(255,255,255,.12)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px 16px}
-main{max-width:720px;margin:0 auto}h1{font:800 32px Impact,sans-serif;letter-spacing:.04em;margin:0 0 4px}p{color:var(--mut);margin:0 0 18px}
-form{display:flex;gap:8px;margin-bottom:22px}input{flex:1;background:#1a1416;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
-button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui;cursor:pointer}
-h2{font:700 18px system-ui;margin:24px 0 10px}.row{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.bar{height:10px;border-radius:5px;background:var(--red)}.n{text-align:right;font-variant-numeric:tabular-nums}.err{color:var(--red)}
+:root{--bg:#0d0809;--panel:#170f11;--panel2:#1f1416;--ink:#f3ead8;--mut:rgba(243,234,216,.62);--faint:rgba(243,234,216,.38);--line:rgba(243,234,216,.11);--red:#ff3b4a;--red2:#8a1420;--gold:#e8b44a;--green:#3ad07a;--blue:#5ab4ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin-bottom:22px}
+h1{font:900 clamp(34px,6vw,52px)/0.95 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em;margin:0;text-transform:uppercase}
+h1 small{display:block;font:600 13px "Instrument Sans",system-ui;letter-spacing:.14em;color:var(--red);margin-bottom:6px}
+.sub{color:var(--mut);margin:6px 0 0;max-width:46ch}
+.range{margin-left:auto;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.range button{background:none;border:0;color:var(--mut);font:600 13px "Instrument Sans",system-ui;padding:7px 13px;border-radius:999px;cursor:pointer}
+.range button[aria-pressed="true"]{background:var(--red);color:#fff}
+form{display:flex;gap:8px;max-width:420px;margin:30px 0}
+input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 13px;font:inherit}
+form button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:600 15px "Instrument Sans",system-ui;cursor:pointer}
+.err{color:var(--red)}.note{color:var(--faint);font-size:13px;margin:18px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:800 36px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.kpi span{display:block;color:var(--mut);font-size:13px;margin-top:6px}.kpi em{font-style:normal;color:var(--faint);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h2{font:800 19px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 2px}
+.card p.hint{color:var(--faint);font-size:12.5px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(110px,1.1fr) 2fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.track i{display:block;height:100%;border-radius:5px;background:var(--red)}
+.row .n{font-variant-numeric:tabular-nums;text-align:right;min-width:8.5ch}.row .n small{color:var(--faint);margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--faint);font-weight:500;font-size:12px;padding:0 0 6px}th.r,td.r{text-align:right}
+td{padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;min-width:44px;text-align:center;border-radius:999px;padding:1px 8px;font-size:12.5px;background:var(--panel2)}
+.funnel .row{grid-template-columns:minmax(130px,1.2fr) 2fr auto}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel2);margin:6px 0 10px}.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}.legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+svg text{font:11px "Instrument Sans",system-ui;fill:var(--faint)}
+.empty{color:var(--faint);font-size:13.5px;padding:8px 0}
+.top{display:flex;gap:12px;align-items:center;color:var(--faint);font-size:12.5px;margin-top:22px}.top a{color:var(--mut)}
+@media (max-width:560px){.range{margin-left:0}.kpi b{font-size:30px}}
 </style></head><body><main>
-<h1>ESTADÍSTICAS</h1><p>Visitas del Universo Optix, sin cookies: cada evento cuenta una vez por visita.</p>
+<header><div><h1><small>UNIVERSO OPTIX</small>Estadísticas</h1><p class="sub">Qué hace la gente dentro del cine. Sin cookies ni datos personales: cada visita suma una vez a cada cosa que hace.</p></div>
+<div class="range" id="range" hidden><button data-d="7">7 días</button><button data-d="30" aria-pressed="true">30 días</button><button data-d="90">90 días</button><button data-d="3650">Todo</button></div></header>
 <form id="f"><input id="k" type="password" placeholder="Tu clave del tablón" autocomplete="current-password" aria-label="Clave"><button>Ver</button></form>
 <div id="out"></div>
+<p class="note" id="note" hidden>Duración, zona de salida, dispositivo, tráileres terminados, guía y rondas de zombis se registran desde el 1 de diciembre de 2026.</p>
+<div class="top" id="foot" hidden><a href="/">← Volver al cine</a><span id="upd"></span></div>
 </main><script>
-const NAMES={visita:'Visitas',explorar:'Exploran a su aire',tour:'Ven el tour',sala:'Entran en la sala',oficinas:'Oficinas',rodaje:'Detrás de las cámaras',sotano:'Bajan al sótano',zombis:'Partidas de zombis',mapa:'Abren el mapa',cromos:'Álbum de cromos',tablon:'Tablón',fotomaton:'Fotomatón',
- 'room:para':'Sala Paramnesia','room:crime':'Sala El Triángulo Azul','room:feria':'Sala Manolita','room:chapel':'Sala Eucaristía Fatal','room:street':'Sala Hermanos Hellsing','room:pool':'Sala Comitiva Real','room:bunker':'Sala Anatolli'};
-const nm=e=>NAMES[e]||(e.startsWith('trailer:')?'▶ '+e.slice(8).replace(/-/g,' '):e);
-function list(title,rows){const h=document.createElement('h2');h.textContent=title;out.append(h);const max=Math.max(1,...rows.map(r=>r.n));
- rows.forEach(r=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=r.label;const b=document.createElement('div');b.className='bar';b.style.width=(100*r.n/max)+'%';const c=document.createElement('span');c.className='n';c.textContent=r.n;d.append(a,b,c);out.append(d)})}
-async function load(key){out.textContent='Cargando…';try{const r=await fetch('/api/visita?key='+encodeURIComponent(key));const j=await r.json();out.textContent='';
-  if(!r.ok){out.innerHTML='<p class="err"></p>';out.firstChild.textContent=j.error||'Error';return}
-  try{sessionStorage.setItem('optix-stats',key)}catch(e){}
-  const t=j.total||[];list('Qué hacen los visitantes',t.filter(x=>!x.ev.startsWith('trailer:')&&!x.ev.startsWith('room:')).map(x=>({label:nm(x.ev),n:x.n})));
-  list('Salas temáticas',t.filter(x=>x.ev.startsWith('room:')).map(x=>({label:nm(x.ev),n:x.n})));
-  list('Tráileres reproducidos',t.filter(x=>x.ev.startsWith('trailer:')).map(x=>({label:nm(x.ev),n:x.n})));
-  list('Visitas por día',(j.days||[]).map(x=>({label:x.day,n:x.n})))}catch(e){out.textContent='No se ha podido conectar.'}}
-const out=document.getElementById('out');document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();load(document.getElementById('k').value)});
-try{const k=sessionStorage.getItem('optix-stats');if(k)load(k)}catch(e){}
+const $=id=>document.getElementById(id),out=$('out');
+const FILMS={'comitiva-real-1':'Comitiva Real','comitiva-real-4':'Comitiva Real 4','comitiva-real-4-conclusion':'Comitiva Real 4: Conclusión','anatolli-trailer':'Anatolli (tráiler)','anatolli-remastered':'Anatolli (remasterizado)','anatolli-2':'Anatolli 2','eucaristia-fatal':'Eucaristía Fatal','eucaristia-fatal-2':'Eucaristía Fatal 2','hermanos-hellsing':'Hermanos Hellsing','triangulo-azul':'El Triángulo Azul','manolita-en-feria':'Manolita en Feria','paramnesia':'Paramnesia'};
+const ROOMS={para:'Paramnesia',crime:'El Triángulo Azul',feria:'Manolita en Feria',chapel:'Eucaristía Fatal',street:'Hermanos Hellsing',pool:'Comitiva Real',bunker:'Anatolli'};
+const ZONES={portada:'Portada (sin entrar)',vestibulo:'Vestíbulo',pasillo:'Pasillo',sala:'Sala de cine','sala-tematica':'Sala temática','viendo-trailer':'Viendo un tráiler',sotano:'Sótano',oficinas:'Oficinas',rodaje:'Detrás de las cámaras'};
+const DUR=[['0-30s','Menos de 30 s'],['30s-2m','30 s – 2 min'],['2-5m','2 – 5 min'],['5-15m','5 – 15 min'],['15m','Más de 15 min']];
+const ZMR=[['0','Ninguna'],['1-2','1–2'],['3-5','3–5'],['6-9','6–9'],['10+','10 o más']];
+const fmt=n=>n.toLocaleString('es-ES'),pc=(a,b)=>b?Math.round(100*a/b)+' %':'–';
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function card(title,hint,wide){const c=el('div','card'+(wide?' wide':''));c.append(el('h2',null,title));if(hint)c.append(el('p','hint',hint));return c}
+function bars(c,rows,opt){opt=opt||{};if(!rows.length||rows.every(r=>!r.n)){c.append(el('div','empty','Aún no hay datos.'));return}
+  const max=Math.max(1,...rows.map(r=>r.n)),tot=opt.total||rows.reduce((a,r)=>a+r.n,0);
+  rows.forEach(r=>{const d=el('div','row'),lb=el('span','lb',r.label),t=el('div','track'),i=el('i');i.style.width=(100*r.n/max)+'%';if(r.c)i.style.background=r.c;t.append(i);const n=el('span','n',fmt(r.n));if(opt.pct){const s=el('small',null,pc(r.n,tot));n.append(s)}d.append(lb,t,n);c.append(d)})}
+function kpi(v,l,sub){const k=el('div','kpi');k.append(el('b',null,v),el('span',null,l));if(sub){const e=el('em',null,sub);k.lastChild.append(document.createElement('br'),e)}return k}
+function daysChart(c,days,from,n){const W=1000,H=200,P={l:34,r:8,t:10,b:24};const list=[];const d0=new Date(from+'T00:00:00Z');const N=Math.min(n,Math.max(1,Math.round((Date.now()-d0)/864e5)+1));
+  for(let i=0;i<N;i++){const d=new Date(d0.getTime()+i*864e5).toISOString().slice(0,10);list.push({d,v:0,e:0})}
+  const ix=Object.fromEntries(list.map((x,i)=>[x.d,i]));days.forEach(r=>{const i=ix[r.day];if(i==null)return;if(r.ev==='visita')list[i].v=r.n;if(r.ev==='explorar')list[i].e=r.n});
+  const max=Math.max(1,...list.map(x=>x.v)),bw=(W-P.l-P.r)/list.length,y=v=>H-P.b-(H-P.t-P.b)*v/max;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','Visitas por día');
+  const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+  [0,.5,1].forEach(f=>{const v=Math.round(max*f),yy=y(v);mk('line',{x1:P.l,x2:W-P.r,y1:yy,y2:yy,stroke:'rgba(243,234,216,.08)'});mk('text',{x:P.l-6,y:yy+4,'text-anchor':'end'}).textContent=v});
+  list.forEach((x,i)=>{const xx=P.l+i*bw;const r=mk('rect',{x:xx+bw*.12,y:y(x.v),width:Math.max(1,bw*.76),height:H-P.b-y(x.v),rx:Math.min(3,bw*.3),fill:'#ff3b4a'});const t=document.createElementNS(ns,'title');t.textContent=`${x.d}: ${x.v} visitas, ${x.e} exploran`;r.append(t);
+    if(x.e)mk('rect',{x:xx+bw*.12,y:y(x.e),width:Math.max(1,bw*.76),height:2,fill:'#e8b44a'})});
+  const step=Math.ceil(list.length/8);list.forEach((x,i)=>{if(i%step===0||i===list.length-1)mk('text',{x:P.l+i*bw+bw/2,y:H-6,'text-anchor':'middle'}).textContent=x.d.slice(8)+'/'+x.d.slice(5,7)});
+  c.append(svg);const lg=el('div','legend');const a=el('span',null,'Visitas');a.style.setProperty('--c','#ff3b4a');const b=el('span',null,'Exploran (marca dorada)');b.style.setProperty('--c','#e8b44a');lg.append(a,b);c.append(lg)}
+let KEY=null,DIAS=30;
+async function load(){out.textContent='Cargando…';
+  try{const r=await fetch('/api/visita?dias='+DIAS+'&key='+encodeURIComponent(KEY));const j=await r.json();out.textContent='';
+    if(!r.ok){out.append(el('p','err',j.error||'Error'));$('f').hidden=false;return}
+    try{sessionStorage.setItem('optix-stats',KEY)}catch(e){}$('f').hidden=true;$('range').hidden=false;$('note').hidden=false;$('foot').hidden=false;$('upd').textContent='· actualizado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+    render(j)}catch(e){out.textContent='No se ha podido conectar.'}}
+function render(j){const T={};(j.total||[]).forEach(x=>T[x.ev]=x.n);const g=k=>T[k]||0,sum=p=>Object.keys(T).filter(k=>k.startsWith(p)).reduce((a,k)=>a+T[k],0);
+  const V=g('visita'),plays=sum('trailer:'),fins=sum('fin:');
+  const ks=el('div','kpis');ks.append(kpi(fmt(V),'Visitas'),kpi(pc(g('explorar'),V),'Entran a explorar',fmt(g('explorar'))+' visitas'),kpi(fmt(plays),'Tráileres reproducidos',fins?pc(fins,plays)+' terminados':''),
+    kpi(pc(g('sotano'),V),'Llegan al sótano',fmt(g('sotano'))+' visitas'),kpi(fmt(g('zombis')),'Partidas de zombis'));
+  const tm=g('disp:movil'),te=g('disp:escritorio');if(tm+te)ks.append(kpi(pc(tm,tm+te),'Desde el móvil'));out.append(ks);
+  const grid=el('div','grid');out.append(grid);
+  let c=card('Visitas por día','Pasa el ratón por una barra para ver el día.',true);daysChart(c,j.days||[],j.desde,j.dias);grid.append(c);
+  c=card('El recorrido','De cada 100 visitas, cuántas llegan a cada punto.');c.classList.add('funnel');
+  bars(c,[['visita','Entran en la web'],['explorar','Exploran a su aire'],['sala','Entran en la sala'],['sotano','Bajan al sótano'],['zombis','Juegan a los zombis']].map(([k,l])=>({label:l,n:g(k)})),{pct:true,total:V});grid.append(c);
+  c=card('Tráileres','Reproducciones y cuántas se ven hasta el final.');const ids=Object.keys(FILMS).map(id=>({id,p:g('trailer:'+id),f:g('fin:'+id)})).sort((a,b)=>b.p-a.p);
+  if(!ids.some(x=>x.p))c.append(el('div','empty','Aún no hay datos.'));else{const t=el('table');t.innerHTML='<thead><tr><th>Tráiler</th><th class="r">Vistas</th><th class="r">Terminados</th></tr></thead>';const tb=el('tbody');
+    ids.forEach(x=>{const tr=el('tr');tr.append(el('td',null,FILMS[x.id]));tr.append(el('td','r',fmt(x.p)));const td=el('td','r');const s=el('span','pill',x.p?pc(x.f,x.p):'–');td.append(s);tr.append(td);tb.append(tr)});t.append(tb);c.append(t)}grid.append(c);
+  c=card('Cuánto se quedan','Duración de cada visita.');bars(c,DUR.map(([k,l])=>({label:l,n:g('dur:'+k)})),{pct:true});grid.append(c);
+  c=card('Dónde se van','La zona en la que estaban al cerrar o cambiar de pestaña.');bars(c,Object.keys(ZONES).map(k=>({label:ZONES[k],n:g('sale:'+k)})).filter(r=>r.n).sort((a,b)=>b.n-a.n),{pct:true});grid.append(c);
+  c=card('Salas temáticas','Visitas que han entrado en cada una.');bars(c,Object.keys(ROOMS).map(k=>({label:ROOMS[k],n:g('room:'+k)})).sort((a,b)=>b.n-a.n));grid.append(c);
+  c=card('Rincones del cine',null);bars(c,[['mapa','Abren el mapa'],['tour','Ven el tour'],['cromos','Abren el álbum'],['tablon','Tablón de fans'],['fotomaton','Fotomatón'],['oficinas','Oficinas'],['rodaje','Detrás de las cámaras']].map(([k,l])=>({label:l,n:g(k)})).sort((a,b)=>b.n-a.n));grid.append(c);
+  c=card('Guía de inicio','Cuánta gente la termina y cuánta la salta.');const gi=g('guia:inicio'),gf=g('guia:fin'),gs=g('guia:salta');
+  if(!gi)c.append(el('div','empty','Aún no hay datos.'));else{const sp=el('div','split');[[gf,'#3ad07a'],[gs,'#ff3b4a'],[Math.max(0,gi-gf-gs),'rgba(243,234,216,.18)']].forEach(([n,col])=>{const i=el('i');i.style.width=(100*n/gi)+'%';i.style.background=col;sp.append(i)});c.append(sp);
+    const lg=el('div','legend');[[`La terminan ${pc(gf,gi)}`,'#3ad07a'],[`La saltan ${pc(gs,gi)}`,'#ff3b4a'],[`Se van a medias ${pc(Math.max(0,gi-gf-gs),gi)}`,'rgba(243,234,216,.35)']].forEach(([t,col])=>{const s=el('span',null,t);s.style.setProperty('--c',col);lg.append(s)});c.append(lg)}grid.append(c);
+  c=card('Zombis: rondas superadas','Cómo de lejos llega cada partida.');bars(c,ZMR.map(([k,l])=>({label:l,n:g('zmr:'+k)})),{pct:true});grid.append(c);
+  c=card('Dispositivo',null);if(!(tm+te))c.append(el('div','empty','Aún no hay datos.'));else{const sp=el('div','split');[[tm,'#ff3b4a'],[te,'#5ab4ff']].forEach(([n,col])=>{const i=el('i');i.style.width=(100*n/(tm+te))+'%';i.style.background=col;sp.append(i)});c.append(sp);
+    const lg=el('div','legend');[[`Móvil o tableta ${pc(tm,tm+te)} · ${fmt(tm)}`,'#ff3b4a'],[`Ordenador ${pc(te,tm+te)} · ${fmt(te)}`,'#5ab4ff']].forEach(([t,col])=>{const s=el('span',null,t);s.style.setProperty('--c',col);lg.append(s)});c.append(lg)}grid.append(c)}
+$('f').addEventListener('submit',e=>{e.preventDefault();KEY=$('k').value;load()});
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIAS=+b.dataset.d;[...$('range').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));load()});
+try{const k=sessionStorage.getItem('optix-stats');if(k){KEY=k;load()}}catch(e){}
 </script></body></html>
