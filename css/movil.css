@@ -1,0 +1,27 @@
+/* móvil en horizontal: todo más compacto para que se vea la escena */
+@media (orientation:landscape) and (max-height:520px){
+  .top{padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+  .brand{font-size:18px}.brand span{display:none}.hint{display:none}
+  .top .right{gap:8px}
+  .menuBtn{padding:8px 12px;font-size:13px}
+  .corr,.intro{left:max(16px,env(safe-area-inset-left,0px));right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:min(470px,62vw)}
+  .corr .kick{font-size:12px;margin-bottom:2px}
+  .corr h1{font-size:clamp(34px,11vh,50px)}
+  .intro h1{font-size:clamp(38px,13vh,60px)}
+  .corr p.lead,.intro p{font-size:13.5px;line-height:1.4;margin-top:6px;max-width:46ch}
+  .ghost,.intro .ghost{margin-top:8px;padding:8px 12px;font-size:13px}
+  .corrBtns{gap:8px}
+  .info{top:calc(env(safe-area-inset-top,0px) + 50px);left:max(12px,env(safe-area-inset-left,0px));right:auto;width:290px;max-height:calc(100vh - 66px);overflow-y:auto;padding:12px 14px 10px}
+  .info h2{font-size:28px}
+  .info .syn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;margin-bottom:8px}
+  .info .note{display:none}
+  .toast{top:calc(env(safe-area-inset-top,0px) + 50px)}
+  .menu{width:min(380px,62vw)}
+  .menu h2{font-size:32px}
+  .llogo{width:min(120px,30vh)}
+  .lkick{margin-top:10px;font-size:12px}
+  .ltitle{font-size:clamp(34px,11vh,52px)}
+  .lbar{margin-top:14px}
+  #xhelp{font-size:12.5px;padding:8px 12px}
+  #joy{width:90px;height:90px;margin:-45px 0 0 -45px}
+}

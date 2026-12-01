@@ -1,6 +1,6 @@
 // Universo Optix: funciona sin conexión una vez visitado.
-// La página se pide siempre a la red primero (para ver siempre la última versión); lo demás se guarda al usarse.
-const V = 'optix-v1', CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// La página y su código (js/, css/) se piden siempre a la red primero (para ver siempre la última versión); lo demás se guarda al usarse.
+const V = 'optix-v2', CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(['/', '/manifest.webmanifest'])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -9,7 +9,8 @@ self.addEventListener('fetch', e => {
   const same = u.origin === location.origin;
   if (same && (u.pathname.startsWith('/api/') || u.pathname.endsWith('.mp4'))) return;
   if (!same && !CDN.includes(u.hostname)) return;
-  if (same && (r.mode === 'navigate' || u.pathname === '/' || u.pathname.endsWith('.html'))) {
+  /* la página y su código (js/, css/) siempre de la red primero, para que nunca se mezclen versiones */
+  if (same && (r.mode === 'navigate' || u.pathname === '/' || /\.(html|js|css)$/.test(u.pathname))) {
     e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(ca => ca.put(r, c)); } return res; })
       .catch(() => caches.match(r).then(m => m || caches.match('/'))));
     return;

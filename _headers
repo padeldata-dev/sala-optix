@@ -6,3 +6,7 @@
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: public, max-age=3600
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
