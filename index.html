@@ -614,6 +614,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="media/lib/meshopt_decoder.js"></script>
 <script>
 (function(){
@@ -3007,24 +3008,30 @@ function zPose(z,dt){const L=z.L,run=z.runner,sp=z.moving?(run?2.6:1.0):0;z.ph+=
   L.aL.el.rotation.x=aE+(z.armOff?.2:0);L.aR.el.rotation.x=aE-atk*.4;if(run)L.aL.sh.rotation.x+=s*.6}
 /* ---- ZOMBI ANIMADO de Fran: malla con esqueleto y animaciones (caminar, atacar, morir). Las cajas invisibles siguen sirviendo de blanco para los disparos ---- */
 const ZG={state:0,scene:null,clips:{}};
-/* desactivado: el primer GLB del zombi llegó con la malla deformada (piernas en cono, torso desplazado); se activa al recibir una versión buena */
-const ZG_ON=false;
+const ZG_ON=true;
 function zgLoad(){if(!ZG_ON||ZG.state||!gltfL||!THREE.SkeletonUtils)return;ZG.state=1;
-  gltfL.load('media/models/zombi-animado-optix.glb',gl=>{ZG.scene=gl.scene;gl.animations.forEach(c=>{const n=c.name.toLowerCase();ZG.clips[/camin|walk/.test(n)?'walk':/ataq|attack/.test(n)?'atk':/muer|death/.test(n)?'die':n]=c});
+  gltfL.load('media/models/zombi-optix.glb',gl=>{ZG.scene=gl.scene;gl.animations.forEach(c=>{const n=c.name.toLowerCase();ZG.clips[/camin|walk/.test(n)?'walk':/corr|run/.test(n)?'run':/ataq|attack/.test(n)?'atk':/golpe|hit/.test(n)?'hit':/muer|death/.test(n)?'die':n]=c});
+    /* los colores del modelo vienen en sRGB por vértice: se pasan a lineal para que no salgan lavados */
+    gl.scene.traverse(o=>{const c=o.geometry&&o.geometry.attributes.color;if(!c||c.__lin)return;const A=c.array,dv=A instanceof Uint8Array?255:A instanceof Uint16Array?65535:1,n=c.itemSize,a=new Float32Array(c.count*n),t=new THREE.Color();
+      for(let i=0;i<c.count;i++){t.setRGB(A[i*n]/dv,A[i*n+1]/dv,A[i*n+2]/dv).convertSRGBToLinear();a[i*n]=t.r;a[i*n+1]=t.g;a[i*n+2]=t.b;if(n===4)a[i*n+3]=1}
+      const na=new THREE.BufferAttribute(a,n);na.__lin=true;o.geometry.setAttribute('color',na)});
     const b=new THREE.Box3().setFromObject(gl.scene);ZG.h=b.max.y-b.min.y;ZG.state=2},undefined,()=>{ZG.state=3})}
 function zgSkin(z){if(ZG.state!==2)return;const m=THREE.SkeletonUtils.clone(ZG.scene);const s=1.8/ZG.h*z.k;m.scale.setScalar(s);
-  const mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.emissive=new THREE.Color(0x5a0a0a);o.material.emissiveIntensity=.1;mats.push(o.material)}});
+  const mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.vertexColors=true;o.material.color.setScalar(1.7);o.material.emissive=new THREE.Color(0x6a0c0c);o.material.emissiveIntensity=.1;mats.push(o.material)}});
   z.root.add(m);z.body.traverse(o=>{if(o.isMesh&&o!==z.hitH&&o!==z.hitB)o.visible=false});
   z.mats=mats;z.glb=m;z.mix=new THREE.AnimationMixer(m);z.act={};for(const k in ZG.clips)z.act[k]=z.mix.clipAction(ZG.clips[k]);
   if(z.act.walk){z.act.walk.time=Math.random()*ZG.clips.walk.duration;z.act.walk.play()}
-  ['atk','die'].forEach(k=>{const a=z.act[k];if(a){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}});z.cur='walk';z.prevAtk=0}
+  if(z.act.run&&z.runner){z.act.walk&&z.act.walk.stop();z.act.run.play();z.cur='run'}else z.cur='walk';
+  ['atk','die','hit'].forEach(k=>{const a=z.act[k];if(a){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}});z.prevAtk=0;z.prevFl=0}
 function zgPose(z,dt){if(!z.mix)return;
   const to=k=>{if(z.cur===k||!z.act[k])return;const a=z.act[k],b=z.act[z.cur];a.reset().play();if(b)a.crossFadeFrom(b,k==='die'?.15:.2,false);z.cur=k};
+  const loco=z.runner&&z.act.run?'run':'walk';
   if(z.state==='dead'){to('die');z.glb.position.y=z.st>3?-(z.st-3)*.3:0}
   else if(z.atk>0&&z.prevAtk<=0)to('atk');
-  else if(z.atk<=0&&z.cur==='atk')to('walk');
-  z.prevAtk=z.atk;
-  if(z.act.walk)z.act.walk.timeScale=z.moving?Math.max(.6,z.speed/(z.runner?1.2:.8)):.25;
+  else if(z.flinch>z.prevFl+.3&&z.cur!=='atk'&&z.act.hit)to('hit');
+  else if((z.cur==='atk'&&z.atk<=0)||(z.cur==='hit'&&z.act.hit.time>=z.act.hit.getClip().duration-.02))to(loco);
+  z.prevAtk=z.atk;z.prevFl=z.flinch;
+  const L=z.act[loco];if(L)L.timeScale=z.moving?Math.max(.6,z.speed/(z.runner?2.3:.8)):.25;
   z.mix.update(dt)}
 {const _mk=makeZombie,_po=zPose;makeZombie=function(r){const z=_mk(r);zgSkin(z);return z};zPose=function(z,dt){_po(z,dt);zgPose(z,dt)}}
 /* ---- pistola en primera persona ---- */
@@ -4614,7 +4621,7 @@ function guiaStart(force){if(TOUR.on||GUIA.on)return;if(!force){try{if(localStor
 function guiaEnd(done){if(!GUIA.on)return;GUIA.on=false;document.body.classList.remove('gwait');clearInterval(GUIA.iv);document.body.classList.remove('guiding');$('mapBtn').classList.remove('pulse');$('gzL').classList.remove('on');$('gzR').classList.remove('on');
   try{localStorage.setItem('optix-guia','1')}catch(e){}track(done?'guia:fin':'guia:salta');
   if(done)ctxHint('🎬 <b>¡Listo!</b> Hay salas temáticas, minijuegos en el vestíbulo, cromos que coleccionar… y algo esperando en el <b>sótano</b>.',8)}
-function guiaTick(){if(!GUIA.on)return;const wait=!$('rotCard').hidden;document.body.classList.toggle('gwait',wait);if(wait){GUIA.last={x:P.x,z:P.z};GUIA.yaw=P.yaw;return}if(!exploreOn||mode!=='explore'){if(!exploreOn)guiaEnd(false);return}
+function guiaTick(){if(!GUIA.on)return;const wait=!$('rotCard').hidden||BSM.below||ofIn||mkIn||ZM.state!=='idle';document.body.classList.toggle('gwait',wait);if(wait){GUIA.last={x:P.x,z:P.z};GUIA.yaw=P.yaw;return}if(!exploreOn||mode!=='explore'){if(!exploreOn)guiaEnd(false);return}
   if(GUIA.okT){if(performance.now()>GUIA.okT){GUIA.okT=0;if(++GUIA.step>=GSTEPS.length)guiaEnd(true);else guiaShow()}return}
   const st=GUIA.step;let p=0;
   if(st===0){const d=Math.hypot(P.x-GUIA.last.x,P.z-GUIA.last.z);GUIA.p+=d;GUIA.last={x:P.x,z:P.z};p=GUIA.p/2.5}
