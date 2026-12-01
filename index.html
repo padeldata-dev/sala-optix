@@ -3162,16 +3162,16 @@ const LAB={x:-2.2,z:BMID-1.0,bub:[],zomb:null,g:new THREE.Group()};
   BS_BLOCKS.push([LAB.x-.75,LAB.x+.75,LAB.z-.75,LAB.z+.75])}
 /* panel con las fichas de los sujetos (fotos) */
 const LABP={g:new THREE.Group(),slots:[]};
-{const g=LABP.g;g.position.set(LAB.x+2.1,BASE_Y,LAB.z-.3);g.rotation.y=-.35;bsG.add(g);const frame=bm({color:0x2a2e30});
+{const g=LABP.g;g.position.set(-BW/2+.05,BASE_Y,BMID+1.3);g.rotation.y=Math.PI/2;bsG.add(g);const frame=bm({color:0x2a2e30});
   const board=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.15,.05),bm({color:0xd8d4c8}));board.position.y=1.45;g.add(board);
-  for(const sx of[-.75,.75]){const l=new THREE.Mesh(new THREE.BoxGeometry(.05,1.9,.05),frame);l.position.set(sx,.95,-.04);g.add(l);const f=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.6),frame);f.position.set(sx,.03,-.04);g.add(f)}
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.25,.03),frame);fr.position.set(0,1.45,-.03);g.add(fr);
   const head=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.16),bm({map:canvasTex(256,(x,w)=>{x.fillStyle='#b5120e';x.fillRect(0,0,w,w);x.fillStyle='#fff';x.textAlign='center';x.font='800 80px "Big Shoulders Display",Impact,sans-serif';x.fillText('SUJETOS · Nº 67',w/2,160,w-16)})}));
   head.material.map.repeat.set(1,.36);head.material.map.offset.set(0,.32);head.position.set(0,1.93,.03);g.add(head);
   for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.46,.62),bm({map:canvasTex(256,(x,w)=>{x.fillStyle='#1a1816';x.fillRect(0,0,w,w);x.fillStyle='rgba(200,190,160,.18)';x.beginPath();x.arc(w/2,w*.38,w*.18,0,7);x.fill();x.fillRect(w*.3,w*.55,w*.4,w*.4);
       x.save();x.translate(w/2,w/2);x.rotate(-.35);x.strokeStyle='#c4110d';x.lineWidth=7;x.strokeRect(-110,-30,220,60);x.fillStyle='#c4110d';x.font='900 44px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('CENSURADO',0,16);x.restore()})}));
     m.position.set(-.55+i*.55,1.42,.03);g.add(m);const lb=new THREE.Mesh(new THREE.PlaneGeometry(.46,.08),bm({map:canvasTex(128,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);x.fillStyle='#111';x.font='700 40px "Instrument Sans",sans-serif';x.textAlign='center';x.fillText('67-'+'ABC'[i],w/2,82)})}));
     lb.material.map.repeat.set(1,.35);lb.material.map.offset.set(0,.33);lb.position.set(-.55+i*.55,1.03,.03);g.add(lb);LABP.slots.push(m)}
-  BS_BLOCKS.push([LAB.x+1.4,LAB.x+2.8,LAB.z-.8,LAB.z+.2])}
+}
 function loadLabPhotos(){ZB_FOTOS.slice(0,3).forEach(([src,cap,full],i)=>{const m=LABP.slots[i];m.material.map=loadTex(src);m.material.color.setScalar(1);m.material.needsUpdate=true;regAct('lab-f'+i,'ver la ficha del sujeto',[m],()=>showImg(full||src,'🧟 Experimento Nº 67 · '+cap))})}
 loadLabPhotos();
 const labL=new THREE.PointLight(0x40ff80,0,7,1.6);{const [wx,wz]=bsLocal(LAB.x,LAB.z);labL.position.set(wx,BASE_Y+1.6,wz)}scene.add(labL);
