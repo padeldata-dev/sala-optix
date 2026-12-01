@@ -512,6 +512,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="media/lib/meshopt_decoder.js"></script>
 <script>
 (function(){
 'use strict';
@@ -732,7 +733,7 @@ function loopScreen(src){const v=document.createElement('video');v.muted=true;v.
   const tex=new THREE.VideoTexture(v);tex.encoding=THREE.sRGBEncoding;tex.minFilter=THREE.LinearFilter;let on=false;
   return{v,tex,set(want){if(want===on)return;on=want;if(want){if(!v.src)v.src=src;v.play().catch(()=>{})}else v.pause()}}}
 /* modelos 3D (glTF, CC0): se descargan solo al acercarse a su zona */
-let mdlTick=0;const MODELS=[];const gltfL=THREE.GLTFLoader?new THREE.GLTFLoader():null;const mdlCache={};
+let mdlTick=0;const MODELS=[];const gltfL=THREE.GLTFLoader?new THREE.GLTFLoader():null;if(gltfL&&window.MeshoptDecoder)gltfL.setMeshoptDecoder(MeshoptDecoder);const mdlCache={};
 function model(url,o){const m={url,o,state:0};MODELS.push(m);return m}
 function loadModel(m){m.state=1;const src=mdlCache[m.url]||(mdlCache[m.url]=new Promise(res=>gltfL.load(m.url,g=>res(g.scene),undefined,()=>res(null))));
   src.then(sc=>{if(!sc)return;const o=m.o,obj=sc.clone(true);if(o.rx)obj.rotation.x=o.rx;
@@ -1151,7 +1152,6 @@ const chand=new THREE.Group();chand.position.set(0,FY+LH-1.55,LZ0+8.3);scene.add
   tiers.forEach(([r,y,n])=>{for(let i=0;i<n;i+=2){const a=i/n*Math.PI*2;const b=new THREE.Mesh(bulbG,bm2);b.position.set(Math.cos(a)*r,y+.07,Math.sin(a)*r);chand.add(b)}});
   const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd2a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));g.scale.set(3.6,3.6,1);g.position.y=.2;chand.add(g)}
 model('media/models/chandelier-02.glb',{x:0,y:FY+LH-1.5,z:LZ0+8.3,h:1.45,near:30,onload:()=>chand.children.forEach(c=>{if(!c.isSprite)c.visible=false})});
-for(const sx of[-1,1])model('media/models/potted-plant-02.glb',{x:sx*3.15,y:FY,z:LZ0+.55,ry:sx>0?Math.PI:0,h:1.15,near:30});
 const chandLight=new THREE.PointLight(0xffd2a0,1.1,11,2);chandLight.position.set(0,FY+LH-1.7,LZ0+8.3);scene.add(chandLight);
 /* --- vapor de la máquina de palomitas y polvo flotando en el aire --- */
 const steamT=canvasTex(64,(x,s)=>{const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,s,s)});
@@ -2382,7 +2382,7 @@ RM('chapel','lantern-chandelier-01',3.0,3.75,{y:CH-1.0,h:1.0});
 /* piscina: salvavidas en la pared, chaleco y plantas */
 RM('pool','lifebuoy',ROOM_D-.08,1.6,{y:1.35,ry:-Math.PI/2,h:.8});
 RM('pool','life-jacket',ROOM_D-.14,2.7,{y:.95,ry:-Math.PI/2,h:.85});
-RM('pool','potted-plant-02',.6,.6,{h:1.1,block:[.7,.7]});RM('pool','potted-plant-02',.6,6.9,{ry:2,h:1.1,block:[.7,.7]});
+
 /* feria: botellas en la barra, cesta y farol */
 RM('feria','wine-bottles-01',1.9,7.05,{y:1.11,h:.32,onload:g=>{const r=Rf('feria');r.bottles.forEach(b=>b.visible=false);r.bottles.push(g)}});
 RM('feria','wine-bottles-01',3.4,7.05,{y:1.11,h:.32,onload:g=>Rf('feria').bottles.push(g)});
@@ -2544,6 +2544,25 @@ BS_BLOCKS.push([-3.8,-2.8,BZ0+2.4,BZ0+3.4]);
 function updateRooms(t){const x=curPos.x,z=curPos.z,inR=Math.abs(x)>CW/2,sd=x<0?-1:1;
   /* sólo se animan la sala en la que estás o las que tienes cerca desde el pasillo */
   roomFX.forEach(e=>{const r=e.r;if(r&&!(inR?(sd===r.s&&z>=r.z0-.5&&z<=r.z1+.5):(z>r.z0-9&&z<r.z1+9)))return;e.fn(t)})}
+/* ---------- Estatuas de mármol de El Triángulo Azul (sustituyen a las plantas) ---------- */
+const STATUES={triangulo:{file:'estatua-triangulo',foto:'ta-triangulo',name:'El gesto del triángulo',h:.92},agente:{file:'estatua-agente',foto:'ta-agente',name:'El agente',h:1.3}};
+let stMats=null;
+function statue(kind,o){const S=STATUES[kind],par=o.parent||scene,H=o.ph||1.0;
+  if(!stMats){const vein=canvasTex(256,(x,w)=>{x.fillStyle='#17171b';x.fillRect(0,0,w,w);for(let i=0;i<14;i++){x.strokeStyle=`rgba(${150+Math.random()*60|0},${150+Math.random()*60|0},${170+Math.random()*60|0},${.08+Math.random()*.16})`;x.lineWidth=.6+Math.random()*1.6;x.beginPath();let px=Math.random()*w,py=0;x.moveTo(px,py);while(py<w){px+=(Math.random()-.5)*30;py+=10+Math.random()*16;x.lineTo(px,py)}x.stroke()}});
+    stMats={stone:new THREE.MeshStandardMaterial({map:vein,roughness:.28,metalness:.05}),gold:new THREE.MeshStandardMaterial({color:0xc9a04a,roughness:.35,metalness:.85})}}
+  const g=new THREE.Group();g.position.set(o.x,o.y,o.z);g.rotation.y=o.look?Math.atan2(o.look[0]-o.x,o.look[1]-o.z):(o.ry||0);par.add(g);
+  const W=o.pw||.56,box=(w,h,d,y,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.y=y;b.castShadow=b.receiveShadow=true;g.add(b);return b};
+  box(W+.1,.08,W+.1,.04,stMats.stone);const shaft=box(W,H-.16,W,H/2,stMats.stone);box(W+.08,.08,W+.08,H-.04,stMats.stone);box(W+.1,.012,W+.1,.086,stMats.gold);box(W+.08,.012,W+.08,H-.086,stMats.gold);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(W*.78,W*.3),new THREE.MeshStandardMaterial({roughness:.4,metalness:.6,map:canvasTex(256,(x,w)=>{x.fillStyle='#b8934a';x.fillRect(0,0,w,w);x.strokeStyle='#6a5020';x.lineWidth=6;x.strokeRect(6,6,w-12,w-12);
+    x.fillStyle='#1d5fd8';x.beginPath();x.moveTo(w/2,26);x.lineTo(w/2+26,74);x.lineTo(w/2-26,74);x.closePath();x.fill();x.fillStyle='#2a1c08';x.textAlign='center';
+    x.font='800 34px "Big Shoulders Display",sans-serif';x.fillText(S.name.toUpperCase(),w/2,140,w-30);x.font='600 26px "Big Shoulders Display",sans-serif';x.fillText('EL TRIÁNGULO AZUL',w/2,190,w-30)})}));
+  pl.material.map.repeat.set(1,.38);pl.material.map.offset.set(0,.31);pl.position.set(0,H*.62,W/2+.002);g.add(pl);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(W+.2,S.h+H,W+.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=(S.h+H)/2;g.add(hit);
+  model('media/models/'+S.file+'.glb',{parent:g,x:0,y:H,z:0,h:S.h*(o.k||1),near:o.near||22,when:o.when});
+  regAct('statue-'+kind+'-'+(o.id||''),'estatua: '+S.name,[shaft,hit],()=>showImg(fotoURL(S.foto),'🗿 El Triángulo Azul · '+S.name));return g}
+statue('triangulo',{x:-3.15,y:FY,z:LZ0+.55,look:[0,LZ0+7],ph:1.1,id:'lobby',near:30});
+statue('agente',{x:3.15,y:FY,z:LZ0+.55,look:[0,LZ0+7],ph:1.1,id:'lobby',near:30});
+{const r=Rf('pool'),s=r.s,X=u=>s*(CW/2+u);statue('triangulo',{x:X(.6),y:FY,z:r.z0+.6,look:[X(3),r.z0+3.75],ph:.9,pw:.5,id:'poolA',near:14});r.blocks.push([.25,.95,.25,.95])}
 /* ---------- Oficinas de Optix Studio: se entra por las puertas de SALIDA de la sala de cine ---------- */
 const OX=-40,OZ=LZ0+7,OW=12,OD=14,OH=3.4;
 const ofG=new THREE.Group();ofG.position.set(OX,FY,OZ);scene.add(ofG);
@@ -2650,7 +2669,7 @@ let ofCoffee=0;
   om('metal-office-desk',-OW/2+.62,1.1,{ry:Math.PI/2,h:.76});om('school-chair-01',-OW/2+1.5,1.1,{ry:-Math.PI/2,h:.86});
   om('classic-laptop',-OW/2+.75,1.75,{y:.76,ry:Math.PI/2+.5,h:.2});om('desk-lamp-arm-01',-OW/2+.4,.3,{y:.76,ry:Math.PI/2,h:.5});
   om('drawer-cabinet',-OW/2+.4,-1.0,{ry:Math.PI/2,h:.9});om('vintage-video-camera',-OW/2+.4,-1.0,{y:.9,ry:Math.PI/2+.4,h:.3});
-  om('potted-plant-02',-OW/2+.45,-5.9,{h:1.1});om('wall-clock',0,-OD/2+.05,{y:2.85,h:.36});
+  statue('agente',{parent:ofG,x:-OW/2+.5,y:0,z:-5.9,look:[0,0],ph:.85,pw:.5,k:.95,id:'ofL',near:26,when:()=>ofIn});om('wall-clock',0,-OD/2+.05,{y:2.85,h:.36});
   /* proyector */
   om('sofa-01',3.6,OD/2-5.5,{ry:0,h:.85});om('coffee-table-01',3.6,OD/2-4.0,{h:.45});
   om('filmstrip-projector-8mm',3.6,OD/2-4.0,{y:.45,ry:0,h:.32});om('projector-screen',3.6,OD/2-.95,{ry:Math.PI,h:2.4});
@@ -2660,7 +2679,7 @@ let ofCoffee=0;
   om('cardboard-box-01',OW/2-.45,4.5,{y:.04,h:.3});
   /* café y lectura */
   om('coffee-cart-01',-OW/2+.55,5.7,{ry:Math.PI/2,h:1.0});om('wooden-bookshelf-worn',-OW/2+.3,3.4,{ry:Math.PI/2,h:2.0});
-  om('modern-arm-chair-01',-OW/2+1.5,4.6,{ry:-2.2,h:.85});om('potted-plant-02',OW/2-.5,-6.2,{h:1.1});om('round-wooden-table-01',-2.4,-3.2,{h:.75});
+  om('modern-arm-chair-01',-OW/2+1.5,4.6,{ry:-2.2,h:.85});statue('triangulo',{parent:ofG,x:OW/2-.55,y:0,z:-6.2,look:[0,0],ph:.95,pw:.5,id:'ofR',near:26,when:()=>ofIn});om('round-wooden-table-01',-2.4,-3.2,{h:.75});
   om('green-chair-01',-2.4,-2.35,{ry:Math.PI,h:.9});om('green-chair-01',-2.4,-4.05,{ry:0,h:.9});om('standing-picture-frame-01',-2.5,-3.3,{y:.75,ry:-.6,h:.22})}
 regAct('of-coffee','preparar un café',[(()=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,1.0),new THREE.MeshBasicMaterial({visible:false}));h.position.set(-OW/2+.55,.55,5.7);ofG.add(h);return h})()],()=>{ofCoffee++;
   noiseHit(900,'lowpass',1.6,.12,300);later(1500,()=>beep(1320,.12,.04));toast(ofCoffee%3?'☕ Café recién hecho. ¡A seguir montando!':'☕ Tercer café… el montaje va para largo')});
