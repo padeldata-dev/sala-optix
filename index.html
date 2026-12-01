@@ -272,6 +272,8 @@ body.touchdev #zmBuyBtn:not([hidden]){display:block;position:fixed;right:22px;bo
 .zrlist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--panel-line);border-radius:10px;margin-bottom:6px;font:500 14px "Instrument Sans",system-ui,sans-serif}
 .zrlist li b{font-weight:700}.zrlist li:first-child{border-color:#c9a04a;background:rgba(201,160,74,.12)}
 .zrmine{font:700 15px "Instrument Sans",system-ui,sans-serif;margin:6px 0}.zrerr{color:#d81f33;font-size:13px;margin:0;min-height:1em}
+#torchFx{position:fixed;inset:0;pointer-events:none;z-index:38;display:none;background:radial-gradient(circle at 50% 52%,rgba(255,246,222,.13) 0,rgba(255,246,222,.06) 14%,rgba(0,0,0,0) 26%,rgba(0,0,0,.22) 48%,rgba(0,0,0,.5) 75%)}
+body.torch #torchFx{display:block}
 /* tour cinematográfico */
 #tourUI{position:fixed;inset:0;z-index:60;pointer-events:none}
 #tourUI .lb{position:absolute;left:0;right:0;height:12vh;background:#000;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
@@ -572,7 +574,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <button type="button" id="mapBtn" aria-pressed="false" aria-controls="mapP">🗺️ Mapa</button>
 <div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><button type="button" id="mapShare" class="mapshare">📤 Compartir este lugar</button><p>Toca un lugar para ir directamente<span class="nk"> · tecla M</span></p></div>
 <div id="tourUI" hidden><div id="tourFade"></div><div class="lb t"></div><div class="lb b"></div><div id="tourT" aria-live="polite"><small id="tourK"></small><b id="tourH"></b></div><button type="button" id="tourSkip">Saltar ✕</button></div>
-<div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
+<div id="torchFx" aria-hidden="true"></div><div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
 <div id="zmHud" hidden><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><small id="zmWpn">Pistola</small><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmBuy"></div><div id="zmMsg" role="status"></div>
 <button type="button" id="zmFire" aria-label="Disparar"><svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="#fff" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg></button><button type="button" id="zmRel" aria-label="Recargar">↻</button><button type="button" id="zmBuyBtn" hidden>Comprar</button><button type="button" id="zmSwap" hidden aria-label="Cambiar de arma">⇄</button></div>
 <div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
@@ -2963,7 +2965,7 @@ function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
 function zmStart(){track('zombis');ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
-  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto · '+(touch?'pulsa el botón rojo para disparar':'clic para disparar · R recargar · E comprar · Q cambiar de arma')+'</small>',4);
+  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto · '+(touch?'pulsa el botón rojo para disparar':'clic para disparar · R recargar · E comprar · Q cambiar de arma · F linterna')+'</small>',4);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;
   setTimeout(()=>{if(ZM.state!=='on')return;zmChord([55,82.4,110],2.6,.12);$('zmRound').classList.remove('flip');void $('zmRound').offsetWidth;$('zmRound').classList.add('flip');zmHud()},Math.max(0,delay-1.2)*1000)}
@@ -3069,6 +3071,7 @@ const WEAPONS={
   subfusil:{name:'Subfusil',mag:30,dmg:30,head:85,cool:.085,reload:1.8,pellets:1,spread:.012,auto:true,muzzle:-.25,kick:.45},
   escopeta:{name:'Escopeta',mag:6,dmg:34,head:70,cool:.75,reload:2.3,pellets:8,spread:.07,muzzle:-.5,kick:1.6},
   palomitas:{name:'Palomitas',mag:40,dmg:16,head:42,cool:.07,reload:1.5,pellets:1,spread:.03,auto:true,muzzle:-.2,kick:.25,pop:true},
+  tactica:{name:'Carabina táctica',mag:24,dmg:55,head:160,cool:.13,reload:1.9,pellets:1,spread:.006,auto:true,muzzle:-.36,kick:.5,laser:true,torch:true},
   rayo:{name:'Rayo Optix',mag:20,dmg:420,head:650,cool:.32,reload:2.0,pellets:1,spread:0,muzzle:-.18,kick:.8,ray:true}};
 /* modelos en primera persona de las armas nuevas (la pistola ya está en «gun») */
 const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={pistola:gunPistol};
@@ -3087,7 +3090,15 @@ const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={
     mk(rg,B(.028,.1,.045),dark,0,-.07,.05,-.22);mk(rg,new THREE.SphereGeometry(.018,10,8),neon,0,.035,.02);mk(rg,B(.055,.085,.075),glove,.004,-.085,.07,-.22);gunModels.rayo=rg;
   const pc=[];const cm=mk(pc,new THREE.CylinderGeometry(.075,.052,.15,24,1,true),new THREE.MeshStandardMaterial({map:cupTex,roughness:.55,side:THREE.DoubleSide,emissive:0x1a0806}),0,-.02,-.08,-.55);cm.rotation.y=-Math.PI;
   const kf=mk(pc,new THREE.SphereGeometry(.075,14,8,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshStandardMaterial({color:0xf3e2b0,roughness:.95,emissive:0x3a2a14,flatShading:true}),0,.03,-.115,-.55);kf.scale.y=.6;
-  mk(pc,B(.055,.085,.075),glove,.004,-.085,.0,-.3);gunModels.palomitas=pc}
+  mk(pc,B(.055,.085,.075),glove,.004,-.085,.0,-.3);gunModels.palomitas=pc;
+  /* carabina táctica: raíl con linterna y láser */
+  const tc=[],olive=new THREE.MeshStandardMaterial({color:0x2c3024,roughness:.6,metalness:.25,emissive:0x050604,envMapIntensity:.08}),
+    lensM=new THREE.MeshBasicMaterial({color:0xfff6dc,toneMapped:false});lensM.color.setRGB(3,2.9,2.6);
+  mk(tc,B(.044,.06,.3),dark,0,0,-.02);mk(tc,C(.011,.2),dark,0,.006,-.27,Math.PI/2);mk(tc,B(.05,.03,.18),olive,0,-.035,-.13);
+  mk(tc,B(.03,.12,.05),dark,0,-.1,-.04,.18);mk(tc,B(.03,.09,.045),olive,0,-.075,.09,-.25);mk(tc,B(.036,.07,.2),olive,0,-.02,.24,.08);
+  mk(tc,B(.012,.03,.012),dark,0,.045,-.12);mk(tc,B(.03,.03,.08),dark,0,.045,.03);
+  mk(tc,C(.016,.09,12),dark,-.034,-.02,-.17,Math.PI/2);const tl=mk(tc,new THREE.CircleGeometry(.014,14),lensM,-.034,-.02,-.216);tl.rotation.y=Math.PI;
+  mk(tc,B(.055,.085,.075),glove,.004,-.085,.1,-.25);gunModels.tactica=tc}
 function zmSetWeapon(w){ZM.wpn=w;$('zmSwap').hidden=!(ZM.slots&&ZM.slots.length>1&&touch);const W=WEAPONS[w];ZM.mag=W.mag;ZM.reload=0;ZM.draw=1;for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===w);
   const fl=gun.userData.flash;fl.position.z=W.muzzle;fl.material.color.setRGB(...(W.ray?[1,3,1]:[3,2.4,1.6]));zmFlashL.color.set(W.ray?0x80ff70:0xffc080);zmHud()}
 /* rayo verde del arma especial */
@@ -3128,13 +3139,13 @@ function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   else if(s.id==='laser'){ZM.laser=true;toast('🔴 Mira láser montada: más precisión con todas las armas');if(AU.on){SFX.tone(1200,.15,.05,'square',2400);noiseHit(3000,'bandpass',.05,.3)}}
   else if(s.id==='elixir'){ZM.maxHp=200;ZM.hp=200;toast('🧪 Elixir 67: aguantas el doble de golpes');if(AU.on){noiseHit(600,'bandpass',.4,.4,2400);setTimeout(()=>zmChord([196,247,294],1.4,.06),300)}}
   else if(s.id==='mejora'){ZM.up=ZM.up||{};ZM.up[ZM.wpn]=true;ZM.mag=WEAPONS[ZM.wpn].mag;zmHud();toast('✨ '+WEAPONS[ZM.wpn].name+' mejorada: el doble de daño');if(AU.on){zmChord([262,330,392,523],1.8,.06);noiseHit(4000,'highpass',.6,.15)}}
-  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta'].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
+  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta','tactica'].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
     if(AU.on)zmChord([220,277,330,440],3,.05)}}
 /* ---- recarga animada: cargador que cae, otro que entra, corredera, cartuchos uno a uno, pila del rayo, palomitas que rellenan ---- */
 const RL={parts:{},drops:[],ev:{},shell:null};
 {const metal=new THREE.MeshStandardMaterial({color:0x141518,metalness:.3,roughness:.5,emissive:0x040405,envMapIntensity:.08});
   const pm=new THREE.Mesh(new THREE.BoxGeometry(.022,.085,.032),metal);pm.position.set(0,-.12,.072);pm.rotation.x=-.22;pm.visible=false;gun.add(pm);gunModels.pistola.push(pm);RL.parts.pistolaMag=pm;
-  RL.parts.subfusilMag=gunModels.subfusil[1];RL.parts.escopetaPump=gunModels.escopeta[2];RL.parts.rayoCell=gunModels.rayo[6];RL.parts.rayoRings=gunModels.rayo.slice(1,4);RL.parts.popFill=gunModels.palomitas[1];
+  RL.parts.subfusilMag=gunModels.subfusil[1];RL.parts.tacticaMag=gunModels.tactica[3];RL.parts.escopetaPump=gunModels.escopeta[2];RL.parts.rayoCell=gunModels.rayo[6];RL.parts.rayoRings=gunModels.rayo.slice(1,4);RL.parts.popFill=gunModels.palomitas[1];
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.045,10),new THREE.MeshStandardMaterial({color:0xb01818,roughness:.4,emissive:0x200000}));sh.rotation.x=Math.PI/2;sh.visible=false;gun.add(sh);RL.shell=sh;
   for(const k in RL.parts){const p=RL.parts[k];if(Array.isArray(p))p.forEach(m=>m.userData.p0=m.position.clone());else{p.userData.p0=p.position.clone();p.userData.r0=p.rotation.clone();p.userData.s0=p.scale.clone()}}
   gun.userData.slide.userData.p0=gun.userData.slide.position.clone()}
@@ -3150,7 +3161,7 @@ const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),seg=(p,a,b)=>ease((p-a)/(b-a));
 function rlAnim(p){const w=ZM.wpn,P0=o=>o.userData.p0;let tilt=0,roll=0,lift=0;
   const reset=()=>{const s=gun.userData.slide;s.position.copy(P0(s));for(const k in RL.parts){const o=RL.parts[k];if(Array.isArray(o))o.forEach(m=>{m.position.copy(m.userData.p0);m.rotation.z=0});else{o.position.copy(o.userData.p0);o.scale.copy(o.userData.s0);o.visible=(gunModels[ZM.wpn]||[]).includes(o)}}RL.shell.visible=false};
   if(p<0){reset();RL.ev={};return{tilt,roll,lift}}
-  if(w==='pistola'||w==='subfusil'){const m=w==='pistola'?RL.parts.pistolaMag:RL.parts.subfusilMag,o=P0(m),down=w==='pistola'?-.13:-.15;
+  if(w==='pistola'||w==='subfusil'||w==='tactica'){const m=w==='pistola'?RL.parts.pistolaMag:w==='tactica'?RL.parts.tacticaMag:RL.parts.subfusilMag,o=P0(m),down=w==='pistola'?-.13:-.15;
     roll=seg(p,0,.15)*.55-seg(p,.85,1)*.55;tilt=-seg(p,0,.15)*.25+seg(p,.85,1)*.25;
     if(p<.18){m.visible=true;m.position.set(o.x,o.y+down*seg(p,.05,.18),o.z)}
     else if(p<.3){m.visible=false;rlOnce('out',()=>{m.visible=true;m.position.set(o.x,o.y+down,o.z);rlDrop(m);m.visible=false;zmClick(2600)})}
@@ -3316,10 +3327,17 @@ const LZR={beam:null,dot:null,dev:null,ray:new THREE.Raycaster(),o:new THREE.Vec
   const dev=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.022,.022,.06),new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.5,metalness:.4}));dev.add(body);
   const lens=new THREE.Mesh(new THREE.CircleGeometry(.007,12),new THREE.MeshBasicMaterial({color:0xff3020,toneMapped:false}));lens.material.color.setRGB(3,.3,.2);lens.position.z=-.031;lens.rotation.y=Math.PI;dev.add(lens);
   dev.visible=false;gun.add(dev);LZR.dev=dev}
-const LZR_POS={pistola:[0,-.042,-.06],subfusil:[0,-.05,-.17],escopeta:[0,-.045,-.32],rayo:[0,-.045,-.1],palomitas:[.06,-.02,-.1]};
+const LZR_POS={tactica:[.03,-.025,-.2],pistola:[0,-.042,-.06],subfusil:[0,-.05,-.17],escopeta:[0,-.045,-.32],rayo:[0,-.045,-.1],palomitas:[.06,-.02,-.1]};
 STATIONS.push({id:'laser',price:500,x:BW/2-.85,z:BMID+.1,label:'Mira láser'});
 wallSign(chalk(['MIRA LÁSER','500'],(x,w,h)=>{x.lineWidth=6;x.strokeRect(w*.25,h*.25,w*.32,h*.12);x.beginPath();x.moveTo(w*.57,h*.31);x.lineTo(w*.92,h*.31);x.setLineDash([8,8]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(w*.92,h*.31,10,0,7);x.fill()},1,.8),BW/2,BMID+.1,-Math.PI/2,.8,.64);
-function updateLaser(){const on=ZM.armed&&ZM.laser&&ZM.state==='on'&&mode==='explore';LZR.dev.visible=on;LZR.beam.visible=on&&ZM.reload<=0&&ZM.draw<=0;LZR.dot.visible=false;if(!on)return;
+/* linterna de la carabina táctica: luz que va delante y un haz en pantalla; F la enciende y apaga */
+const zmTorchL=new THREE.PointLight(0xfff0d8,0,10,1.1);scene.add(zmTorchL);
+STATIONS.push({id:'tactica',w:'tactica',price:2000,x:LX0+.9,z:DZL+1.4,label:'Carabina táctica',zone:'lab'});
+wallSign(chalk(['CARABINA','2000'],(x,w,h)=>{x.lineWidth=5;x.beginPath();[[.05,.3],[.7,.3],[.7,.27],[.95,.27],[.95,.33],[.7,.36],[.5,.38],[.45,.55],[.38,.55],[.4,.4],[.25,.4],[.2,.5],[.05,.45]].forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));x.closePath();x.stroke();
+  x.beginPath();x.moveTo(w*.62,h*.4);x.lineTo(w*.98,h*.12);x.lineTo(w*.98,h*.58);x.closePath();x.globalAlpha=.25;x.fill();x.globalAlpha=1},1,.8),LX0,DZL+1.4,Math.PI/2,.85,.68);
+function updateTorch(){const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&ZM.state==='on'&&mode==='explore'&&W.torch&&ZM.torch!==false;document.body.classList.toggle('torch',on);
+  if(!on){zmTorchL.intensity=0;return}camera.getWorldDirection(LZR.d);zmTorchL.position.copy(camera.position).addScaledVector(LZR.d,2.4);zmTorchL.intensity=2.4}
+function updateLaser(){updateTorch();const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&(ZM.laser||W.laser)&&ZM.state==='on'&&mode==='explore';LZR.dev.visible=on&&!W.laser;LZR.beam.visible=on&&ZM.reload<=0&&ZM.draw<=0;LZR.dot.visible=false;if(!on)return;
   const p=LZR_POS[ZM.wpn]||LZR_POS.pistola;LZR.dev.position.set(p[0],p[1],p[2]);if(!LZR.beam.visible)return;
   gun.updateMatrixWorld();LZR.dev.localToWorld(LZR.o.set(0,0,-.032));camera.getWorldDirection(LZR.d);
   LZR.ray.set(camera.position,LZR.d);LZR.ray.far=30;const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead')hs.push(z.hitH,z.hitB)});const h=LZR.ray.intersectObjects(hs,false)[0];
@@ -4493,6 +4511,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE'&&ZM.armed)zmBuy();
   if(e.code==='KeyG')dropPop();
   if(e.code==='KeyQ'&&ZM.armed)zmSwap();
+  if(e.code==='KeyF'&&ZM.armed&&WEAPONS[ZM.wpn].torch){ZM.torch=ZM.torch===false;zmClick(ZM.torch?3000:2000)}
   if(e.code==='KeyM'){if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
