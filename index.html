@@ -2940,7 +2940,7 @@ CINE_DOORS.forEach(([d,s])=>regAct('office'+(s<0?'L':'R'),'salida: oficinas de O
 const ZM={state:'idle',t:0,round:0,pts:0,left:0,spawnT:0,pauseT:0,armed:false,mag:8,reload:0,cool:0,hp:100,hurtT:9,
   zs:[],deadT:0,draw:0,kick:0,flash:0,warned:false,best:0,red:0,groanT:0,msgT:0,banged:0};
 try{ZM.best=+localStorage.getItem('optix-zm-best')||0}catch(e){}
-const ZM_MAG=8,ZM_DELAY=60;
+const ZM_MAG=8,ZM_DELAY=35;
 const bsLocal=(x,z)=>[-x,HZ1+LZ1+CL2-z];                    /* sótano local → mundo (es su propia inversa) */
 function zWalk(x,z){if(z<LZ0+.6)return false;if(z>LZ1-.05)return baseWalk(x,z);const b=BSM.below;BSM.below=false;const r=walkable(x,z);BSM.below=b;return r}
 function zFloor(x,z){return z>LZ1?stairY(x,z):FY}
@@ -3170,7 +3170,8 @@ function updateZombies(t,dt){
   if(ZM.state==='idle'){if(below){ZM.state='count';ZM.t=Math.min(ZM.t,ZM_DELAY-5)}else return}
   if(ZM.state==='count'){if(!below){ZM.state='idle';$('zmTimer').classList.remove('on');return}
     ZM.t+=dt;if(ZM.seen===undefined)try{ZM.seen=!!localStorage.getItem('optix-zm-seen')}catch(e){ZM.seen=false}const seen=ZM.seen;
-    const left=Math.ceil(ZM_DELAY-ZM.t);if(seen){$('zmTimer').textContent='⚠ '+(left>=60?'1:00':'0:'+String(left).padStart(2,'0'));$('zmTimer').classList.add('on')}
+    const left=Math.ceil(ZM_DELAY-ZM.t);{$('zmTimer').textContent='⚠ '+(left>=60?'1:00':'0:'+String(left).padStart(2,'0'));$('zmTimer').classList.add('on')}
+    if(!seen&&!ZM.told&&ZM.t>3){ZM.told=true;toast('⚠ Algo se ha despertado en el sótano. Busca un arma… y prepárate')}
     if(ZM.t>ZM_DELAY-12&&!ZM.warned){ZM.warned=true;toast('🚪 Se oyen golpes detrás de las puertas…')}
     if(ZM.t>ZM_DELAY-12&&t>ZM.banged){ZM.banged=t+.8+Math.random()*1.6;const d=ZDOORS[Math.random()*ZDOORS.length|0];d.shake=.4;if(AU.on){noiseHit(220,'lowpass',.25,.7,70);if(Math.random()<.5)setTimeout(()=>noiseHit(240,'lowpass',.2,.5,70),180)}}
     if(ZM.t>=ZM_DELAY){$('zmTimer').classList.remove('on');zmStart()}return}
@@ -4811,7 +4812,7 @@ function stepExplore(dt){
   P.y+=((BSM.below?stairY(P.x,P.z):floorAt(P.z))-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},get ZC(){return ZC},tourShots,TOUR,tourStart,zmSpawn,zType,LAB,zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
+if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},get ZC(){return ZC},tourShots,TOUR,tourStart,zmSpawn,zType,LAB,ROOMS,zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
@@ -4961,7 +4962,7 @@ const ZC={list:[],seen:new WeakSet(),t:-9,key:''};
 function zcScan(){const skip=new Set([bsRoot,ofG,mkG,camera,holder]);const c=new THREE.Vector3();
   const walk=o=>{if(skip.has(o)||o.isLight)return;if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!ZC.seen.has(o)){ZC.seen.add(o);
       if(o.frustumCulled!==false){let r=0;if(o.isSprite){o.getWorldPosition(c);r=Math.max(o.scale.x,o.scale.y)}else if(o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;c.copy(bs.center).applyMatrix4(o.matrixWorld);r=bs.radius*o.matrixWorld.getMaxScaleOnAxis()}
-        if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=z<BACK-.2?'sala':z<LZ0-.3&&Math.abs(x)<14?(Math.abs(x)>CW/2+.25?zcRoom(x,z):'corr'):z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null;if(zone)ZC.list.push({o,zone})}}}
+        if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=z<BACK-.2?'sala':Math.abs(x)>CW/2+.25&&Math.abs(x)<14&&z<LZ0+.4&&zcRoom(x,z)!=='corr'?zcRoom(x,z):z<LZ0-.3&&Math.abs(x)<14?'corr':z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null;if(zone)ZC.list.push({o,zone})}}}
     o.children.forEach(walk)};
   scene.children.forEach(walk)}
 const zcRoom=(x,z)=>{const i=ROOMS.findIndex(r=>Math.sign(x)===r.s&&z>=r.z0-.3&&z<=r.z0+ROOM_LEN+.3);return i<0?'corr':'room'+i};
