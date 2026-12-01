@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Estadísticas · Universo Optix</title>
+<style>
+:root{--bg:#0e0a0b;--ink:#f3ead8;--mut:rgba(243,234,216,.6);--red:#ff3b4a;--line:rgba(255,255,255,.12)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:720px;margin:0 auto}h1{font:800 32px Impact,sans-serif;letter-spacing:.04em;margin:0 0 4px}p{color:var(--mut);margin:0 0 18px}
+form{display:flex;gap:8px;margin-bottom:22px}input{flex:1;background:#1a1416;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui;cursor:pointer}
+h2{font:700 18px system-ui;margin:24px 0 10px}.row{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{height:10px;border-radius:5px;background:var(--red)}.n{text-align:right;font-variant-numeric:tabular-nums}.err{color:var(--red)}
+</style></head><body><main>
+<h1>ESTADÍSTICAS</h1><p>Visitas del Universo Optix, sin cookies: cada evento cuenta una vez por visita.</p>
+<form id="f"><input id="k" type="password" placeholder="Tu clave del tablón" autocomplete="current-password" aria-label="Clave"><button>Ver</button></form>
+<div id="out"></div>
+</main><script>
+const NAMES={visita:'Visitas',explorar:'Exploran a su aire',tour:'Ven el tour',sala:'Entran en la sala',oficinas:'Oficinas',rodaje:'Detrás de las cámaras',sotano:'Bajan al sótano',zombis:'Partidas de zombis',mapa:'Abren el mapa',cromos:'Álbum de cromos',tablon:'Tablón',fotomaton:'Fotomatón',
+ 'room:para':'Sala Paramnesia','room:crime':'Sala El Triángulo Azul','room:feria':'Sala Manolita','room:chapel':'Sala Eucaristía Fatal','room:street':'Sala Hermanos Hellsing','room:pool':'Sala Comitiva Real','room:bunker':'Sala Anatolli'};
+const nm=e=>NAMES[e]||(e.startsWith('trailer:')?'▶ '+e.slice(8).replace(/-/g,' '):e);
+function list(title,rows){const h=document.createElement('h2');h.textContent=title;out.append(h);const max=Math.max(1,...rows.map(r=>r.n));
+ rows.forEach(r=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=r.label;const b=document.createElement('div');b.className='bar';b.style.width=(100*r.n/max)+'%';const c=document.createElement('span');c.className='n';c.textContent=r.n;d.append(a,b,c);out.append(d)})}
+async function load(key){out.textContent='Cargando…';try{const r=await fetch('/api/visita?key='+encodeURIComponent(key));const j=await r.json();out.textContent='';
+  if(!r.ok){out.innerHTML='<p class="err"></p>';out.firstChild.textContent=j.error||'Error';return}
+  try{sessionStorage.setItem('optix-stats',key)}catch(e){}
+  const t=j.total||[];list('Qué hacen los visitantes',t.filter(x=>!x.ev.startsWith('trailer:')&&!x.ev.startsWith('room:')).map(x=>({label:nm(x.ev),n:x.n})));
+  list('Salas temáticas',t.filter(x=>x.ev.startsWith('room:')).map(x=>({label:nm(x.ev),n:x.n})));
+  list('Tráileres reproducidos',t.filter(x=>x.ev.startsWith('trailer:')).map(x=>({label:nm(x.ev),n:x.n})));
+  list('Visitas por día',(j.days||[]).map(x=>({label:x.day,n:x.n})))}catch(e){out.textContent='No se ha podido conectar.'}}
+const out=document.getElementById('out');document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();load(document.getElementById('k').value)});
+try{const k=sessionStorage.getItem('optix-stats');if(k)load(k)}catch(e){}
+</script></body></html>
