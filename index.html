@@ -307,6 +307,7 @@ body.torch #torchFx{display:block}
 body.touring .top,body.touring .corr,body.touring .intro,body.touring .info,body.touring .wallet,body.touring #xhelp,body.touring #lockMsg,body.touring #cross,body.touring #crossTip,body.touring .prog,body.touring .hint,body.touring .toast,body.touring #hold,body.touring #zmHud,body.touring #zmTimer,body.touring #tip{opacity:0!important;visibility:hidden!important}
 /* modo zombis */
 #zmHud{position:fixed;inset:0;pointer-events:none;z-index:40;font-family:"Big Shoulders Display",Impact,sans-serif}
+#zmBoss{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);width:min(70vw,460px);text-align:center;opacity:0;transition:opacity .5s}#zmBoss.on{opacity:1}#zmBoss b{display:block;font-weight:900;font-size:20px;letter-spacing:.14em;color:#7dff9a;text-shadow:0 0 12px rgba(60,255,120,.6),0 2px 0 #001a08}#zmBoss i{display:block;height:9px;margin-top:5px;border-radius:5px;background:rgba(0,0,0,.6);border:1px solid rgba(120,255,160,.5);overflow:hidden}#zmBoss i s{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1aff6a,#b8ff3a);transition:width .15s}
 #zmRound{position:fixed;left:26px;bottom:14px;font-weight:900;font-size:78px;line-height:1;color:#a50f0c;text-shadow:0 0 16px rgba(170,0,0,.55),0 3px 0 #2a0000}
 #zmRound.flip{animation:zmFlip 1.6s ease}
 @keyframes zmFlip{0%{opacity:0;transform:scale(1.8)}30%{opacity:1;color:#fff}100%{transform:none}}
@@ -592,7 +593,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><button type="button" id="mapShare" class="mapshare">📤 Compartir este lugar</button><p>Toca un lugar para ir directamente<span class="nk"> · tecla M</span> · <a href="#" id="guiaAgain" style="color:inherit">¿cómo se juega?</a></p></div>
 <div id="tourUI" hidden><div id="tourFade"></div><div class="lb t"></div><div class="lb b"></div><div id="tourT" aria-live="polite"><small id="tourK"></small><b id="tourH"></b></div><button type="button" id="tourSkip">Saltar ✕</button></div>
 <div id="torchFx" aria-hidden="true"></div><div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
-<div id="zmHud" hidden><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><small id="zmWpn">Pistola</small><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmBuy"></div><div id="zmMsg" role="status"></div>
+<div id="zmHud" hidden><div id="zmBoss" aria-live="polite"><b>SUJETO 67</b><i><s id="zmBossHp"></s></i></div><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><small id="zmWpn">Pistola</small><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmBuy"></div><div id="zmMsg" role="status"></div>
 <button type="button" id="zmFire" aria-label="Disparar"><svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="#fff" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg></button><button type="button" id="zmRel" aria-label="Recargar">↻</button><button type="button" id="zmBuyBtn" hidden>Comprar</button><button type="button" id="zmSwap" hidden aria-label="Cambiar de arma">⇄</button></div>
 <div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
 <div id="cross" aria-hidden="true"></div><div id="crossTip" aria-live="polite"></div>
@@ -3029,11 +3030,13 @@ function zgLoad(){if(!ZG_ON||ZG.state||!gltfL||!THREE.SkeletonUtils)return;ZG.st
     gl.scene.traverse(o=>{const c=o.geometry&&o.geometry.attributes.color;if(!c||c.__lin)return;const A=c.array,dv=A instanceof Uint8Array?255:A instanceof Uint16Array?65535:1,n=c.itemSize,a=new Float32Array(c.count*n),t=new THREE.Color();
       for(let i=0;i<c.count;i++){t.setRGB(A[i*n]/dv,A[i*n+1]/dv,A[i*n+2]/dv).convertSRGBToLinear();a[i*n]=t.r;a[i*n+1]=t.g;a[i*n+2]=t.b;if(n===4)a[i*n+3]=1}
       const na=new THREE.BufferAttribute(a,n);na.__lin=true;o.geometry.setAttribute('color',na)});
-    const b=new THREE.Box3().setFromObject(gl.scene);ZG.h=b.max.y-b.min.y;ZG.state=2},undefined,()=>{ZG.state=3})}
+    const b=new THREE.Box3().setFromObject(gl.scene);ZG.h=b.max.y-b.min.y;ZG.state=2;
+    /* el sujeto del tanque también pasa al modelo nuevo, flotando a cámara lenta */
+    const L=LAB.zomb;if(L&&!L.mix){zgSkin(L);L.mats.forEach(m=>{m.emissive.setHex(0x2aff60);m.emissiveIntensity=.15;m.userData.em0=.15});if(L.act.walk)L.act.walk.timeScale=.12}},undefined,()=>{ZG.state=3})}
 function zgSkin(z){if(ZG.state!==2)return;const m=THREE.SkeletonUtils.clone(ZG.scene);const s=1.8/ZG.h*z.k;m.scale.setScalar(s);
   const mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.vertexColors=true;o.material.color.setScalar(1.7);o.material.emissive=new THREE.Color(0x6a0c0c);o.material.emissiveIntensity=.1;mats.push(o.material)}});
   z.root.add(m);z.body.traverse(o=>{if(o.isMesh&&o!==z.hitH&&o!==z.hitB)o.visible=false});
-  z.mats=mats;z.glb=m;z.mix=new THREE.AnimationMixer(m);z.act={};for(const k in ZG.clips)z.act[k]=z.mix.clipAction(ZG.clips[k]);
+  z.mats=mats;if(z.tint)zTint(z);z.glb=m;z.mix=new THREE.AnimationMixer(m);z.act={};for(const k in ZG.clips)z.act[k]=z.mix.clipAction(ZG.clips[k]);
   if(z.act.walk){z.act.walk.time=Math.random()*ZG.clips.walk.duration;z.act.walk.play()}
   if(z.act.run&&z.runner){z.act.walk&&z.act.walk.stop();z.act.run.play();z.cur='run'}else z.cur='walk';
   ['atk','die','hit'].forEach(k=>{const a=z.act[k];if(a){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}});z.prevAtk=0;z.prevFl=0}
@@ -3072,7 +3075,7 @@ function zmShot(W){W=W||WEAPONS.pistola;if(W.pop)zmPopShot();if(!AU.on)return;
 function zmClick(f){if(AU.on)noiseHit(f||3200,'bandpass',.03,.25)}
 function zmGroan(z,loud){if(!AU.on)return;const wx=z.x,wz=z.z,d=Math.hypot(wx-P.x,wz-P.z);if(d>16)return;
   const c=AU.ctx,t=aNow(),o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;
-  const base=(z.runner?95:70)+Math.random()*30,dur=.8+Math.random()*.9;o.type='sawtooth';o.frequency.setValueAtTime(base*1.25,t);o.frequency.exponentialRampToValueAtTime(base*.8,t+dur);
+  const base=((z.runner?95:70)+Math.random()*30)/Math.pow(z.S||1,1.6),dur=.8+Math.random()*.9;o.type='sawtooth';o.frequency.setValueAtTime(base*1.25,t);o.frequency.exponentialRampToValueAtTime(base*.8,t+dur);
   lfo.frequency.value=6+Math.random()*5;lg.gain.value=base*.06;lfo.connect(lg).connect(o.frequency);
   f.type='bandpass';f.frequency.setValueAtTime(420+Math.random()*300,t);f.Q.value=2.2;const v=(loud?.5:.32)/(1+d*.35);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -3087,6 +3090,19 @@ function zmSiren(){if(!AU.on)return;const c=AU.ctx,t=aNow(),o=c.createOscillator
 /* ---- interfaz ---- */
 function zmMsg(html,secs){const m=$('zmMsg');m.innerHTML=html;m.classList.add('on');ZM.msgT=secs||3}
 function zmHud(){$('zmRound').textContent=ZM.round||'';$('zmPts').textContent=ZM.pts;$('zmMag').textContent=ZM.reload>0?'…':ZM.mag;$('zmWpn').textContent=WEAPONS[ZM.wpn||'pistola'].name+(ZM.up&&ZM.up[ZM.wpn]?' ★':'');$('zmAmmo').classList.toggle('low',ZM.mag<=2&&ZM.reload<=0)}
+/* tipos de zombi: normal, corredor (rojizo), bruto (grande, lento y duro) y el jefe Sujeto 67 cada 10 rondas */
+const ZTYPES={normal:{s:1,hp:1,dmg:40,pts:1,tint:[1,1,1]},corredor:{s:.97,hp:.8,dmg:35,pts:1.2,tint:[1.25,.82,.78]},
+  bruto:{s:1.3,hp:4.2,dmg:70,pts:3,speed:.55,tint:[.5,.55,.85],em:[0x2a1450,.14]},jefe:{s:1.5,hp:0,dmg:65,pts:0,speed:.95,tint:[.45,1.2,.55],em:[0x1aff5a,.22]}};
+function zType(z,type,r){const T=ZTYPES[type];z.type=type;z.S=T.s;z.dmg=T.dmg;z.ptsK=T.pts;z.hp*=T.hp||1;if(T.speed)z.speed=T.speed*(.92+Math.random()*.16);
+  z.root.scale.setScalar(T.s);z.tint=T.tint;zTint(z);
+  if(type==='jefe'){z.hp=z.hpMax=1500+r*200;z.boss=true;
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x60ff90,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,opacity:.55}));gl.scale.set(3.2,3.6,1);gl.position.y=1.1;gl.renderOrder=-1;z.root.add(gl);z.glow=gl;
+    ZM.boss=z;$('zmBoss').classList.add('on');$('zmBossHp').style.width='100%';if(LAB.zomb)LAB.zomb.root.visible=false;
+    zmMsg('<b style="color:#7dff9a">EL SUJETO 67 HA ESCAPADO</b><small>Mátalo antes de que llegue a ti</small>',4);zmSiren();zmChord([41.2,49,61.7],3.4,.16);ZM.shake=.8}}
+function zTint(z){const t=z.tint||[1,1,1];z.mats.forEach(m=>{if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).multiply(new THREE.Color(t[0],t[1],t[2]));
+  const T=ZTYPES[z.type]||{};if(T.em){m.emissive.setHex(T.em[0]);m.userData.em0=T.em[1]}})}
+function zmBossDead(z){ZM.boss=null;$('zmBoss').classList.remove('on');zmAddPts(1500);zmChord([110,138.6,164.8,220],2.6,.12);zmMsg('<b style="color:#7dff9a">SUJETO 67 ABATIDO</b><small>+1500 · el laboratorio vuelve a estar en silencio… por ahora</small>',4);
+  setTimeout(()=>{if(LAB.zomb)LAB.zomb.root.visible=true},6000)}
 function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.className='zmPop';s.style.top=(-8-Math.random()*16)+'px';$('zmPtsW').append(s);setTimeout(()=>s.remove(),900)}
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
@@ -3094,16 +3110,17 @@ function zmCount(r){return Math.min(40,3+r*2)}
 function zmStart(){track('zombis');arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
   zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
-function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;
+function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;if(ZM.round%10===0){ZM.bossDue=true;ZM.left++}
   setTimeout(()=>{if(ZM.state!=='on')return;zmChord([55,82.4,110],2.6,.12);$('zmRound').classList.remove('flip');void $('zmRound').offsetWidth;$('zmRound').classList.add('flip');zmHud()},Math.max(0,delay-1.2)*1000)}
 function zmSpawn(){const r=ZM.round,avail=ZDOORS.filter(d=>!d.zone||BZONES[d.zone]),doors=avail.filter(d=>{const [wx,wz]=bsLocal(d.x,d.z);return Math.hypot(wx-P.x,wz-P.z)>2.2});const d=(doors.length?doors:avail)[Math.random()*(doors.length||avail.length)|0];
-  const z=makeZombie(r>=3&&Math.random()<Math.min(.45,.1+r*.05));z.hp=60+r*35;z.speed=(z.runner?2.3:.7+Math.min(.6,r*.07))*(.9+Math.random()*.2);
+  const boss=ZM.bossDue;ZM.bossDue=false;const type=boss?'jefe':r>=4&&Math.random()<Math.min(.22,.06+r*.02)?'bruto':r>=3&&Math.random()<Math.min(.45,.1+r*.05)?'corredor':'normal';
+  const z=makeZombie(type==='corredor');z.hp=60+r*35;z.speed=(z.runner?2.3:.7+Math.min(.6,r*.07))*(.9+Math.random()*.2);zType(z,type,r);
   [z.x,z.z]=bsLocal(d.out[0],d.out[1]);z.door=d;z.inW=bsLocal(d.in[0],d.in[1]);z.dir=Math.atan2(-Math.sin(d.ry),-Math.cos(d.ry));z.root.position.set(z.x,BASE_Y,z.z);z.root.rotation.y=z.dir;scene.add(z.root);ZM.zs.push(z);d.want=1;d.shake=.5;
   if(AU.on){noiseHit(300,'lowpass',.5,.6,80);zmGroan(z,true)}ZM.left--}
 function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round-1),newBest=rounds>ZM.best;if(newBest){ZM.best=rounds;try{localStorage.setItem('optix-zm-best',rounds)}catch(e){}}
   ZM.seen=true;try{localStorage.setItem('optix-zm-seen','1')}catch(e){}
   track('zmr:'+(rounds<1?'0':rounds<3?'1-2':rounds<6?'3-5':rounds<10?'6-9':'10+'),true);const earned=ZM.earned||0,pay=rounds+Math.floor(earned/1500);ZM.result=rounds>=1?{rounds,pts:earned}:null;if(pay>0)addDollars(pay);
-  ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;if(ZM.slots&&ZM.slots.includes('palomitas')){hasPop=false;popUI()}ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
+  ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;ZM.boss=null;ZM.bossDue=false;$('zmBoss').classList.remove('on');if(LAB.zomb)LAB.zomb.root.visible=true;if(ZM.slots&&ZM.slots.includes('palomitas')){hasPop=false;popUI()}ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
   document.body.classList.remove('zmode');$('zmHurt').style.opacity=0;
   const sum=`Rondas superadas: <b>${rounds}</b> · Puntos: <b>${earned}</b>${newBest?' · ¡nuevo récord!':' · Récord: '+ZM.best}${pay>0?`<br>+${pay} 💵`:''}`;
   if(why==='dead'){ZM.state='dead';ZM.deadT=3.2;zmMsg('<b class="red">HAS MUERTO</b><small>'+sum+'</small>',5.5);zmChord([65.4,77.8,98],3,.14)}
@@ -3121,7 +3138,8 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   if(endPt)zmBeam(endPt);
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
   hitBy.forEach((e,z)=>{z.hp-=e.d;z.flinch=Math.min(1.5,.6+W.kick*.4);zmBlood(e.pt,e.head);if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
-    if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(e.head?100:60);if(AU.on)setTimeout(()=>noiseHit(160,'lowpass',.35,.6),350)}else zmAddPts(10)});
+    if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
+    if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
   if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
 function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */
@@ -3161,6 +3179,7 @@ function updateZombies(t,dt){
   const rl=ZM.reload>0?Math.sin(Math.min(1,(ZM.reloadDur-ZM.reload)/ZM.reloadDur)*Math.PI):0,mv=Math.min(1,Math.hypot(P.vx,P.vz)/2.5),bob=Math.sin(P.bob*2);
   const A=rlAnim(ZM.reload>0?1-ZM.reload/ZM.reloadDur:-1);
   gun.position.set(.15+bob*.006*mv-A.roll*.03,-.135-ZM.draw*.25-rl*.03+A.lift+Math.abs(bob)*.005*mv,-.34+ZM.kick*.035+rl*.03);gun.rotation.set(ZM.kick*.22+A.tilt-ZM.draw*.8,A.roll*.25,A.roll);
+  if(ZM.shake>0){ZM.shake=Math.max(0,ZM.shake-dt);P.yaw+=(Math.random()-.5)*ZM.shake*.02;P.pitch+=(Math.random()-.5)*ZM.shake*.015}
   /* salud */
   ZM.hurtT+=dt;const MX=ZM.maxHp||100;if(ZM.hurtT>3.5)ZM.hp=Math.min(MX,ZM.hp+dt*40*MX/100);$('zmHurt').style.opacity=Math.max(0,Math.min(.85,(MX-ZM.hp)/MX*1.1+(ZM.hurtT<.25?.35:0)));
   /* oleadas */
@@ -3171,14 +3190,14 @@ function updateZombies(t,dt){
   /* zombis */
   const px=P.x,pz=P.z;
   for(let i=ZM.zs.length-1;i>=0;i--){const z=ZM.zs[i];z.flinch=Math.max(0,z.flinch-dt*6);
-    for(const m of z.mats)m.emissiveIntensity=.1+z.flinch*.9;
+    for(const m of z.mats)m.emissiveIntensity=(m.userData.em0||.1)+z.flinch*.9;if(z.glow)z.glow.material.opacity=.16+.08*Math.sin(t*4);
     if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35;
       z.shadow.material.opacity=Math.max(0,1-z.st/3);if(z.st>4.5){scene.remove(z.root);ZM.zs.splice(i,1)}continue}
     const dx=px-z.x,dz=pz-z.z,dist=Math.hypot(dx,dz);
     let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;if(Math.hypot(tx,tz)<.2)z.state='chase'}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
     const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
-    if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3)zmHurt(40)}}
-    else if(z.state==='chase'&&dist<.95){z.atk=.9;z.atkHit=false;zmGroan(z,true)}
+    const S=z.S||1;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
+    else if(z.state==='chase'&&dist<.95+(S-1)*.5){z.atk=.9;z.atkHit=false;zmGroan(z,true)}
     else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*dt;let moved=false;
       for(const a of[0,.45,-.45,.9,-.9,1.4,-1.4,2.1,-2.1]){const ang=base+a*z.side,nx=z.x+Math.sin(ang)*step,nz=z.z+Math.cos(ang)*step;
         if(z.state==='enter'||(zWalk(nx+Math.sin(ang)*.25,nz+Math.cos(ang)*.25)&&zWalk(nx,nz))){let ok=true;
@@ -3189,7 +3208,7 @@ function updateZombies(t,dt){
     z.root.position.set(z.x,zFloor(z.x,z.z),z.z);z.root.rotation.y=z.dir;zPose(z,dt);
     z.groan-=dt;if(z.groan<=0){z.groan=3+Math.random()*5;zmGroan(z)}
     /* no se atraviesan: empujan al jugador */
-    if(dist<.6&&dist>.001){const wx=z.x,wz=z.z,ax=P.x-wx,az=P.z-wz,al=Math.hypot(ax,az)||1,nx=wx+ax/al*.6,nz=wz+az/al*.6;if(canStand(nx,nz)){P.x=nx;P.z=nz}}}
+    if(dist<.6*S&&dist>.001){const wx=z.x,wz=z.z,ax=P.x-wx,az=P.z-wz,al=Math.hypot(ax,az)||1,nx=wx+ax/al*.6*S,nz=wz+az/al*.6*S;if(canStand(nx,nz)){P.x=nx;P.z=nz}}}
 }
 
 /* ---- zombis 2: armas, compras con puntos, almacén con caja misteriosa y ranking compartido ---- */
@@ -3419,7 +3438,7 @@ function loadLabPhotos(){ZB_FOTOS.slice(0,LABP.slots.length).forEach(([src,cap,f
 loadLabPhotos();
 const labL=new THREE.PointLight(0x40ff80,0,7,1.6);{const [wx,wz]=bsLocal(LAB.x,LAB.z);labL.position.set(wx,BASE_Y+1.6,wz)}scene.add(labL);
 function updateLab(t,dt){const on=bsG.visible;labL.intensity=on?.9+.25*Math.sin(t*3.1)*Math.sin(t*1.3):0;if(!on)return;
-  LAB.liq.opacity=.18+.04*Math.sin(t*2);LAB.zomb.root.position.y=(LAB.y0||.34)+Math.sin(t*.8)*.03;LAB.zomb.root.rotation.y=.25+Math.sin(t*.3)*.08;
+  LAB.liq.opacity=.18+.04*Math.sin(t*2);if(LAB.zomb.mix)LAB.zomb.mix.update(dt);LAB.zomb.root.position.y=(LAB.y0||.34)+Math.sin(t*.8)*.03;LAB.zomb.root.rotation.y=.25+Math.sin(t*.3)*.08;
   LAB.bub.forEach(b=>{const u=b.userData;u.ph=(u.ph+dt*u.sp/2)%1;b.position.set(Math.cos(u.a)*u.r,.35+u.ph*2,Math.sin(u.a)*u.r)})}
 /* ---- zonas que se desbloquean con puntos: LABORATORIO 67 (pared derecha) y SALA 0, un cine abandonado (pared del fondo) ---- */
 const DZL=BMID-3.8,LX0=BW/2,LX1=BW/2+4.2,CX0=-4.6,CX1=1.8,CZ0=BZ0-6,DXC=-1.95;
@@ -4788,7 +4807,7 @@ function stepExplore(dt){
   P.y+=((BSM.below?stairY(P.x,P.z):floorAt(P.z))-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},get ZC(){return ZC},tourShots,TOUR,tourStart,zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
+if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},get ZC(){return ZC},tourShots,TOUR,tourStart,zmSpawn,zType,LAB,zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
