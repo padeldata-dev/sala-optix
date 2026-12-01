@@ -2,3 +2,7 @@
   Cache-Control: public, max-age=2592000
 /*
   X-Content-Type-Options: nosniff
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600

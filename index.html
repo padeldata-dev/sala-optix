@@ -19,6 +19,10 @@
 <meta name="twitter:description" content="Un cine interactivo en 3D con los tráilers del universo Optix Studio.">
 <meta name="twitter:image" content="https://sala.franperalta.es/media/og-sala.jpg">
 <link rel="icon" href="media/optix-logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<meta name="theme-color" content="#0e0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3105,6 +3109,7 @@ async function zmRankSend(e){e.preventDefault();if(!ZR.last)return;const name=$(
 const TRK=new Set(),TRK_ON=/franperalta\.es$|pages\.dev$/.test(location.hostname);
 function track(ev,always){if(!TRK_ON||(!always&&TRK.has(ev)))return;TRK.add(ev);try{fetch('/api/visita',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ev}),keepalive:true}).catch(()=>{})}catch(e){}}
 track('visita');
+if('serviceWorker'in navigator&&TRK_ON&&!/[?&]debug\b/.test(location.search))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 /* enlaces a un lugar: /?ir=sala|vestibulo|oficinas|rodaje|<sala temática> */
 function goPlace(k){const r=ROOMS.find(q=>q.theme===k);
   if(k==='oficinas')return enterOffice(-1);if(k==='rodaje')return enterMaking();
