@@ -247,7 +247,12 @@ body.gaming .ghud{display:flex}
 .ghud button.go{background:#d81f33;border-color:#d81f33;color:#fff}
 .ghud button[hidden]{display:none}
 body.gaming #c{cursor:crosshair}
+/* tirar palomitas */
+#popDrop{position:fixed;left:24px;top:calc(env(safe-area-inset-top,0px) + 142px);z-index:6;display:none;background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel-line);border-radius:999px;padding:7px 12px;font:600 13px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+body.exploring.haspop:not(.zmode):not(.touring):not(.playing) #popDrop{display:block}
+@media (max-width:430px){#popDrop{left:16px}}@media (orientation:landscape) and (max-height:520px){#popDrop{top:calc(env(safe-area-inset-top,0px) + 124px);left:max(16px,env(safe-area-inset-left,0px))}}
 /* mapa */
+.albvend{margin:0;font:500 13.5px "Instrument Sans",system-ui,sans-serif;flex:1}
 #mapBtn{position:fixed;left:24px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:6;display:none;align-items:center;gap:6px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel-line);border-radius:999px;padding:7px 12px;font:600 13px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 body.exploring #mapBtn{display:flex}body.playing #mapBtn,body.touring #mapBtn,body.photo #mapBtn{display:none!important}
 #mapBtn[aria-pressed="true"]{background:#ff3b4a;color:#fff;border-color:#ff3b4a}
@@ -261,6 +266,7 @@ body.touchdev #mapP .nk{display:none}.mapshare{display:block;width:100%;margin-t
 #zmAmmo small{display:block;text-align:right;font-size:16px;letter-spacing:.08em;opacity:.8;text-transform:uppercase}
 #zmBuy{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.6);color:#f3e6c4;font:700 18px "Instrument Sans",system-ui,sans-serif;opacity:0;transition:opacity .2s;white-space:nowrap}
 #zmBuy.on{opacity:1}
+body.touchdev #zmSwap:not([hidden]){display:block;position:fixed;right:200px;bottom:150px;width:60px;height:60px;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:24px}
 body.touchdev #zmBuyBtn:not([hidden]){display:block;position:fixed;right:22px;bottom:252px;pointer-events:auto;border-radius:999px;border:2px solid rgba(255,211,74,.7);background:rgba(60,40,0,.7);color:#ffd34a;font:800 16px "Instrument Sans",system-ui,sans-serif;padding:10px 16px}
 .zrlist{list-style:none;margin:10px 0 0;padding:0;counter-reset:z}
 .zrlist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--panel-line);border-radius:10px;margin-bottom:6px;font:500 14px "Instrument Sans",system-ui,sans-serif}
@@ -522,7 +528,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
   <div class="taqbal" aria-live="polite"><span>💵 <b id="taqD">0</b> $</span><span>🎟️ <b id="taqT">0</b> tickets</span></div>
   <div class="taqbuy"><button type="button" data-n="1" data-c="3">1 ticket <b>3 $</b></button><button type="button" data-n="3" data-c="8">3 tickets <b>8 $</b></button><button type="button" data-n="6" data-c="15">6 tickets <b>15 $</b></button></div>
   <p class="tbmsg" id="taqMsg" role="status" aria-live="polite"></p>
-  <button type="button" class="tbopen" id="taqAlb" style="margin-top:12px"><span aria-hidden="true">📒</span><span>Álbum de cromos<small>Un sobre de 3 cromos cuesta 1 ticket</small></span></button>
+  <button type="button" class="tbopen" id="taqAlb" style="margin-top:12px"><span aria-hidden="true">📒</span><span>Álbum de cromos<small>Los sobres salen de la máquina de cromos del vestíbulo</small></span></button>
   <p class="taqnote">¿Sin dólares? Gánalos en la caseta de Globos Optix, en el vestíbulo.</p>
   <button type="button" class="tbopen" id="taqCart" style="margin-top:14px"><span aria-hidden="true">🎬</span><span>Ver la cartelera<small>Elige un tráiler para la sala</small></span></button>
 </aside>
@@ -547,7 +553,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
   <div class="mh"><h2>Álbum</h2><button class="x" id="albClose" type="button" aria-label="Cerrar el álbum">✕</button></div>
   <p class="ms">Colecciona los cromos del Universo Optix. Cada sobre trae 3 cromos: carteles, escenas, personajes, holográficos y los dorados de cada saga. Toca un cromo para verlo en grande.</p>
   <div class="albtop"><span id="albCount">0 / 0</span><div class="albbar"><i id="albBar"></i></div></div>
-  <div class="albact"><button type="button" class="go" id="albOpen">Abrir sobre · 1 🎟️</button><button type="button" id="albSell">Cambiar repetidos</button></div>
+  <div class="albact"><p class="albvend">🎰 Los sobres solo salen de la <b>máquina de cromos</b> del vestíbulo (1 🎟️ cada uno).</p><button type="button" id="albSell">Cambiar repetidos</button></div>
   <p class="tbmsg" id="albMsg" role="status" aria-live="polite"></p>
   <div id="albBody"></div>
 </aside>
@@ -561,12 +567,13 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="cbig" id="cbig" hidden><div class="cwrap" id="cbigW"><img id="cbigImg" alt=""><span class="shine"></span></div></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
+<button type="button" id="popDrop" aria-label="Tirar las palomitas al suelo">🍿 Tirar palomitas</button>
 <button type="button" id="mapBtn" aria-pressed="false" aria-controls="mapP">🗺️ Mapa</button>
 <div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><button type="button" id="mapShare" class="mapshare">📤 Compartir este lugar</button><p>Toca un lugar para ir directamente<span class="nk"> · tecla M</span></p></div>
 <div id="tourUI" hidden><div id="tourFade"></div><div class="lb t"></div><div class="lb b"></div><div id="tourT" aria-live="polite"><small id="tourK"></small><b id="tourH"></b></div><button type="button" id="tourSkip">Saltar ✕</button></div>
 <div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
 <div id="zmHud" hidden><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><small id="zmWpn">Pistola</small><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmBuy"></div><div id="zmMsg" role="status"></div>
-<button type="button" id="zmFire" aria-label="Disparar"><svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="#fff" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg></button><button type="button" id="zmRel" aria-label="Recargar">↻</button><button type="button" id="zmBuyBtn" hidden>Comprar</button></div>
+<button type="button" id="zmFire" aria-label="Disparar"><svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="#fff" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg></button><button type="button" id="zmRel" aria-label="Recargar">↻</button><button type="button" id="zmBuyBtn" hidden>Comprar</button><button type="button" id="zmSwap" hidden aria-label="Cambiar de arma">⇄</button></div>
 <div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
 <div id="cross" aria-hidden="true"></div><div id="crossTip" aria-live="polite"></div>
 <div class="xpanel" id="lockMsg">Haz clic para mirar con el ratón<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado</small></div>
@@ -1344,7 +1351,7 @@ function doAction(a){
   if(a==='a3'||a.startsWith('lost:')){lostInfo(a);return}
   if(a==='soon'&&MAKING_OPEN){enterMaking();return}
   if(a==='soon'){toast('🚧 Próxima apertura: algo nuevo se está construyendo en el Universo Optix');soonKnock(true)}
-  if(a==='popcorn'){if(hasPop){toast('Ya llevas tus palomitas 🍿 Mira hacia abajo');return}if(!spendTicket('Un cubo de palomitas'))return;popBurst=1.6;const first=!hasPop;hasPop=true;popGotT=clock.elapsedTime;
+  if(a==='popcorn'){if(hasPop){toast('Ya llevas tus palomitas 🍿 Mira hacia abajo');return}if(!spendTicket('Un cubo de palomitas'))return;popBurst=1.6;const first=!hasPop;hasPop=true;popUI();popGotT=clock.elapsedTime;
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
@@ -1368,7 +1375,7 @@ const KN=95,kern=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.015,1),n
 held.add(kern);held.rotation.set(.16,0,.05);
 let hasPop=false,popGotT=-9,holdYaw=0;const hDir=new THREE.Vector3();
 function updateHeld(t,dt){
-  if(!hasPop)return;holder.visible=true;
+  if(!hasPop||ZM.armed){holder.visible=false;return}holder.visible=true;
   camera.getWorldDirection(hDir);const yawNow=Math.atan2(-hDir.x,-hDir.z);
   let dy=yawNow-holdYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));holdYaw+=dy*(1-Math.exp(-dt*14));
   holder.position.copy(camera.position);holder.rotation.set(0,holdYaw,0);
@@ -2605,9 +2612,12 @@ function updatePara(t,dt){if(camera.position.z<PZ0-9||camera.position.z>PZ1+9||c
   const hit=new THREE.Mesh(new THREE.BoxGeometry(.7,1.4,.8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.7;sk.add(hit);
   regAct('bs-skeleton','¿quién es?',[hit],()=>{toast('💀 Lleva aquí desde el último día de rodaje de Anatolli 3. Sigue esperando el estreno.');if(AU.on){noiseHit(900,'bandpass',.08,.25);setTimeout(()=>noiseHit(700,'bandpass',.08,.2),140)}})}
 BS_BLOCKS.push([-2.35,-1.45,BZ0+1.85,BZ0+2.75]);
-model('media/models/farol.glb',{parent:bsG,x:-3.3,y:BASE_Y,z:BZ0+2.9,ry:.6,h:2.3,near:40,when:()=>BSM.below||BSM.open,tint:.55,
-  onload:g=>{const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));gl.scale.set(1.2,1.2,1);const b=new THREE.Box3().setFromObject(g);gl.position.set((b.min.x+b.max.x)/2,b.max.y-.55,(b.min.z+b.max.z)/2);bsG.worldToLocal(gl.position);bsG.add(gl)}});
-BS_BLOCKS.push([-3.8,-2.8,BZ0+2.4,BZ0+3.4]);
+/* mesa de laboratorio (antes, la farola) */
+{const lg=new THREE.Group();lg.position.set(-3.3,BASE_Y,BZ0+2.9);lg.rotation.y=.6;bsG.add(lg);const lw=()=>BSM.below||BSM.open||TOUR.on,lm=(f,x,y,z,o)=>model('media/models/'+f+'.glb',Object.assign({parent:lg,x,y,z,near:40,when:lw,tint:.7},o));
+  lm('metal-office-desk',0,0,0,{h:.76});lm('chemistry-set',-.1,.76,0,{h:.36,ry:Math.PI});lm('industrial-microscope',.5,.76,.05,{h:.46,ry:-.4});lm('bunsen-burner',-.55,.76,.12,{h:.16});lm('retro-multimeter',.25,.76,-.1,{h:.2,ry:.5});
+  lm('portable-generator',1.15,0,.15,{h:.55,ry:-.3});
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x50ff90,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.3}));gl.scale.set(1.4,.9,1);gl.position.set(-.1,1.0,0);lg.add(gl)}
+BS_BLOCKS.push([-4.3,-2.3,BZ0+2.1,BZ0+3.7]);
 {const bw=()=>BSM.below||BSM.open||TOUR.on,bmod=(f,x,z,o)=>model('media/models/'+f+'.glb',Object.assign({parent:bsG,x,y:BASE_Y,z,near:40,when:bw,tint:.6},o));
   bmod('wooden-crate-02',5.3,BZ0+1.0,{ry:.2,h:.45});bmod('wooden-crate-01',5.25,BZ0+1.05,{y:BASE_Y+.45,ry:-.15,h:.34});bmod('cardboard-box-01',4.4,BZ0+.75,{ry:.6,h:.34});
   /* proyector de 8 mm sobre mesa redonda y tele de tubo real */
@@ -2788,6 +2798,7 @@ function ofWalk(x,z){const lx=x-OX,lz=z-OZ;if(Math.abs(lx)>OW/2-.35||Math.abs(lz
 function enterOffice(side){track('oficinas');ofSide=side||-1;loadOfficePhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=OX;P.z=OZ-OD/2+1.0;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;ofIn=true;ofG.visible=true;
   toast('🏢 Oficinas de Optix Studio · aquí se prepara lo próximo')})}
 function exitOffice(){mkFade(()=>{ofG.visible=false;P.x=ofSide*(W/2-1.1);P.z=-9.4;P.y=floorAt(-9.4);P.yaw=ofSide<0?-Math.PI/2:Math.PI/2;P.pitch=0;P.vx=P.vz=0;ofIn=false})}
+RACT.ofexit=exitOffice;
 function updateOffice(t){const inOf=OF_IN(camera.position.x,camera.position.z);ofG.visible=inOf;ofEdit.set(inOf);ofProj.set(inOf);
   if(!inOf){if(ofEditSnd){ofEditSnd=false;ofEdit.v.muted=true}return}
   const s1=ofG.userData.scr;if(s1.material.map!==ofEdit.tex&&ofEdit.v.readyState>=2){s1.material.map=ofEdit.tex;s1.material.color.setScalar(1);s1.material.needsUpdate=true}
@@ -2899,7 +2910,8 @@ const gun=new THREE.Group();gun.visible=false;camera.add(gun);
   fl.material.color.setRGB(3,2.4,1.6);fl.scale.set(.16,.16,1);fl.position.set(0,.005,-.13);fl.visible=false;gun.add(fl);gun.userData.flash=fl}
 gun.position.set(.16,-.15,-.36);gun.scale.setScalar(.72);
 /* ---- sonidos ---- */
-function zmShot(W){if(!AU.on)return;W=W||WEAPONS.pistola;
+function zmShot(W){W=W||WEAPONS.pistola;if(W.pop)zmPopShot();if(!AU.on)return;
+  if(W.pop){noiseHit(1500+Math.random()*1500,'bandpass',.05,.35);noiseHit(300,'lowpass',.06,.25);return}
   if(W.ray){const c=AU.ctx,t=aNow(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(140,t+.25);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AU.master);o.start(t);o.stop(t+.32);return}
   if(W.pellets>1){noiseHit(1500,'lowpass',.35,1,180);noiseHit(90,'lowpass',.5,1,40);return}
   if(W.auto){noiseHit(3000,'lowpass',.12,.6,400);noiseHit(160,'lowpass',.18,.6,60);return}
@@ -2926,8 +2938,8 @@ function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.c
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
-function zmStart(){track('zombis');ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();zmSetWeapon('pistola');gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
-  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto · '+(touch?'pulsa el botón rojo para disparar':'clic para disparar · R para recargar')+'</small>',4);
+function zmStart(){track('zombis');ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
+  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto · '+(touch?'pulsa el botón rojo para disparar':'clic para disparar · R recargar · E comprar · Q cambiar de arma')+'</small>',4);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;
   setTimeout(()=>{if(ZM.state!=='on')return;zmChord([55,82.4,110],2.6,.12);$('zmRound').classList.remove('flip');void $('zmRound').offsetWidth;$('zmRound').classList.add('flip');zmHud()},Math.max(0,delay-1.2)*1000)}
@@ -2938,7 +2950,7 @@ function zmSpawn(){const r=ZM.round,doors=ZDOORS.filter(d=>{const [wx,wz]=bsLoca
 function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round-1),newBest=rounds>ZM.best;if(newBest){ZM.best=rounds;try{localStorage.setItem('optix-zm-best',rounds)}catch(e){}}
   ZM.seen=true;try{localStorage.setItem('optix-zm-seen','1')}catch(e){}
   const earned=ZM.earned||0,pay=rounds+Math.floor(earned/1500);ZM.result=rounds>=1?{rounds,pts:earned}:null;if(pay>0)addDollars(pay);
-  ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
+  ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;if(ZM.slots&&ZM.slots.includes('palomitas')){hasPop=false;popUI()}ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
   document.body.classList.remove('zmode');$('zmHurt').style.opacity=0;
   const sum=`Rondas superadas: <b>${rounds}</b> · Puntos: <b>${earned}</b>${newBest?' · ¡nuevo récord!':' · Récord: '+ZM.best}${pay>0?`<br>+${pay} 💵`:''}`;
   if(why==='dead'){ZM.state='dead';ZM.deadT=3.2;zmMsg('<b class="red">HAS MUERTO</b><small>'+sum+'</small>',5.5);zmChord([65.4,77.8,98],3,.14)}
@@ -2988,7 +3000,7 @@ function updateZombies(t,dt){
     if(ZM.t>=ZM_DELAY){$('zmTimer').classList.remove('on');zmStart()}return}
   if(ZM.state!=='on')return;
   if(!exploreOn||ofIn||mkIn||(!BSM.below&&(P.z<LZ0+.3||Math.abs(P.x)>LW/2))){zmEnd('escape');return}
-  updateZm2(t,dt);
+  updateZm2(t,dt);updatePops(dt);
   /* arma */
   ZM.cool=Math.max(0,ZM.cool-dt);ZM.draw=Math.max(0,ZM.draw-dt*1.6);ZM.kick*=Math.exp(-dt*14);
   if(ZM.reload>0){ZM.reload-=dt;if(ZM.reload<=0){ZM.reload=0;ZM.mag=WEAPONS[ZM.wpn].mag;zmHud()}}
@@ -3030,6 +3042,7 @@ const WEAPONS={
   pistola:{name:'Pistola',mag:8,dmg:45,head:150,cool:.2,reload:1.35,pellets:1,spread:0,muzzle:-.13,kick:1},
   subfusil:{name:'Subfusil',mag:30,dmg:30,head:85,cool:.085,reload:1.8,pellets:1,spread:.012,auto:true,muzzle:-.25,kick:.45},
   escopeta:{name:'Escopeta',mag:6,dmg:34,head:70,cool:.75,reload:2.3,pellets:8,spread:.07,muzzle:-.5,kick:1.6},
+  palomitas:{name:'Palomitas',mag:40,dmg:16,head:42,cool:.07,reload:1.5,pellets:1,spread:.03,auto:true,muzzle:-.2,kick:.25,pop:true},
   rayo:{name:'Rayo Optix',mag:20,dmg:420,head:650,cool:.32,reload:2.0,pellets:1,spread:0,muzzle:-.18,kick:.8,ray:true}};
 /* modelos en primera persona de las armas nuevas (la pistola ya está en «gun») */
 const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={pistola:gunPistol};
@@ -3045,8 +3058,11 @@ const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={
   const sg=[];mk(sg,C(.013,.56),dark,0,.01,-.24,Math.PI/2);mk(sg,C(.011,.4),dark,0,-.018,-.17,Math.PI/2);mk(sg,B(.04,.04,.15),wood,0,-.02,-.17);mk(sg,B(.046,.065,.17),dark,0,0,.07);
     mk(sg,B(.04,.085,.24),wood,0,-.035,.27,.12);mk(sg,B(.055,.08,.075),glove,.004,-.07,.12,-.25);gunModels.escopeta=sg;
   const rg=[];mk(rg,C(.03,.15,14),redM,0,0,-.04,Math.PI/2);for(let i=0;i<3;i++)mk(rg,new THREE.TorusGeometry(.027,.006,6,16),neon,0,0,-.13+i*.03);mk(rg,C(.012,.05),neon,0,0,-.16,Math.PI/2);
-    mk(rg,B(.028,.1,.045),dark,0,-.07,.05,-.22);mk(rg,new THREE.SphereGeometry(.018,10,8),neon,0,.035,.02);mk(rg,B(.055,.085,.075),glove,.004,-.085,.07,-.22);gunModels.rayo=rg}
-function zmSetWeapon(w){ZM.wpn=w;const W=WEAPONS[w];ZM.mag=W.mag;ZM.reload=0;ZM.draw=1;for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===w);
+    mk(rg,B(.028,.1,.045),dark,0,-.07,.05,-.22);mk(rg,new THREE.SphereGeometry(.018,10,8),neon,0,.035,.02);mk(rg,B(.055,.085,.075),glove,.004,-.085,.07,-.22);gunModels.rayo=rg;
+  const pc=[];const cm=mk(pc,new THREE.CylinderGeometry(.075,.052,.15,24,1,true),new THREE.MeshStandardMaterial({map:cupTex,roughness:.55,side:THREE.DoubleSide,emissive:0x1a0806}),0,-.02,-.08,-.55);cm.rotation.y=-Math.PI;
+  const kf=mk(pc,new THREE.SphereGeometry(.075,14,8,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshStandardMaterial({color:0xf3e2b0,roughness:.95,emissive:0x3a2a14,flatShading:true}),0,.03,-.115,-.55);kf.scale.y=.6;
+  mk(pc,B(.055,.085,.075),glove,.004,-.085,.0,-.3);gunModels.palomitas=pc}
+function zmSetWeapon(w){ZM.wpn=w;$('zmSwap').hidden=!(ZM.slots&&ZM.slots.length>1&&touch);const W=WEAPONS[w];ZM.mag=W.mag;ZM.reload=0;ZM.draw=1;for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===w);
   const fl=gun.userData.flash;fl.position.z=W.muzzle;fl.material.color.setRGB(...(W.ray?[1,3,1]:[3,2.4,1.6]));zmFlashL.color.set(W.ray?0x80ff70:0xffc080);zmHud()}
 /* rayo verde del arma especial */
 const zRayM=new THREE.LineBasicMaterial({color:0x8dff7a,transparent:true,blending:THREE.AdditiveBlending,toneMapped:false});zRayM.color.setRGB(1,3,1);
@@ -3076,14 +3092,21 @@ const STATIONS=[{id:'subfusil',w:'subfusil',price:750,x:1.35,z:BZ0+.85,label:'Su
   {id:'door',price:1000,x:-BW/2+.85,z:DZ,label:'Abrir el almacén'},{id:'box',price:950,x:SX0+1.4,z:DZ,label:'Caja misteriosa'}];
 function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
 function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
-  if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmSetWeapon(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'!');zBox.ready=null;zBox.lidT=0}return}
+  if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmGive(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'!');zBox.ready=null;zBox.lidT=0}return}
   if(s.w&&ZM.wpn===s.w){toast('Ya llevas el '+s.label.toLowerCase());return}
   if(ZM.pts<s.price){toast('💀 Te faltan '+(s.price-ZM.pts)+' puntos');zmClick(900);return}
   ZM.pts-=s.price;zmHud();if(AU.on){noiseHit(3000,'bandpass',.06,.3);setTimeout(()=>noiseHit(4200,'bandpass',.06,.25),90)}
-  if(s.w){zmSetWeapon(s.w);toast('🔫 '+s.label+' comprado')}
+  if(s.w){zmGive(s.w);toast('🔫 '+s.label+' comprado')}
   else if(s.id==='door'){bsStore=true;zPlanks.forEach((p,i)=>p.v=.01+i*.12);toast('🚪 El almacén está abierto… ¿qué guardaba el esqueleto?');if(AU.on){noiseHit(300,'lowpass',.6,.8,80);setTimeout(()=>noiseHit(250,'lowpass',.5,.7,70),300)}}
-  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta'].filter(k=>k!==ZM.wpn);zBox.pick=(ZM.wpn!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
+  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta'].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
     if(AU.on)zmChord([220,277,330,440],3,.05)}}
+function zmGive(w){ZM.slots[0]=w;zmSetWeapon(w)}
+function zmSwap(){if(!ZM.slots||ZM.slots.length<2||ZM.reload>0)return;const i=ZM.slots.indexOf(ZM.wpn);zmSetWeapon(ZM.slots[(i+1)%ZM.slots.length]);zmClick(2200)}
+/* palomitas que salen volando al disparar */
+const POPS=[];
+function zmPopShot(){const o=camera.localToWorld(new THREE.Vector3(.11,-.07,-.42)),d=new THREE.Vector3();camera.getWorldDirection(d);
+  const m=new THREE.Mesh(kern.geometry,kern.material);m.position.copy(o);m.scale.setScalar(1.4);scene.add(m);POPS.push({m,v:d.multiplyScalar(16).add(new THREE.Vector3((Math.random()-.5)*1.2,1+Math.random(),(Math.random()-.5)*1.2)),t:.7});if(POPS.length>40){const q=POPS.shift();scene.remove(q.m)}}
+function updatePops(dt){for(let i=POPS.length-1;i>=0;i--){const q=POPS[i];q.t-=dt;q.v.y-=9.8*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*12;if(q.t<=0){scene.remove(q.m);POPS.splice(i,1)}}}
 function zmStoreReset(){bsStore=false;zPlanks.forEach(p=>{p.v=0;p.p.visible=true;p.p.position.y=p.y0;p.p.rotation.set(p.r0,0,0)});zBox.spin=0;zBox.ready=null;zBox.lid.rotation.x=0}
 function updateZm2(t,dt){
   /* tablones que caen */
@@ -3172,6 +3195,62 @@ const PLACE_NAME={sala:'la sala de cine',vestibulo:'el vestíbulo',oficinas:'las
 async function sharePlace(){const k=placeKey(),r=ROOMS.find(q=>q.theme===k),name=r?'la sala de '+r.saga:PLACE_NAME[k],url=location.origin+'/?ir='+k,text='Mira '+name+' en el Universo Optix 🎬';
   try{if(navigator.share){await navigator.share({title:'Universo Optix',text,url});return}await navigator.clipboard.writeText(url);toast('🔗 Enlace copiado: '+url)}catch(e){if(e&&e.name!=='AbortError')toast('🔗 '+url)}}
 let trkRoomT=0;function trackRoom(t){if(t-trkRoomT<2)return;trkRoomT=t;if(inThemedRoom()){const x=mode==='explore'?P.x:curPos.x,z=mode==='explore'?P.z:curPos.z,r=roomAt(x<0?-1:1,z);if(r)track('room:'+r.theme)}}
+/* ---------- MÁQUINA DE CROMOS: los sobres solo salen de aquí ---------- */
+const VEND={g:new THREE.Group(),busy:false,coil:null,pack:null,t:0};
+{const g=VEND.g;g.position.set(-3.2,FY,LZ1-.42);g.rotation.y=Math.PI;scene.add(g);
+  const red=new THREE.MeshStandardMaterial({color:0xc8141e,roughness:.35,metalness:.2,emissive:0x2a0204});
+  const white=new THREE.MeshStandardMaterial({color:0xf2eee6,roughness:.4});const yel=new THREE.MeshStandardMaterial({color:0xffc81e,roughness:.35,metalness:.3,emissive:0x302000});
+  const dark=new THREE.MeshStandardMaterial({color:0x121216,roughness:.6});
+  const B=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b};
+  const body=B(1.05,1.95,.72,0,.975,0,red);B(1.07,.08,.74,0,1.98,0,yel);B(1.07,.06,.74,0,.03,0,dark);
+  B(.7,1.15,.02,-.12,1.25,.365,dark);                                           /* hueco del escaparate */
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.15),new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.18,roughness:.05,metalness:.2,depthWrite:false}));glass.position.set(-.12,1.25,.53);for(const [w,h,x,y] of[[.78,.05,-.12,1.85],[.78,.05,-.12,.65],[.05,1.25,-.49,1.25],[.05,1.25,.25,1.25]])B(w,h,.18,x,y,.45,yel);g.add(glass);
+  /* sobres de colores en tres baldas */
+  const cols=['#ff3b4a','#1d6fe0','#ffc81e','#25b35a','#9b4dff','#ff7a1e'];
+  const packT=c=>canvasTex(128,(x,w)=>{x.fillStyle=c;x.fillRect(0,0,w,w);const gr=x.createLinearGradient(0,0,w,w);gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.3)');x.fillStyle=gr;x.fillRect(0,0,w,w);
+    x.fillStyle='#fff';x.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?18:40;x.lineTo(w/2+Math.cos(a)*r,w*.42+Math.sin(a)*r)}x.fill();x.fillStyle='#111';x.font='900 26px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('OPTIX',w/2,w*.88)});
+  const packTs=cols.map(packT);VEND.packTs=packTs;
+  for(let r=0;r<3;r++){B(.68,.025,.16,-.12,.78+r*.36,.44,white);for(let c=0;c<4;c++){const p=new THREE.Mesh(new THREE.PlaneGeometry(.13,.2),new THREE.MeshStandardMaterial({map:packTs[(r*4+c)%6],roughness:.4,emissive:0x111111}));p.position.set(-.39+c*.18,.905+r*.36,.47);p.rotation.x=-.08;g.add(p)}}
+  /* espiral que gira al comprar */
+  const coil=new THREE.Mesh(new THREE.TorusGeometry(.06,.006,6,40,Math.PI*8),new THREE.MeshStandardMaterial({color:0xbbbbbb,metalness:.9,roughness:.25}));coil.scale.z=3;coil.rotation.y=Math.PI/2;coil.position.set(-.12+.18*.5,1.62,.44);g.add(coil);VEND.coil=coil;
+  /* panel lateral: precio y ranura */
+  const pan=new THREE.Mesh(new THREE.PlaneGeometry(.26,.7),new THREE.MeshBasicMaterial({toneMapped:false,map:canvasTex(256,(x,w)=>{x.fillStyle='#16161c';x.fillRect(0,0,w,w);x.fillStyle='#ffc81e';x.textAlign='center';x.font='900 60px "Big Shoulders Display",Impact,sans-serif';x.fillText('1',w/2,60);x.font='70px sans-serif';x.fillText('🎟️',w/2,140);
+    x.font='800 30px "Big Shoulders Display",Impact,sans-serif';x.fillStyle='#fff';x.fillText('=',w/2,175);x.fillText('1 SOBRE',w/2,212);x.fillStyle='#333';x.fillRect(w/2-30,232,60,10);x.fillStyle='#ff3b4a';x.fillRect(w/2-16,244,32,6)})}));
+  pan.material.map.repeat.set(1,1);pan.position.set(.37,1.35,.365);pan.scale.set(1,1,1);g.add(pan);
+  const btn=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,20),new THREE.MeshStandardMaterial({color:0x25b35a,emissive:0x0a4018,roughness:.3}));btn.rotation.x=Math.PI/2;btn.position.set(.37,.92,.375);g.add(btn);
+  /* bandeja de salida */
+  B(.6,.22,.04,-.12,.42,.37,dark);B(.62,.03,.16,-.12,.32,.42,yel);
+  const pk=new THREE.Mesh(new THREE.PlaneGeometry(.13,.2),new THREE.MeshStandardMaterial({map:packTs[0],roughness:.4,emissive:0x111111,side:THREE.DoubleSide}));pk.visible=false;g.add(pk);VEND.pack=pk;
+  /* rótulo de neón */
+  const ns=neonSign('CROMOS',1.0,.3,'#ffc81e','rgba(255,200,30,.6)');ns.position.set(0,2.2,.0);ns.rotation.y=0;g.add(ns);
+  const L=new THREE.PointLight(0xffd080,.7,4,2);L.position.set(-3.2,FY+1.6,LZ1-1.4);scene.add(L);
+  regAct('vending','máquina de cromos: 1 🎟️ = 1 sobre',[body,glass,btn,pan],vendBuy);
+  setTimeout(()=>LOBBY_BLOCKS.push([-3.8,-2.6,LZ1-1.0,LZ1]),0)}
+function vendBuy(){if(VEND.busy)return;if(wallet.t<1){spendTicket('Un sobre de cromos');return}
+  VEND.busy=true;VEND.t=0;VEND.pack.material.map=VEND.packTs[Math.random()*VEND.packTs.length|0];VEND.pack.material.needsUpdate=true;
+  if(AU.on){noiseHit(2600,'bandpass',.08,.25);for(let i=0;i<6;i++)setTimeout(()=>noiseHit(900,'bandpass',.06,.12),150+i*110);setTimeout(()=>{noiseHit(220,'lowpass',.25,.5,80);noiseHit(1800,'bandpass',.05,.2)},950)}}
+function updateVend(t,dt){if(!VEND.busy)return;VEND.t+=dt;const k=VEND.t,p=VEND.pack;
+  if(k<.9){VEND.coil.rotation.x+=dt*7;p.visible=true;p.position.set(-.03,1.53,.46+k*.04)}
+  else if(k<1.25){const f=(k-.9)/.35;p.position.set(-.03,1.53-f*f*1.15,.5);p.rotation.x=f*1.4}
+  else if(k>1.6){p.visible=false;p.rotation.x=0;VEND.busy=false;openPack()}}
+/* ---------- TIRAR LAS PALOMITAS AL SUELO ---------- */
+const SPILLS=[];
+function popUI(){document.body.classList.toggle('haspop',hasPop)}
+function dropPop(){if(!hasPop||ZM.armed)return;hasPop=false;holder.visible=false;popUI();
+  const o=new THREE.Vector3();held.getWorldPosition(o);const fy=(mode==='explore'?P.y:floorAt(curPos.z))+.002;
+  camera.getWorldDirection(hDir);hDir.y=0;hDir.normalize();
+  const c=new THREE.Group();const cm=cup.clone();const fm=cupFill.clone();c.add(cm,fm);c.position.copy(o);scene.add(c);
+  const N=70,km=new THREE.InstancedMesh(kern.geometry,kern.material,N),ks=[];const kc=new THREE.Color();
+  for(let i=0;i<N;i++){const a=Math.random()*6.283,sp=.4+Math.random()*1.4;ks.push({p:o.clone().add(new THREE.Vector3(0,.1,0)),v:new THREE.Vector3(hDir.x*1.2+Math.cos(a)*sp,1.2+Math.random()*1.6,hDir.z*1.2+Math.sin(a)*sp),r:new THREE.Euler(Math.random()*3,Math.random()*3,0),rest:false});km.setColorAt(i,kc.setRGB(1,.93-Math.random()*.12,.72-Math.random()*.25))}
+  scene.add(km);SPILLS.push({c,cv:new THREE.Vector3(hDir.x*1.4,.8,hDir.z*1.4),km,ks,fy,t:0});if(SPILLS.length>6){const s=SPILLS.shift();scene.remove(s.c,s.km)}
+  if(AU.on){for(let i=0;i<16;i++)setTimeout(()=>noiseHit(1200+Math.random()*2400,'bandpass',.04,.25+Math.random()*.25),300+i*45+Math.random()*80);setTimeout(()=>noiseHit(500,'bandpass',.18,.35,200),380)}
+  toast('🍿 ¡Palomitas al suelo! Puedes comprar otro cubo en el puesto')}
+const spD=new THREE.Object3D();
+function updateSpills(dt){for(const s of SPILLS){if(s.t>4)continue;s.t+=dt;
+  if(s.c.position.y>s.fy+.07){s.cv.y-=9.8*dt;s.c.position.addScaledVector(s.cv,dt);s.c.rotation.x+=dt*5;s.c.rotation.z+=dt*2}else{s.c.position.y=s.fy+.07;s.c.rotation.x=Math.PI/2;s.cv.set(0,0,0)}
+  s.ks.forEach((k,i)=>{if(!k.rest){k.v.y-=9.8*dt;k.p.addScaledVector(k.v,dt);if(k.p.y<=s.fy+.01){k.p.y=s.fy+.01;if(Math.abs(k.v.y)>1.2){k.v.y*=-.3;k.v.x*=.5;k.v.z*=.5}else k.rest=true}k.r.x+=dt*8}
+    spD.position.copy(k.p);spD.rotation.copy(k.r);spD.scale.setScalar(.9);spD.updateMatrix();s.km.setMatrixAt(i,spD.matrix)});s.km.instanceMatrix.needsUpdate=true}}
+
 /* ---------- MAPA: plano del universo con viaje rápido ---------- */
 const MAP={open:false,t:0,hit:[]};
 function mapSeenBase(){try{return!!localStorage.getItem('optix-sotano')}catch(e){return false}}
@@ -3906,7 +3985,7 @@ $('phShare').addEventListener('click',()=>{navigator.share({files:[PH.file],titl
 $('passClose').addEventListener('click',closeMenu);$('passOpenMenu').addEventListener('click',()=>{openMenu('pasaporte');renderPass()});renderPass();
 /* ---------- Álbum ---------- */
 $('albClose').addEventListener('click',closeMenu);$('zrClose').addEventListener('click',closeMenu);$('zrOpenMenu').addEventListener('click',()=>zmRankOpen(null));$('zrForm').addEventListener('submit',zmRankSend);$('albOpenMenu').addEventListener('click',openAlbum);$('taqAlb').addEventListener('click',openAlbum);
-$('albOpen').addEventListener('click',openPack);$('albSell').addEventListener('click',sellDups);$('pkOk').addEventListener('click',closePack);
+$('albSell').addEventListener('click',sellDups);$('pkOk').addEventListener('click',closePack);
 $('cbig').addEventListener('click',()=>{$('cbig').hidden=true;$('cbig').className='cbig';$('cbigW').style.transform=''});
 $('cbig').addEventListener('pointermove',e=>{if(!$('cbig').classList.contains('iscard')||reduceMotion)return;const r=$('cbigW').getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;$('cbigW').style.transform=`perspective(800px) rotateY(${dx*18}deg) rotateX(${-dy*18}deg)`});
 $('cbig').addEventListener('pointerleave',()=>$('cbigW').style.transform='')
@@ -4093,7 +4172,7 @@ function walkable(x,z){
 function canStand(x,z){const r=.26;return walkable(x-r,z-r)&&walkable(x+r,z-r)&&walkable(x-r,z+r)&&walkable(x+r,z+r)}
 function floorAt(z){if(z>BACK-.35)return FY;let h=0;for(let r=1;r<ROWS;r++)if(z>=rowZ(r)-RD/2)h=r*RISE;return h}
 function helpText(){return touch?'Joystick a la izquierda para andar · desliza a la derecha para mirar · toca lo que tengas delante para usarlo · 🗺️ Mapa para viajar'
-  :'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para moverte · <kbd>Mayús</kbd> para correr · ratón para mirar · clic para usar lo que tengas delante · <kbd>+</kbd><kbd>−</kbd> sensibilidad · <kbd>M</kbd> mapa · <kbd>Esc</kbd> para soltar el ratón'}
+  :'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para moverte · <kbd>Mayús</kbd> para correr · ratón para mirar · clic para usar lo que tengas delante · <kbd>+</kbd><kbd>−</kbd> sensibilidad · <kbd>M</kbd> mapa · <kbd>G</kbd> tirar palomitas · <kbd>Esc</kbd> para soltar el ratón'}
 let helpT=0;
 function showHelp(){const h=$('xhelp');h.innerHTML=helpText();h.classList.remove('gone');clearTimeout(helpT);helpT=setTimeout(()=>h.classList.add('gone'),9000)}
 function setExploreUI(on){document.body.classList.toggle('exploring',on);const b=$('exploreBtn');b.textContent=on?'Salir de explorar':'Explorar';b.setAttribute('aria-pressed',String(on))}
@@ -4223,7 +4302,7 @@ function stepExplore(dt){
   P.y+=((BSM.below?stairY(P.x,P.z):floorAt(P.z))-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
+if(/[?&]debug\b/.test(location.search))window.__sala={get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
@@ -4233,6 +4312,8 @@ addEventListener('keydown',e=>{
   if(MOVE_KEYS.includes(e.code)||e.code==='Space')e.preventDefault();
   if(e.code==='KeyR'&&ZM.armed)zmReload();
   if(e.code==='KeyE'&&ZM.armed)zmBuy();
+  if(e.code==='KeyG')dropPop();
+  if(e.code==='KeyQ'&&ZM.armed)zmSwap();
   if(e.code==='KeyM'){if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -4248,7 +4329,7 @@ addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||(e.target.c
   try{localStorage.setItem('sala-sens',String(sens))}catch(err){}
   toast('Sensibilidad del ratón: '+Math.round(sens/.0022*100)+' %')});
 document.addEventListener('mousedown',e=>{if(ZM.armed&&mode==='explore'&&e.button===0&&(locked||lockFail)&&!menuOpen&&$('cbig').hidden){ZM.trig=true;zmFire();return}if(locked&&mode==='explore'&&e.button===0&&aimTarget&&$('cbig').hidden)interactWith(aimTarget)});
-{const f=$('zmFire'),r=$('zmRel');f.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ZM.trig=true;zmFire()});['pointerup','pointercancel','pointerleave'].forEach(ev=>f.addEventListener(ev,()=>ZM.trig=false));document.addEventListener('mouseup',()=>ZM.trig=false);$('zmBuyBtn').addEventListener('click',zmBuy);r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();zmReload()});[f,r].forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()))}
+{const f=$('zmFire'),r=$('zmRel');f.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ZM.trig=true;zmFire()});['pointerup','pointercancel','pointerleave'].forEach(ev=>f.addEventListener(ev,()=>ZM.trig=false));document.addEventListener('mouseup',()=>ZM.trig=false);$('zmBuyBtn').addEventListener('click',zmBuy);$('zmSwap').addEventListener('click',zmSwap);r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();zmReload()});[f,r].forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()))}
 /* táctil: joystick a la izquierda, mirar a la derecha, tocar para elegir */
 const joyEl=$('joy'),knob=$('knob'),joy={x:0,y:0},jo={x:0,y:0};let joyId=null,lookId=null,lookLast=null,tapStart=null;
 canvas.addEventListener('pointerdown',e=>{
@@ -4272,7 +4353,7 @@ const endTouch=e=>{
 };
 canvas.addEventListener('pointerup',endTouch);canvas.addEventListener('pointercancel',endTouch);
 $('exploreBtn').addEventListener('click',()=>exploreOn?stopExplore():startExplore());
-$('exploreBtn2').addEventListener('click',startExplore);$('tourBtn').addEventListener('click',tourStart);$('mapBtn').addEventListener('click',()=>{if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()});$('mapX').addEventListener('click',()=>mapToggle(false));$('mapShare').addEventListener('click',sharePlace);
+$('exploreBtn2').addEventListener('click',startExplore);$('tourBtn').addEventListener('click',tourStart);$('mapBtn').addEventListener('click',()=>{if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()});$('mapX').addEventListener('click',()=>mapToggle(false));$('popDrop').addEventListener('click',dropPop);$('mapShare').addEventListener('click',sharePlace);
 $('mapC').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;for(let i=MAP.hit.length-1;i>=0;i--){const h=MAP.hit[i];if(X>=h.a&&X<=h.a+h.w&&Y>=h.b&&Y<=h.b+h.h){mapGo(h.dest);return}}});$('tourSkip').addEventListener('click',tourStop);addEventListener('keydown',e=>{if(TOUR.on&&e.key==='Escape')tourStop()});$('exploreBtn3').addEventListener('click',startExplore);
 
 function resize(){
@@ -4452,7 +4533,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on&&(mode==='explore'||mode==='corridor')){const dd=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(dd<1){stepAcc+=dd;if(stepAcc>.68){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updatePara(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);trackRoom(time);
+  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updatePara(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);trackRoom(time);updateVend(time,dt);updateSpills(dt);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
