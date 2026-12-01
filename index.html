@@ -615,7 +615,6 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="media/lib/meshopt_decoder.js"></script>
 <script>
 (function(){
@@ -3027,7 +3026,8 @@ function zPose(z,dt){const L=z.L,run=z.runner,sp=z.moving?(run?2.6:1.0):0;z.ph+=
   L.aL.el.rotation.x=aE+(z.armOff?.2:0);L.aR.el.rotation.x=aE-atk*.4;if(run)L.aL.sh.rotation.x+=s*.6}
 /* ---- ZOMBI ANIMADO de Fran: malla con esqueleto y animaciones (caminar, atacar, morir). Las cajas invisibles siguen sirviendo de blanco para los disparos ---- */
 const ZG={state:0,scene:null,clips:{}};
-const ZG_ON=true;
+/* los zombis vuelven a ser los propios de la web (Fran los prefiere al modelo GLB); el código del GLB queda listo por si llega uno mejor */
+const ZG_ON=false;
 function zgLoad(){if(!ZG_ON||ZG.state||!gltfL||!THREE.SkeletonUtils)return;ZG.state=1;
   gltfL.load('media/models/zombi-optix.glb',gl=>{ZG.scene=gl.scene;gl.animations.forEach(c=>{const n=c.name.toLowerCase();ZG.clips[/camin|walk/.test(n)?'walk':/corr|run/.test(n)?'run':/ataq|attack/.test(n)?'atk':/golpe|hit/.test(n)?'hit':/muer|death/.test(n)?'die':n]=c});
     /* los colores del modelo vienen en sRGB por vértice: se pasan a lineal para que no salgan lavados */
