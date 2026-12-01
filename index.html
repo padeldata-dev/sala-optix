@@ -729,7 +729,11 @@ function noiseFill(x,s,base,amp){const img=x.createImageData(s,s);for(let i=0;i<
 
 /* texturas de materiales (generadas aparte, en media/tex) */
 const TL=new THREE.TextureLoader(),MAXANI=renderer.capabilities.getMaxAnisotropy();
-function ltex(name,rep,color){const t=TL.load('media/tex/'+name+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(color!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,MAXANI);return t}
+/* en móvil las texturas de más de 512 px se reducen al cargarlas: un cuarto de memoria de gráfica y en pantalla de teléfono no se nota */
+const TEX_CAP=touch?512:0;
+function capTex(t){const i=t.image;if(!TEX_CAP||!i||!i.width)return;const m=Math.max(i.width,i.height);if(m<=TEX_CAP)return;const k=TEX_CAP/m,c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}
+function ltex(name,rep,color){const t=TL.load('media/tex/'+name+'.webp',capTex);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(color!==false)t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,MAXANI);return t}
 const velvetTex=ltex('velvet',[2,2]),velvetN=ltex('velvet_n',[2,2],false);
 const wallTex=ltex('wall'),wallN=ltex('wall_n',null,false);
 const carpetN=ltex('carpet_n',null,false);
@@ -838,7 +842,7 @@ const texLoader=new THREE.TextureLoader();let texPending=0;
 /* fotos decorativas: se cargan después de la pantalla de carga, una tras otra, para no frenar la entrada */
 const LAZY=[];let lazyOn=false;
 function lazyTex(url,onload){const t=new THREE.Texture();t.encoding=THREE.sRGBEncoding;const job=[t,url,onload];if(lazyOn)loadLazy(job);else LAZY.push(job);return t}
-function loadLazy([t,u,cb]){return new Promise(res=>texLoader.load(u,tx=>{t.image=tx.image;t.needsUpdate=true;if(cb)cb(t);res()},undefined,()=>res()))}
+function loadLazy([t,u,cb]){return new Promise(res=>texLoader.load(u,tx=>{t.image=tx.image;capTex(t);t.needsUpdate=true;if(cb)cb(t);res()},undefined,()=>res()))}
 async function runLazy(){lazyOn=true;while(LAZY.length){await loadLazy(LAZY.shift());await new Promise(r=>setTimeout(r,40))}}
 const FOTO_DIM={'ta-agente':[666,1000],'ta-apuntando':[1000,666],'ta-camara':[1000,563],'ta-mesa':[1000,563],'ta-neon':[1000,563],'ta-nucleo':[1000,563],'ta-pelirroja':[1000,563],'ta-pitonisa':[1000,666],'ta-pixel':[667,1000],'ta-policia-bn':[1000,1000],'ta-policia':[750,1000],'ta-reportero':[1000,563],'ta-triangulo':[1000,563],'ta-vidente':[1000,563],
   'ma-flamenca':[1000,563],'ma-mesa':[1000,666],'pa-principal':[1200,675],'pa-maletin':[1000,667],'pa-manos':[1000,667],'pa-abriendo':[1000,667],
@@ -870,7 +874,7 @@ function loadModel(m){m.state=1;const src=mdlCache[m.url]||(mdlCache[m.url]=new 
     const g=new THREE.Group();g.add(obj);g.position.set(o.x,o.y,o.z);g.rotation.y=o.ry||0;if(o.tilt)obj.rotation.x=-o.tilt;(o.parent||scene).add(g);m.g=g;if(o.hide)o.hide.forEach(h=>h.visible=false);if(o.onload)o.onload(g)}).catch(e=>console.error('modelo',m.url,e))}
 function updateModels(){if(!gltfL)return;const c=camera.position;for(const m of MODELS){if(m.state)continue;const o=m.o;const p=o.parent?o.parent.localToWorld(new THREE.Vector3(o.x,o.y,o.z)):new THREE.Vector3(o.x,o.y,o.z);if(c.distanceTo(p)<(o.near||16)&&(!o.when||o.when()))loadModel(m)}}
 function showImg(url,cap){SFX.photo();$('cbig').className='cbig';if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('cbigImg').src=url;$('cbig').hidden=false;if(cap)toast(cap)}
-function loadTex(url){texPending++;const t=texLoader.load(url,()=>{texPending--},undefined,()=>{texPending--});t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
+function loadTex(url){texPending++;const t=texLoader.load(url,tx=>{capTex(tx);texPending--},undefined,()=>{texPending--});t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
 
 /* ---------- Pasillo de entrada ---------- */
 function rectTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
@@ -4957,17 +4961,22 @@ const ZC={list:[],seen:new WeakSet(),t:-9,key:''};
 function zcScan(){const skip=new Set([bsRoot,ofG,mkG,camera,holder]);const c=new THREE.Vector3();
   const walk=o=>{if(skip.has(o)||o.isLight)return;if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!ZC.seen.has(o)){ZC.seen.add(o);
       if(o.frustumCulled!==false){let r=0;if(o.isSprite){o.getWorldPosition(c);r=Math.max(o.scale.x,o.scale.y)}else if(o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;c.copy(bs.center).applyMatrix4(o.matrixWorld);r=bs.radius*o.matrixWorld.getMaxScaleOnAxis()}
-        if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=z<BACK-.2?'sala':z<LZ0-.3&&Math.abs(x)<14?(Math.abs(x)>CW/2+.25?'room':'corr'):z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null;if(zone)ZC.list.push({o,zone})}}}
+        if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=z<BACK-.2?'sala':z<LZ0-.3&&Math.abs(x)<14?(Math.abs(x)>CW/2+.25?zcRoom(x,z):'corr'):z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null;if(zone)ZC.list.push({o,zone})}}}
     o.children.forEach(walk)};
   scene.children.forEach(walk)}
+const zcRoom=(x,z)=>{const i=ROOMS.findIndex(r=>Math.sign(x)===r.s&&z>=r.z0-.3&&z<=r.z0+ROOM_LEN+.3);return i<0?'corr':'room'+i};
+/* ¿se ve el interior de la sala temática i desde c? solo a través de su puerta y no de refilón */
+function zcRoomSeen(r,c){const dx=Math.abs(r.s*CW/2-c.x),dz=Math.abs(r.z0+(DOOR_V0+DOOR_V1)/2-c.z);if(r.s*c.x>CW/2+.2)return false;return dz<dx*4+DOOR_W/2}
 function zcUpdate(time){if(time>1.5&&time-ZC.t>4){ZC.t=time;zcScan()}
   const c=camera.position,below=BSM.below||c.y<FY-1.2,inOf=OF_IN(c.x,c.z),inMk=MK_IN(c.x,c.z);
-  let hide;if(inOf||inMk)hide={sala:1,corr:1,lobby:1,room:1};
-  else if(below){const [,bz]=toB(c.x,c.z);hide={sala:1,corr:1,room:1,lobby:bz<STZ0-1.5?1:0}}
-  else if(c.z<BACK-5)hide={lobby:1};
-  else if(c.z>LZ0+1.5)hide={room:c.z>LZ0+7?1:0,sala:1};
-  else hide={};
-  const key=(hide.sala?1:0)+''+(hide.corr?1:0)+(hide.lobby?1:0)+(hide.room?1:0)+ZC.list.length;if(key===ZC.key)return;ZC.key=key;
+  const hide={};let rooms='';const allRooms=v=>ROOMS.forEach((r,i)=>hide['room'+i]=v);
+  if(inOf||inMk){hide.sala=hide.corr=hide.lobby=1;allRooms(1)}
+  else if(below){const [,bz]=toB(c.x,c.z);hide.sala=hide.corr=1;hide.lobby=bz<STZ0-1.5?1:0;allRooms(1)}
+  else{const inR=Math.abs(c.x)>CW/2+.2&&c.z>BACK&&c.z<LZ0?zcRoom(c.x,c.z):null;
+    if(inR&&inR!=='corr'){allRooms(1);hide[inR]=0;hide.sala=hide.lobby=1}
+    else if(c.z<BACK-.3){allRooms(1);if(c.z<BACK-5)hide.lobby=1}
+    else{ROOMS.forEach((r,i)=>hide['room'+i]=(c.z>LZ0+7||!zcRoomSeen(r,c))?1:0);if(c.z>LZ0+1.5)hide.sala=1}}
+  let key=ZC.list.length+'';for(const k of['sala','corr','lobby'])key+=hide[k]?1:0;ROOMS.forEach((r,i)=>key+=hide['room'+i]?1:0);if(key===ZC.key)return;ZC.key=key;
   for(const e of ZC.list)e.o.layers.set(hide[e.zone]?31:0)}
 function frame(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05),now=performance.now()/1000,time=clock.elapsedTime;
