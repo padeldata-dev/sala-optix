@@ -832,6 +832,13 @@ let mdlTick=0;const MODELS=[];const gltfL=THREE.GLTFLoader?new THREE.GLTFLoader(
 function model(url,o){const m={url,o,state:0};MODELS.push(m);return m}
 /* los modelos exportados sin normales se ven planos o negros: se calculan al cargar (caras planas) */
 function glbFixN(root){root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.attributes.normal){const n=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n.computeVertexNormals();o.geometry=n}})}
+/* junta las piezas fijas de un modelo por material (de 40 llamadas de dibujo a 5 o 6); «keep» deja sueltas las que se animan */
+function glbMerge(root,action,keep){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),dead=[];
+  root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.visible||(keep&&keep(o)))return;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();if(!g.attributes.normal)g.computeVertexNormals();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const k=o.material.name?o.material.name+'|'+o.material.type:o.material.uuid;if(!by.has(k))by.set(k,{mat:o.material,gs:[]});by.get(k).gs.push(g);dead.push(o)});
+  dead.forEach(o=>{o.parent.remove(o);const i=lobbyTargets.indexOf(o);if(i>=0)lobbyTargets.splice(i,1)});
+  by.forEach(({mat,gs})=>{let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let q=0;gs.forEach(g=>{P.set(g.attributes.position.array,q*3);N.set(g.attributes.normal.array,q*3);q+=g.attributes.position.count});
+    const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));const me=new THREE.Mesh(m,mat);root.add(me);if(action){me.userData.action=action;lobbyTargets.push(me)}})}
 /* piezas de un GLB con su transformación aplicada (Z-arriba → Y-arriba si hace falta), para construir cosas a medida (butacas instanciadas, telón) */
 function glbParts(url,zup,cb){setTimeout(()=>{if(!gltfL)return;gltfL.load(url,gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const out=[];
   sc.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(zup)g.rotateX(-Math.PI/2);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();out.push({name:o.name,g,mat:o.material})});cb(out)},undefined,e=>console.warn('modelo',url,e))},0)}
@@ -1146,6 +1153,7 @@ model('media/models/taquilla-cine-optix.glb',{parent:ticketBooth,x:-.53,y:0,z:0,
   const w=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.76),bWinMat);w.position.set(0,1.48,.38);g.add(w);w.userData.action='booth';lobbyTargets.push(w);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.06,.17),new THREE.MeshBasicMaterial({toneMapped:false,map:rectTex(512,82,(x,W,H)=>{x.fillStyle='#e8dcc0';x.fillRect(0,0,W,H);x.fillStyle='#7a0f18';x.textAlign='center';x.textBaseline='middle';x.font='900 52px "Big Shoulders Display",Impact,sans-serif';x.fillText('ENTRADAS · TICKETS',W/2,H/2+3)})}));
   pl.material.color.setScalar(.85);pl.position.set(0,2.0,.469);g.add(pl);
+  glbMerge(g,'booth',o=>o===w||o===pl);
   bSign.position.set(-.4,2.62,0);
   const cr=MODELS.find(m=>m.url.includes('cash-register')&&m.o.parent===ticketBooth);if(cr){cr.o.x=-.03;cr.o.y=1.013;cr.o.z=-.3;if(cr.g)cr.g.position.set(-.03,1.013,-.3)}
   const bi=LOBBY_BLOCKS.findIndex(b=>b[0]===-6.95&&b[1]===-4.05);if(bi>=0)LOBBY_BLOCKS[bi]=[-6.5,-4.5,LZ0,LZ0+1.2]}});
@@ -1490,7 +1498,7 @@ model('media/models/tragaperras-optix.glb',{parent:slotG,x:0,y:0,z:0,cx:0,cz:0,h
   sSign.position.set(0,1.91,.385);sSign.scale.setScalar(1.05);
   SB.length=0;for(let i=0;i<9;i++)SB.push([-.32+i*.08,1.745,.34]);for(let i=0;i<4;i++){SB.push([.405,1.6-i*.2,.41]);SB.push([-.405,1.6-i*.2,.41])}
   SB.forEach(([x,y,z],i)=>{d.position.set(x,y,z);d.rotation.set(0,0,0);d.scale.setScalar(1);d.updateMatrix();sBulbs.setMatrixAt(i,d.matrix)});sBulbs.count=SB.length;sBulbs.instanceMatrix.needsUpdate=true;
-  sWin.getWorldPosition(SLOT_POS)}});
+  glbMerge(g,'slot');sWin.getWorldPosition(SLOT_POS)}});
 let slotSpin=false,slotPullT=-9,slotWin=null,slotWinT=-9;const sCol=new THREE.Color();
 function slotDing(){if(!AU.on)return;const c=AU.ctx,t0=c.currentTime;
   [0,.16,.32,.6].forEach((dt,j)=>{[[1,1],[2.76,.25],[5.4,.08]].forEach(([r,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=(j===3?2093:[1046.5,1318.5,1568][j])*r;
@@ -3311,7 +3319,7 @@ const LAB={x:-2.2,z:BMID-1.0,bub:[],zomb:null,g:new THREE.Group()};
     mg.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';if(/Cristal/.test(n)){o.material.depthWrite=false;o.material.opacity=.14;o.material.side=THREE.DoubleSide;o.material.emissive=new THREE.Color(0x0a3318)}
       if(/Liquido/.test(n)){const m=new THREE.MeshBasicMaterial({color:0x3aff70,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});o.material=m;LAB.liq=m}
       if(/Indicadores/.test(n)){o.material.emissive=o.material.color.clone();o.material.emissiveIntensity=1.5}o.userData.action='lab67'});
-    old.forEach(o=>o.visible=false);LAB.zomb.root.position.y=.72;LAB.zomb.root.scale.setScalar(.82);LAB.y0=.72}})}
+    glbMerge(mg,null);old.forEach(o=>o.visible=false);LAB.zomb.root.position.y=.72;LAB.zomb.root.scale.setScalar(.82);LAB.y0=.72}})}
   const bm2=new THREE.MeshBasicMaterial({color:0xb8ffd0,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false});
   for(let i=0;i<16;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.02,6,5),bm2);b.userData={a:Math.random()*6.3,r:Math.random()*.42,ph:Math.random(),sp:.25+Math.random()*.35};g.add(b);LAB.bub.push(b)}
   const z=makeZombie(false);z.root.scale.setScalar(.88);z.root.position.y=.34;z.root.rotation.y=.25;z.mats.forEach(m=>{m.emissive.setHex(0x2aff60);m.emissiveIntensity=.12});g.add(z.root);LAB.zomb=z;
@@ -3556,11 +3564,11 @@ const VEND={g:new THREE.Group(),busy:false,coil:null,pack:null,t:0};
   regAct('vending','máquina de cromos: 1 🎟️ = 1 sobre',[body,glass,btn,pan],vendBuy);
   /* máquina expendedora de cromos de Fran: mueble del modelo, su espiral gira al comprar y el sobre cae a su boca de recogida */
   model('media/models/maquina-cromos-optix.glb',{parent:g,x:0,y:0,z:-.02,rx:-Math.PI/2,cx:0,cz:0,h:1.88,near:30,onload:mg=>{glbFixN(mg);let sp=null;
-    mg.traverse(o=>{if(!o.isMesh)return;if(/^espiral_dispensadora/.test(o.name))sp=o;if(/^cristal/.test(o.name)){o.material.transparent=true;o.material.opacity=.12;o.material.depthWrite=false;o.material.color.setRGB(.7,.85,.9)}o.userData.action='vending';lobbyTargets.push(o)});
+    mg.traverse(o=>{if(!o.isMesh)return;if(/^espiral_dispensadora/.test(o.name))sp=o;if(/^cristal/.test(o.name)){o.visible=false;return}if(/^cromo_expuesto/.test(o.name)){o.geometry.translate(0,-.108,0);o.material.emissive=o.material.color.clone().multiplyScalar(.5)}o.userData.action='vending';lobbyTargets.push(o)});
     const keep=new Set([ns,pk,mg]);g.children.forEach(o=>{if(!keep.has(o)&&!o.isLight){o.visible=false;const i=lobbyTargets.indexOf(o);if(i>=0)lobbyTargets.splice(i,1)}});
     if(sp){mg.updateMatrixWorld(true);const piv=new THREE.Group();sp.geometry.computeBoundingBox();const c=sp.geometry.boundingBox.getCenter(new THREE.Vector3());sp.localToWorld(c);mg.worldToLocal(c);piv.position.copy(c);mg.add(piv);piv.updateMatrixWorld(true);piv.attach(sp);VEND.coil=piv;VEND.sp=c.clone()}
     const lab=new THREE.Mesh(new THREE.PlaneGeometry(.4,.095),new THREE.MeshBasicMaterial({toneMapped:false,map:rectTex(512,122,(x,W,H)=>{x.fillStyle='#1a1410';x.fillRect(0,0,W,H);x.fillStyle='#f0c860';x.textAlign='center';x.textBaseline='middle';x.font='900 54px "Big Shoulders Display",Impact,sans-serif';x.fillText('1 🎟️ = 1 SOBRE',W/2,H/2+3)})}));
-    lab.position.set(0,1.84,.425);mg.add(lab);ns.position.set(0,2.1,0);VEND.glb=true}});
+    lab.position.set(0,1.84,.425);mg.add(lab);ns.position.set(0,2.1,0);VEND.glb=true;glbMerge(mg,'vending',o=>o===lab||(VEND.coil&&VEND.coil!==VEND.coil0&&(o.parent===VEND.coil)))}});
   setTimeout(()=>LOBBY_BLOCKS.push([-3.8,-2.6,LZ1-1.0,LZ1]),0)}
 function vendBuy(){if(VEND.busy)return;if(wallet.t<1){spendTicket('Un sobre de cromos');return}
   VEND.busy=true;VEND.t=0;VEND.pack.material.map=VEND.packTs[Math.random()*VEND.packTs.length|0];VEND.pack.material.needsUpdate=true;
