@@ -776,6 +776,12 @@ for(let r=0;r<ROWS;r++){const b=r*RISE,z=rowZ(r);
     for(let j=0;j<=PER;j++){const x=s*(.75+j*.62);setI(iArm,ka,x,b+.64,z+.02);setI(iArmS,ka,x,b+.32,z+.06);ka++}
   }}
 [iCush,iBack,iHead,iStand,iArm,iArmS].forEach(m=>{m.instanceMatrix.needsUpdate=true;scene.add(m)});
+/* butaca de cine de Fran: se instancia (una llamada de dibujo por material para las 144 butacas); si no carga quedan las de cajas */
+glbParts('media/models/butaca-cine-optix.glb',false,parts=>{const keep=parts.filter(p=>!/^(tachuela|contera|tapa_eje|placa_)/.test(p.name));if(!keep.length)return;
+  const ims=mergeByMat(keep,(p,g)=>{g.rotateY(Math.PI);g.scale(.8,.9,.9)}).map(({g,mat})=>{const im=new THREE.InstancedMesh(g,mat.clone(),N);
+    g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,(rowZ(0)+rowZ(ROWS-1))/2),10);return im});
+  let k=0;for(let r=0;r<ROWS;r++){const b=r*RISE,z=rowZ(r);for(const s of[-1,1])for(let i=0;i<PER;i++){const x=s*(1.06+i*.62);d.position.set(x,b,z+.03);d.rotation.set(0,0,0);d.scale.setScalar(1);d.updateMatrix();ims.forEach(im=>im.setMatrixAt(k,d.matrix));k++}}
+  ims.forEach(im=>{im.instanceMatrix.needsUpdate=true;scene.add(im)});[iCush,iBack,iHead,iStand,iArm,iArmS].forEach(m=>m.visible=false)});
 
 /* Paredes laterales: paneles, apliques y puertas */
 const sconceMats=[];const sconceLights=[];const CINE_DOORS=[];
@@ -824,6 +830,11 @@ function loopScreen(src){const v=document.createElement('video');v.muted=true;v.
 /* modelos 3D (glTF, CC0): se descargan solo al acercarse a su zona */
 let mdlTick=0;const MODELS=[];const gltfL=THREE.GLTFLoader?new THREE.GLTFLoader():null;if(gltfL&&window.MeshoptDecoder)gltfL.setMeshoptDecoder(MeshoptDecoder);const mdlCache={};
 function model(url,o){const m={url,o,state:0};MODELS.push(m);return m}
+/* los modelos exportados sin normales se ven planos o negros: se calculan al cargar (caras planas) */
+function glbFixN(root){root.traverse(o=>{if(o.isMesh&&o.geometry&&!o.geometry.attributes.normal){const n=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n.computeVertexNormals();o.geometry=n}})}
+/* piezas de un GLB con su transformación aplicada (Z-arriba → Y-arriba si hace falta), para construir cosas a medida (butacas instanciadas, telón) */
+function glbParts(url,zup,cb){setTimeout(()=>{if(!gltfL)return;gltfL.load(url,gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const out=[];
+  sc.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(zup)g.rotateX(-Math.PI/2);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();out.push({name:o.name,g,mat:o.material})});cb(out)},undefined,e=>console.warn('modelo',url,e))},0)}
 function loadModel(m){m.state=1;const src=mdlCache[m.url]||(mdlCache[m.url]=new Promise(res=>gltfL.load(m.url,g=>res(g.scene),undefined,()=>res(null))));
   src.then(sc=>{if(!sc)return;const o=m.o,obj=sc.clone(true);if(o.rx)obj.rotation.x=o.rx;
     const b=new THREE.Box3().setFromObject(obj),sz=b.getSize(new THREE.Vector3()),k=o.h/sz.y;obj.scale.setScalar(k);
@@ -1015,8 +1026,20 @@ posters.forEach(p=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,3.15),han
 function curtain(w,h,folds){const g=new THREE.PlaneGeometry(w,h,90,1);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin((x/w)*folds*Math.PI*2)*.14)}
   g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x6a0b15,map:velvetTex,roughness:.85,side:THREE.DoubleSide}))}
-for(const s of[-1,1]){const c=curtain(3,H,7);c.position.set(s*(SW/2+1.65),H/2,FRONT+.5);scene.add(c)}
-const val=curtain(W,1.3,22);val.position.set(0,H-.65,FRONT+.55);scene.add(val);
+const CURT=[];for(const s of[-1,1]){const c=curtain(3,H,7);c.position.set(s*(SW/2+1.65),H/2,FRONT+.5);scene.add(c);CURT.push(c)}
+const val=curtain(W,1.3,22);val.position.set(0,H-.65,FRONT+.55);scene.add(val);CURT.push(val);
+/* une piezas por material: muchas piezas pequeñas → pocas llamadas de dibujo */
+function mergeByMat(parts,xf){const by=new Map();parts.forEach(p=>{const k=p.mat.name||p.mat.uuid;if(!by.has(k))by.set(k,{mat:p.mat,gs:[]});const g=p.g.clone();if(xf)xf(p,g);by.get(k).gs.push(g)});
+  return [...by.values()].map(({mat,gs})=>{let n=0;gs.forEach(g=>n+=g.attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;
+    gs.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count});
+    const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));m.computeBoundingSphere();m.computeBoundingBox();return{g:m,mat}})}
+/* telón y marco de pantalla de Fran: el marco abraza la pantalla (12,4 × 5,33 m) y las cortinas bajan hasta el suelo */
+glbParts('media/models/telon-marco-pantalla-optix.glb',true,parts=>{const kx=SW/7.92,ky=SH/4.12,kz=1.3,base=SY-SH/2-.31*ky,cy=(base+4.73*ky)/4.72;
+  const keep=parts.filter(p=>!/^pantalla_proyeccion/.test(p.name));
+  const grp=new THREE.Group();grp.position.set(0,0,SZ-.17);
+  mergeByMat(keep,(p,g)=>{const cur=/^(pliegue_cortina|abrazadera|borla)/.test(p.name),A=g.attributes.position;
+    for(let i=0;i<A.count;i++){const y=A.getY(i);A.setXYZ(i,A.getX(i)*kx,cur?(y-.12)*cy:base+y*ky,A.getZ(i)*kz)}g.computeVertexNormals()}).forEach(({g,mat})=>{const m=mat.clone();m.side=THREE.FrontSide;grp.add(new THREE.Mesh(g,m))});
+  scene.add(grp);CURT.forEach(c=>c.visible=false)});
 
 /* Neón del logo de Optix Studio (el fondo negro desaparece con mezcla aditiva) */
 const LOGO_URL='media/optix-logo.webp',LOGO_H=2.4,LOGO_W=LOGO_H*977/1024;
@@ -1116,6 +1139,16 @@ const bShelf=new THREE.Mesh(new THREE.BoxGeometry(.35,.05,1.9),brassMat);bShelf.
 const bSign=neonSign('TAQUILLA',1.9,.5,'#ff3346','rgba(255,40,60,.6)');bSign.rotation.y=Math.PI/2;bSign.position.set(1.0,3.25,0);ticketBooth.add(bSign);
 
 model('media/models/cash-register-01.glb',{x:1.0,y:1.205,z:.6,ry:Math.PI/2,parent:ticketBooth,h:.3,near:16});bWin.userData.action='booth';lobbyTargets.push(bWin);bBody.userData.action='booth';lobbyTargets.push(bBody);
+/* taquilla de cine Optix (modelo de Fran): mueble real de 1,82 × 2,25 m contra la pared; la ventanilla iluminada y el rótulo de neón siguen */
+model('media/models/taquilla-cine-optix.glb',{parent:ticketBooth,x:-.53,y:0,z:0,ry:Math.PI/2,rx:-Math.PI/2,cx:0,cz:0,h:2.25,near:30,onload:g=>{glbFixN(g);
+  g.traverse(o=>{if(!o.isMesh)return;if(/^(hueco_ventanilla|fondo_interior)/.test(o.name)){o.visible=false;return}o.userData.action='booth';lobbyTargets.push(o)});
+  [bBody,bTop,bWin,bWinFrame,bShelf].forEach(o=>{o.visible=false;const i=lobbyTargets.indexOf(o);if(i>=0)lobbyTargets.splice(i,1)});
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.76),bWinMat);w.position.set(0,1.48,.38);g.add(w);w.userData.action='booth';lobbyTargets.push(w);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.06,.17),new THREE.MeshBasicMaterial({toneMapped:false,map:rectTex(512,82,(x,W,H)=>{x.fillStyle='#e8dcc0';x.fillRect(0,0,W,H);x.fillStyle='#7a0f18';x.textAlign='center';x.textBaseline='middle';x.font='900 52px "Big Shoulders Display",Impact,sans-serif';x.fillText('ENTRADAS · TICKETS',W/2,H/2+3)})}));
+  pl.material.color.setScalar(.85);pl.position.set(0,2.0,.469);g.add(pl);
+  bSign.position.set(-.4,2.62,0);
+  const cr=MODELS.find(m=>m.url.includes('cash-register')&&m.o.parent===ticketBooth);if(cr){cr.o.x=-.03;cr.o.y=1.013;cr.o.z=-.3;if(cr.g)cr.g.position.set(-.03,1.013,-.3)}
+  const bi=LOBBY_BLOCKS.findIndex(b=>b[0]===-6.95&&b[1]===-4.05);if(bi>=0)LOBBY_BLOCKS[bi]=[-6.5,-4.5,LZ0,LZ0+1.2]}});
 
 /* puesto de palomitas: zona de taquilla y bar, pared izquierda */
 const stand=new THREE.Group();stand.position.set(-(LW/2-.45),FY,LZ0+3.9);stand.rotation.y=Math.PI;scene.add(stand);
@@ -3493,13 +3526,21 @@ const VEND={g:new THREE.Group(),busy:false,coil:null,pack:null,t:0};
   const ns=neonSign('CROMOS',1.0,.3,'#ffc81e','rgba(255,200,30,.6)');ns.position.set(0,2.2,.0);ns.rotation.y=0;g.add(ns);
   const L=new THREE.PointLight(0xffd080,.7,4,2);L.position.set(-3.2,FY+1.6,LZ1-1.4);scene.add(L);
   regAct('vending','máquina de cromos: 1 🎟️ = 1 sobre',[body,glass,btn,pan],vendBuy);
+  /* máquina expendedora de cromos de Fran: mueble del modelo, su espiral gira al comprar y el sobre cae a su boca de recogida */
+  model('media/models/maquina-cromos-optix.glb',{parent:g,x:0,y:0,z:-.02,rx:-Math.PI/2,cx:0,cz:0,h:1.88,near:30,onload:mg=>{glbFixN(mg);let sp=null;
+    mg.traverse(o=>{if(!o.isMesh)return;if(/^espiral_dispensadora/.test(o.name))sp=o;if(/^cristal/.test(o.name)){o.material.transparent=true;o.material.opacity=.12;o.material.depthWrite=false;o.material.color.setRGB(.7,.85,.9)}o.userData.action='vending';lobbyTargets.push(o)});
+    const keep=new Set([ns,pk,mg]);g.children.forEach(o=>{if(!keep.has(o)&&!o.isLight){o.visible=false;const i=lobbyTargets.indexOf(o);if(i>=0)lobbyTargets.splice(i,1)}});
+    if(sp){mg.updateMatrixWorld(true);const piv=new THREE.Group();sp.geometry.computeBoundingBox();const c=sp.geometry.boundingBox.getCenter(new THREE.Vector3());sp.localToWorld(c);mg.worldToLocal(c);piv.position.copy(c);mg.add(piv);piv.updateMatrixWorld(true);piv.attach(sp);VEND.coil=piv;VEND.sp=c.clone()}
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(.4,.095),new THREE.MeshBasicMaterial({toneMapped:false,map:rectTex(512,122,(x,W,H)=>{x.fillStyle='#1a1410';x.fillRect(0,0,W,H);x.fillStyle='#f0c860';x.textAlign='center';x.textBaseline='middle';x.font='900 54px "Big Shoulders Display",Impact,sans-serif';x.fillText('1 🎟️ = 1 SOBRE',W/2,H/2+3)})}));
+    lab.position.set(0,1.84,.425);mg.add(lab);ns.position.set(0,2.1,0);VEND.glb=true}});
   setTimeout(()=>LOBBY_BLOCKS.push([-3.8,-2.6,LZ1-1.0,LZ1]),0)}
 function vendBuy(){if(VEND.busy)return;if(wallet.t<1){spendTicket('Un sobre de cromos');return}
   VEND.busy=true;VEND.t=0;VEND.pack.material.map=VEND.packTs[Math.random()*VEND.packTs.length|0];VEND.pack.material.needsUpdate=true;
   if(AU.on){noiseHit(2600,'bandpass',.08,.25);for(let i=0;i<6;i++)setTimeout(()=>noiseHit(900,'bandpass',.06,.12),150+i*110);setTimeout(()=>{noiseHit(220,'lowpass',.25,.5,80);noiseHit(1800,'bandpass',.05,.2)},950)}}
 function updateVend(t,dt){if(!VEND.busy)return;VEND.t+=dt;const k=VEND.t,p=VEND.pack;
-  if(k<.9){VEND.coil.rotation.x+=dt*7;p.visible=true;p.position.set(-.03,1.53,.46+k*.04)}
-  else if(k<1.25){const f=(k-.9)/.35;p.position.set(-.03,1.53-f*f*1.15,.5);p.rotation.x=f*1.4}
+  const y0=VEND.glb?VEND.sp.y+.06:1.53,z0=VEND.glb?.43:.46,fall=VEND.glb?y0-.24:1.15,zf=VEND.glb?.44:.5;
+  if(k<.9){VEND.coil.rotation.x+=dt*7;p.visible=true;p.position.set(-.03,y0,z0+k*.06)}
+  else if(k<1.25){const f=(k-.9)/.35;p.position.set(-.03,y0-f*f*fall,zf);p.rotation.x=f*1.4}
   else if(k>1.6){p.visible=false;p.rotation.x=0;VEND.busy=false;openPack()}}
 /* ---------- TIRAR LAS PALOMITAS AL SUELO ---------- */
 const SPILLS=[];

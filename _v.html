@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(1400,800);document.body.appendChild(r.domElement);r.outputEncoding=THREE.sRGBEncoding;
+const s=new THREE.Scene();s.background=new THREE.Color(0x777777);s.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(2,4,5);s.add(d);
+const c=new THREE.OrthographicCamera(-3.4,3.4,1.95,-1.95,.1,50);
+const q=new URLSearchParams(location.search);
+new THREE.GLTFLoader().load(q.get('f'),g=>{const sc=g.scene;if(q.get('rx'))sc.rotation.x=-Math.PI/2;s.add(sc);sc.updateMatrixWorld(true);
+ sc.traverse(o=>{if(o.isMesh){const n=o.geometry.toNonIndexed();n.computeVertexNormals();o.geometry=n}});
+ const b=new THREE.Box3().setFromObject(sc);const ct=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());const vw=q.get('v');const w=vw==='side'?sz.z:sz.x;const k=Math.max(w/6.4,sz.y/3.6)*1.05;c.left=-3.5*k;c.right=3.5*k;c.top=2*k;c.bottom=-2*k;
+ if(vw==='side')c.position.set(ct.x+10,ct.y,ct.z);else if(vw==='back')c.position.set(ct.x,ct.y,ct.z-10);else if(vw==='persp'){c.position.set(ct.x+6,ct.y+3,ct.z+8)}else c.position.set(ct.x,ct.y,ct.z+10);c.lookAt(ct);c.updateProjectionMatrix();
+ r.render(s,c);window.done=1});
+</script></body></html>
