@@ -176,7 +176,7 @@ body.playing #exploreBtn{display:none}
 .ltitle{margin:6px 0 0;font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:900;font-size:clamp(44px,9vw,84px);line-height:.9;color:var(--on-scene);text-shadow:0 0 30px rgba(255,43,61,.35);opacity:0;animation:lfade 1s ease 2s forwards}
 .lbar{width:160px;height:2px;margin-top:26px;background:rgba(243,235,227,.15);border-radius:2px;overflow:hidden}
 .lbar i{display:block;height:100%;width:0;background:#ff4a5a;box-shadow:0 0 8px #ff2b3d;transition:width .3s}
-.lmsg{margin:12px 0 0;font-size:13px;font-weight:500;color:rgba(243,235,227,.6)}
+.lmsg{margin:12px 0 0;font-size:13px;font-weight:500;color:rgba(243,235,227,.6);transition:opacity .25s}.lpct{margin:4px 0 0;font:600 11px "Instrument Sans",system-ui,sans-serif;letter-spacing:.2em;color:rgba(255,90,100,.7)}
 @keyframes lfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.llogo{animation:none;opacity:1}.lkick,.ltitle{animation:none;opacity:1}.ldoor{transition:none}}
 .intro .ghost{margin-top:16px}
@@ -243,6 +243,17 @@ body.gaming .ghud{display:flex}
 .ghud button.go{background:#d81f33;border-color:#d81f33;color:#fff}
 .ghud button[hidden]{display:none}
 body.gaming #c{cursor:crosshair}
+/* mapa */
+#mapBtn{position:fixed;left:24px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:6;display:none;align-items:center;gap:6px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel-line);border-radius:999px;padding:7px 12px;font:600 13px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+body.exploring #mapBtn{display:flex}body.playing #mapBtn,body.touring #mapBtn,body.photo #mapBtn{display:none!important}
+#mapBtn[aria-pressed="true"]{background:#ff3b4a;color:#fff;border-color:#ff3b4a}
+#mapP{position:fixed;left:24px;top:calc(env(safe-area-inset-top,0px) + 142px);z-index:30;width:min(330px,calc(100vw - 48px));background:rgba(10,8,10,.88);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:10px 10px 8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#mapP h3{margin:0 4px 6px;font:800 18px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.06em;color:#f3ead8;display:flex;justify-content:space-between;align-items:center}
+#mapP h3 button{background:none;border:0;color:#ccc;font-size:18px;cursor:pointer;padding:2px 6px}
+#mapC{display:block;width:100%;height:min(420px,calc(100vh - 230px));cursor:pointer;touch-action:none}
+#mapP p{margin:6px 4px 0;font:500 11.5px "Instrument Sans",system-ui,sans-serif;color:rgba(243,234,216,.6)}
+@media (max-width:430px){#mapBtn{left:16px;top:calc(env(safe-area-inset-top,0px) + 100px)}#mapP{left:12px;width:calc(100vw - 24px)}}
+@media (orientation:landscape) and (max-height:520px){#mapBtn{top:calc(env(safe-area-inset-top,0px) + 84px);left:max(16px,env(safe-area-inset-left,0px))}#mapP{top:12px;left:auto;right:12px;width:300px}#mapC{height:calc(100vh - 90px)}}
 /* tour cinematográfico */
 #tourUI{position:fixed;inset:0;z-index:60;pointer-events:none}
 #tourUI .lb{position:absolute;left:0;right:0;height:12vh;background:#000;transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
@@ -450,14 +461,14 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <section class="corr" id="corr">
   <p class="kick">Optix Studio presenta</p>
   <h1>El universo<br>Optix</h1>
-  <p class="lead" id="corrLead">Desplázate para avanzar hasta la sala. Haz clic en un cuadro para verlo de cerca. Los tráileres, en la Cartelera.</p>
+  <p class="lead" id="corrLead">Desplázate para avanzar hasta la sala, explora a tu aire o mira el tour. Los tráileres se eligen dentro de la sala o en la Cartelera.</p>
   <div class="corrBtns"><button class="ghost" id="corrSound" type="button">♪ Activar música</button><button class="ghost tourBtn" id="tourBtn" type="button">🎬 Tour cinematográfico</button><button class="ghost" id="skipBtn" type="button">Ir directo a la sala</button><button class="ghost" id="exploreBtn2" type="button">Explorar libremente</button><button class="ghost" id="fsBtn" type="button" hidden>⤢ Pantalla completa</button></div>
 </section>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 
 <section class="intro" id="intro">
   <h1>Universo Optix</h1>
-  <p>Once tráilers en cartel. Elige uno en la pared o abre la cartelera. Las luces se apagan cuando empieza la proyección.</p>
+  <p>Doce tráilers en cartel. Elige uno en las paredes de la sala o abre la cartelera. Las luces se apagan cuando empieza la proyección.</p>
   <div class="corrBtns"><button class="ghost" id="backBtn" type="button">Volver al pasillo</button><button class="ghost" id="exploreBtn3" type="button">Explorar libremente</button></div>
 </section>
 
@@ -472,7 +483,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="scrim" id="scrim"></div>
 <aside class="menu" id="menu" aria-label="Cartelera">
   <div class="mh"><h2>Cartelera</h2><button class="x" id="menuClose" type="button" aria-label="Cerrar cartelera">✕</button></div>
-  <p class="ms">Once tráilers de cinco sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
+  <p class="ms">Doce tráilers de siete sagas. Elige uno: las luces y el neón se apagan al empezar.</p>
   <button type="button" class="tbopen" id="phOpenMenu"><span aria-hidden="true">📸</span><span>Fotomatón<small>Foto de lo que estás viendo, con marco Universo Optix</small></span></button>
   <button type="button" class="tbopen" id="passOpenMenu"><span aria-hidden="true">🛂</span><span>Pasaporte<small id="passMenuSub">Encuentra los objetos escondidos en las salas</small></span></button>
   <button type="button" class="tbopen" id="albOpenMenu"><span aria-hidden="true">📒</span><span>Álbum de cromos<small id="albMenuSub">Abre sobres y completa la colección</small></span></button>
@@ -530,6 +541,8 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="cbig" id="cbig" hidden><div class="cwrap" id="cbigW"><img id="cbigImg" alt=""><span class="shine"></span></div></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
+<button type="button" id="mapBtn" aria-pressed="false" aria-controls="mapP">🗺️ Mapa</button>
+<div id="mapP" hidden role="dialog" aria-label="Mapa"><h3>Mapa del universo<button type="button" id="mapX" aria-label="Cerrar mapa">✕</button></h3><canvas id="mapC"></canvas><p>Toca un lugar para ir directamente · tecla M</p></div>
 <div id="tourUI" hidden><div id="tourFade"></div><div class="lb t"></div><div class="lb b"></div><div id="tourT" aria-live="polite"><small id="tourK"></small><b id="tourH"></b></div><button type="button" id="tourSkip">Saltar ✕</button></div>
 <div id="zmHurt" aria-hidden="true"></div><div id="zmTimer" aria-live="polite"></div>
 <div id="zmHud" hidden><div id="zmRound"></div><div id="zmPtsW"><span id="zmPts">0</span></div><div id="zmAmmo"><b id="zmMag">8</b><span>/ ∞</span></div><div id="zmMsg" role="status"></div>
@@ -539,7 +552,7 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 <div class="xpanel" id="lockMsg">Haz clic para mirar con el ratón<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado</small></div>
 <div class="xpanel" id="xhelp"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
-<div class="loader" id="loader"><div class="ldoor l"></div><div class="ldoor r"></div><div class="lcore"><img class="llogo" src="media/optix-logo-alpha.webp" alt="Optix Studio"><p class="lkick">Optix Studio presenta</p><p class="ltitle">Universo Optix</p><div class="lbar"><i id="lbarI"></i></div><p class="lmsg" id="lmsg">Encendiendo el proyector…</p></div></div>
+<div class="loader" id="loader"><div class="ldoor l"></div><div class="ldoor r"></div><div class="lcore"><img class="llogo" src="media/optix-logo-alpha.webp" alt="Optix Studio"><p class="lkick">Optix Studio presenta</p><p class="ltitle">Universo Optix</p><div class="lbar"><i id="lbarI"></i></div><p class="lmsg" id="lmsg">Encendiendo el proyector…</p><p class="lpct" id="lpct">0 %</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -622,7 +635,8 @@ addEventListener('keydown',e=>{
 
 /* ---------- Three.js ---------- */
 const canvas=$('c');const T0=performance.now();
-THREE.DefaultLoadingManager.onProgress=(u,l,t)=>{const b=$('lbarI');if(b)b.style.width=Math.round(100*l/Math.max(1,t))+'%'};
+THREE.DefaultLoadingManager.onProgress=(u,l,t)=>{const b=$('lbarI'),pc=Math.round(100*l/Math.max(1,t));if(b)b.style.width=pc+'%';const n=$('lpct');if(n)n.textContent=pc+' %'};
+{const M=['Encendiendo el proyector…','Rebobinando las cintas…','Colocando las butacas…','Barriendo las palomitas…','Probando el neón…','Despertando al esqueleto del sótano…'];let i=0;const iv=setInterval(()=>{const m=$('lmsg');if(!m||m.textContent==='Adelante'){clearInterval(iv);return}i=(i+1)%M.length;m.style.opacity=0;setTimeout(()=>{if(m.textContent!=='Adelante'){m.textContent=M[i];m.style.opacity=1}},250)},1500)}
 const lowTier=matchMedia('(pointer:coarse)').matches&&((navigator.hardwareConcurrency||4)<=6||(navigator.deviceMemory||4)<=4);
 /* calidad gráfica: se elige sola según la tarjeta gráfica y baja sobre la marcha si el equipo no llega */
 const QK='sala-calidad';let qPref='auto';try{qPref=localStorage.getItem(QK)||'auto'}catch(e){}
@@ -757,6 +771,10 @@ for(const s of[-1,1]){
   e.rotation.y=s*-Math.PI/2;e.position.set(s*(W/2-.02),2.7,-10);scene.add(e);
   const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x3dff8a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));
   g.scale.set(1.6,.9,1);g.position.set(s*(W/2-.15),2.7,-10);scene.add(g);
+  const of=new THREE.Mesh(new THREE.PlaneGeometry(.62,.36),new THREE.MeshBasicMaterial({toneMapped:false,map:canvasTex(256,(x,w)=>{x.fillStyle='#14100e';x.fillRect(0,0,w,w);x.strokeStyle='#c9a04a';x.lineWidth=6;x.strokeRect(8,40,w-16,w-80);
+    x.fillStyle='#f3ead8';x.textAlign='center';x.font='800 34px "Big Shoulders Display",Impact,sans-serif';x.fillText('OFICINAS',w/2,108);x.font='600 22px "Instrument Sans",sans-serif';x.fillStyle='#ff5a6a';x.fillText('OPTIX STUDIO',w/2,142);
+    x.fillStyle='#c9a04a';x.font='700 40px sans-serif';x.fillText(s<0?'⟶':'⟵',w/2,192)})}));
+  of.material.map.repeat.set(1,.62);of.material.map.offset.set(0,.19);of.rotation.y=s*-Math.PI/2;of.position.set(s*(W/2-.02),1.55,-10+(s<0?.98:.98));scene.add(of);
 }
 
 /* ---------- Carga de imágenes ---------- */
@@ -2968,6 +2986,49 @@ function updateZombies(t,dt){
     if(dist<.6&&dist>.001){const [wx,wz]=bsLocal(z.x,z.z),ax=P.x-wx,az=P.z-wz,al=Math.hypot(ax,az)||1,nx=wx+ax/al*.6,nz=wz+az/al*.6;if(canStand(nx,nz)){P.x=nx;P.z=nz}}}
 }
 
+/* ---------- MAPA: plano del universo con viaje rápido ---------- */
+const MAP={open:false,t:0,hit:[]};
+function mapSeenBase(){try{return!!localStorage.getItem('optix-sotano')}catch(e){return false}}
+function mapToggle(on){MAP.open=on===undefined?!MAP.open:on;$('mapP').hidden=!MAP.open;$('mapBtn').setAttribute('aria-pressed',String(MAP.open));if(MAP.open)drawMap()}
+function mapLeaveZones(){if(ofIn){ofIn=false;ofG.visible=false}if(mkIn)mkIn=false;if(BSM.below){BSM.below=false;basementMood(false)}}
+function mapGo(dest){if(ZM.state==='on'){toast('🧟 ¡No hay escapatoria! Termina la ronda o sube por las escaleras');return}
+  mapToggle(false);
+  if(dest.fn){mapLeaveZones();dest.fn();return}
+  mkFade(()=>{mapLeaveZones();if(!exploreOn)startExplore();P.x=dest.x;P.z=dest.z;P.y=floorAt(dest.z);P.yaw=dest.yaw||0;P.pitch=0;P.vx=P.vz=0})}
+function drawMap(){const c=$('mapC'),dpr=Math.min(2,devicePixelRatio||1),Wc=c.clientWidth,Hc=c.clientHeight;if(!Wc)return;
+  if(c.width!==Wc*dpr){c.width=Wc*dpr;c.height=Hc*dpr}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wc,Hc);
+  const z0=FRONT-1,z1=LZ1+1,k=Math.min((Hc-16)/(z1-z0),(Wc*.5)/(LW+2)),cx=Wc/2,mz=z=>8+(z-z0)*k,mx=X=>cx+X*k;MAP.hit=[];
+  const box=(x0,z0_,x1,z1_,fill,stroke,label,dest,col)=>{const a=mx(Math.min(x0,x1)),b=mz(Math.min(z0_,z1_)),w=Math.abs(x1-x0)*k,h=Math.abs(z1_-z0_)*k;
+    x.fillStyle=fill;x.fillRect(a,b,w,h);x.strokeStyle=stroke;x.lineWidth=1;x.strokeRect(a+.5,b+.5,w-1,h-1);
+    if(label){x.fillStyle=col||'#f3ead8';x.font='600 10px "Instrument Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const ls=label.split('\n');ls.forEach((l,i)=>x.fillText(l,a+w/2,b+h/2+(i-(ls.length-1)/2)*11,w+30))}
+    if(dest)MAP.hit.push({a,b,w,h,dest})};
+  /* sala, pasillo, salas, vestíbulo */
+  box(-W/2,FRONT,W/2,BACK,'rgba(120,10,25,.55)','rgba(255,80,100,.6)','SALA DE CINE',{x:0,z:BACK-2.5,yaw:0});
+  x.fillStyle='rgba(255,255,255,.75)';x.fillRect(mx(-SW/2),mz(FRONT)+2,SW*k,2);
+  box(-CW/2,BACK,CW/2,LZ0,'rgba(80,20,30,.55)','rgba(255,255,255,.18)','',{x:0,z:(BACK+LZ0)/2,yaw:0});
+  ROOMS.forEach(r=>{const xa=r.s*CW/2,xb=r.s*(CW/2+ROOM_D);const nm=r.saga.replace('Hermanos ','H. ').replace('Eucaristía','Euc.').replace('El Triángulo','Triáng.');
+    box(xa,r.z0,xb,r.z0+ROOM_LEN,'rgba(20,20,30,.7)',r.neon,nm.split(' ').length>1&&nm.length>10?nm.replace(' ','\n'):nm,{x:r.s*(CW/2+1.4),z:r.z0+(DOOR_V0+DOOR_V1)/2,yaw:r.s>0?-Math.PI/2:Math.PI/2},r.neon)});
+  box(-LW/2,LZ0,LW/2,LZ1,'rgba(90,20,30,.55)','rgba(255,200,120,.45)','VESTÍBULO',{x:0,z:LZ0+8,yaw:0});
+  /* zonas aparte: oficinas (por las salidas del cine), rodaje (puerta del vestíbulo) y sótano */
+  const side=(x0,y0,w,h,title,sub,col,dest)=>{x.fillStyle='rgba(15,15,20,.85)';x.fillRect(x0,y0,w,h);x.strokeStyle=col;x.strokeRect(x0+.5,y0+.5,w-1,h-1);
+    x.fillStyle=col;x.font='700 10px "Instrument Sans",system-ui,sans-serif';x.textAlign='center';x.fillText(title,x0+w/2,y0+h/2-5,w-6);x.fillStyle='rgba(243,234,216,.6)';x.font='500 9px "Instrument Sans",system-ui,sans-serif';x.fillText(sub,x0+w/2,y0+h/2+8,w-6);
+    MAP.hit.push({a:x0,b:y0,w,h,dest})};
+  const sw=Math.max(56,(Wc-(LW+2)*k)/2-10);
+  side(4,mz(FRONT+2),sw,46,'OFICINAS','por las salidas','#ff5a6a',{fn:()=>enterOffice(-1)});
+  x.strokeStyle='rgba(255,90,106,.5)';x.setLineDash([3,3]);x.beginPath();x.moveTo(4+sw,mz(FRONT+2)+23);x.lineTo(mx(-W/2),mz(-10));x.stroke();x.setLineDash([]);
+  side(Wc-4-sw,mz(LZ0+3),sw,46,'RODAJE','detrás de las cámaras','#ffb347',{fn:()=>enterMaking()});
+  x.strokeStyle='rgba(255,179,71,.5)';x.setLineDash([3,3]);x.beginPath();x.moveTo(Wc-4-sw,mz(LZ0+3)+23);x.lineTo(mx(LW/2),mz(LZ0+1.6));x.stroke();x.setLineDash([]);
+  if(mapSeenBase())side(Wc-4-sw,mz(LZ0+3)+54,sw,40,'SÓTANO','bajo el vestíbulo','#9aff7a',BSM.open?{fn:()=>enterBasement()}:{x:0,z:LZ1-1.5,yaw:Math.PI});
+  else{x.fillStyle='rgba(243,234,216,.35)';x.font='700 12px "Instrument Sans",system-ui,sans-serif';x.textAlign='center';x.fillText('?',mx(0),mz(LZ1)-6)}
+  /* tú */
+  let px=P.x,pz=P.z,inside=null;if(mode!=='explore'){px=curPos.x;pz=curPos.z}
+  if(ofIn)inside=[4,mz(FRONT+2),sw,46,(px-OX)/OW,(pz-OZ)/OD];else if(mkIn)inside=[Wc-4-sw,mz(LZ0+3),sw,46,(px-MX)/MW,(pz-MZ)/MD];else if(BSM.below)inside=[Wc-4-sw,mz(LZ0+3)+54,sw,40,0,0];
+  let dx,dy;if(inside){dx=inside[0]+inside[2]/2+inside[4]*inside[2]*.8;dy=inside[1]+inside[3]/2+inside[5]*inside[3]*.8}else{dx=mx(px);dy=mz(pz)}
+  const yaw=mode==='explore'?P.yaw:0,t=performance.now()/1000;x.save();x.translate(dx,dy);x.rotate(-yaw);
+  x.fillStyle='rgba(255,255,255,'+(.25+.2*Math.sin(t*5))+')';x.beginPath();x.arc(0,0,9,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(0,-7);x.lineTo(5,5);x.lineTo(0,2.5);x.lineTo(-5,5);x.closePath();x.fill();x.restore()}
+function updateMap(t){if(!MAP.open)return;if(t-MAP.t>.12){MAP.t=t;drawMap()}}
+
 /* ---------- TOUR CINEMATOGRÁFICO: recorrido guiado con bandas negras y música épica ---------- */
 const TOUR={on:false,t:0,i:0,zone:null,g:null,prevMode:'corridor',shots:null};
 const tv3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -3985,6 +4046,7 @@ addEventListener('keydown',e=>{
   if(mode!=='explore')return;
   if(MOVE_KEYS.includes(e.code)||e.code==='Space')e.preventDefault();
   if(e.code==='KeyR'&&ZM.armed)zmReload();
+  if(e.code==='KeyM'){if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -4023,7 +4085,8 @@ const endTouch=e=>{
 };
 canvas.addEventListener('pointerup',endTouch);canvas.addEventListener('pointercancel',endTouch);
 $('exploreBtn').addEventListener('click',()=>exploreOn?stopExplore():startExplore());
-$('exploreBtn2').addEventListener('click',startExplore);$('tourBtn').addEventListener('click',tourStart);$('tourSkip').addEventListener('click',tourStop);addEventListener('keydown',e=>{if(TOUR.on&&e.key==='Escape')tourStop()});$('exploreBtn3').addEventListener('click',startExplore);
+$('exploreBtn2').addEventListener('click',startExplore);$('tourBtn').addEventListener('click',tourStart);$('mapBtn').addEventListener('click',()=>{if(!MAP.open&&document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();mapToggle()});$('mapX').addEventListener('click',()=>mapToggle(false));
+$('mapC').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;for(let i=MAP.hit.length-1;i>=0;i--){const h=MAP.hit[i];if(X>=h.a&&X<=h.a+h.w&&Y>=h.b&&Y<=h.b+h.h){mapGo(h.dest);return}}});$('tourSkip').addEventListener('click',tourStop);addEventListener('keydown',e=>{if(TOUR.on&&e.key==='Escape')tourStop()});$('exploreBtn3').addEventListener('click',startExplore);
 
 function resize(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
@@ -4202,7 +4265,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on&&(mode==='explore'||mode==='corridor')){const dd=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(dd<1){stepAcc+=dd;if(stepAcc>.68){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updatePara(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);
+  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updatePara(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
