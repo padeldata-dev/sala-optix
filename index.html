@@ -2010,7 +2010,7 @@ function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').class
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
   toast('🕳️ Algo se ha abierto en la pared, bajo el neón…');lobbyTargets.push(trapHole)}
-function enterBasement(){track('sotano');if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
+function enterBasement(){track('sotano');arsLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;
@@ -2969,7 +2969,7 @@ function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.c
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
-function zmStart(){track('zombis');ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
+function zmStart(){track('zombis');arsLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
   zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;
@@ -3144,7 +3144,7 @@ function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   else if(s.id==='laser'){ZM.laser=true;toast('🔴 Mira láser montada: más precisión con todas las armas');if(AU.on){SFX.tone(1200,.15,.05,'square',2400);noiseHit(3000,'bandpass',.05,.3)}}
   else if(s.id==='elixir'){ZM.maxHp=200;ZM.hp=200;toast('🧪 Elixir 67: aguantas el doble de golpes');if(AU.on){noiseHit(600,'bandpass',.4,.4,2400);setTimeout(()=>zmChord([196,247,294],1.4,.06),300)}}
   else if(s.id==='mejora'){ZM.up=ZM.up||{};ZM.up[ZM.wpn]=true;ZM.mag=WEAPONS[ZM.wpn].mag;zmHud();toast('✨ '+WEAPONS[ZM.wpn].name+' mejorada: el doble de daño');if(AU.on){zmChord([262,330,392,523],1.8,.06);noiseHit(4000,'highpass',.6,.15)}}
-  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta','tactica'].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
+  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta','tactica',...(ARS.state===2?['precision']:[])].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
     if(AU.on)zmChord([220,277,330,440],3,.05)}}
 /* ---- recarga animada: cargador que cae, otro que entra, corredera, cartuchos uno a uno, pila del rayo, palomitas que rellenan ---- */
 const RL={parts:{},drops:[],ev:{},shell:null};
@@ -3184,6 +3184,8 @@ function rlAnim(p){const w=ZM.wpn,P0=o=>o.userData.p0;let tilt=0,roll=0,lift=0;
     const c=RL.parts.rayoCell,o=P0(c);if(p<.3){c.position.set(o.x,o.y+seg(p,.05,.3)*.09,o.z)}else if(p<.4){c.visible=false;rlOnce('cell',()=>{c.visible=true;rlDrop(c);c.visible=false})}
     else{c.visible=true;const k=seg(p,.4,.7);c.position.set(o.x,o.y+(1-k)*.09,o.z);c.scale.setScalar(.6+.4*k+.25*Math.sin(p*40)*(1-k))}
     rlOnce('zap',()=>{if(AU.on){const ac=AU.ctx,t=aNow(),os=ac.createOscillator(),g=ac.createGain();os.type='sine';os.frequency.setValueAtTime(220,t);os.frequency.exponentialRampToValueAtTime(1600,t+ZM.reloadDur*.9);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.2);g.gain.setValueAtTime(.07,t+ZM.reloadDur*.85);g.gain.exponentialRampToValueAtTime(.0001,t+ZM.reloadDur);os.connect(g).connect(AU.master);os.start(t);os.stop(t+ZM.reloadDur+.05)}})}
+  else if(w==='precision'){roll=seg(p,0,.15)*.35-seg(p,.85,1)*.35;tilt=seg(p,.2,.3)*.12-seg(p,.75,.85)*.12;
+    if(p>.25)rlOnce('b1',()=>{zmClick(1400);setTimeout(()=>zmClick(2600),90)});if(p>.5)rlOnce('b2',()=>{if(AU.on){noiseHit(1800,'bandpass',.05,.3);noiseHit(400,'lowpass',.06,.25)}});if(p>.78)rlOnce('b3',()=>{zmClick(2400);setTimeout(()=>zmClick(1200),110)})}
   else if(w==='palomitas'){roll=seg(p,0,.2)*.5-seg(p,.8,1)*.5;tilt=-seg(p,0,.2)*.5+seg(p,.8,1)*.5;const f=RL.parts.popFill,s0=f.userData.s0;const k=p<.2?1-seg(p,0,.2)*.9:.1+seg(p,.25,.8)*.9;f.scale.set(s0.x*(.5+.5*k),s0.y*k,s0.z*(.5+.5*k));
 if(p>.25&&p<.8&&!RL.ev['c'+Math.floor(p*14)]){RL.ev['c'+Math.floor(p*14)]=true;if(AU.on)noiseHit(1200+Math.random()*2400,'bandpass',.04,.22)}}
   return{tilt,roll,lift}}
@@ -3362,6 +3364,57 @@ const LZR={beam:null,dot:null,dev:null,ray:new THREE.Raycaster(),o:new THREE.Vec
   const lens=new THREE.Mesh(new THREE.CircleGeometry(.007,12),new THREE.MeshBasicMaterial({color:0xff3020,toneMapped:false}));lens.material.color.setRGB(3,.3,.2);lens.position.z=-.031;lens.rotation.y=Math.PI;dev.add(lens);
   dev.visible=false;gun.add(dev);LZR.dev=dev}
 const LZR_POS={tactica:[.03,-.025,-.2],pistola:[0,-.042,-.06],subfusil:[0,-.05,-.17],escopeta:[0,-.045,-.32],rayo:[0,-.045,-.1],palomitas:[.06,-.02,-.1]};
+/* ---- ARSENAL OPTIX: modelos GLB de las armas (Fran). Sustituyen a las de cajas manteniendo guante, recarga y fogonazo; si el GLB no carga se quedan las de siempre ---- */
+const ARS={state:0,map:{pistola:'pistola',subfusil:'subfusil',escopeta:'escopeta',tactica:'rifle',rayo:'energia',precision:'precision'},
+  /* ajuste fino por arma: escala sobre el largo de la de cajas y desplazamiento [x,y,z] */
+  fit:{pistola:[1,0,-.005,0],subfusil:[.85,0,-.01,-.02],escopeta:[.82,0,-.01,-.05],tactica:[.9,0,-.01,-.02],rayo:[1.05,0,-.005,-.01],precision:[1.1,0,-.012,-.06]},
+  mags:{subfusil:['subfusil_steel',1],tactica:['rifle_black',3]},keep:{tactica:[8,9]}};
+WEAPONS.precision={name:'Rifle de precisión',mag:5,dmg:260,head:900,cool:.95,reload:2.5,pellets:1,spread:0,muzzle:-.5,kick:1.5};
+LZR_POS.precision=[0,-.05,-.3];
+{const gl=gunModels.tactica[gunModels.tactica.length-1].clone();gl.visible=false;gun.add(gl);gunModels.precision=[gl]}
+const isGlove=m=>m.material&&m.material.color&&['1d1d20','22232a'].includes(m.material.color.getHexString());
+const NOVIS=new THREE.MeshBasicMaterial({visible:false});
+function arsMat(src){const lift={'Graphite steel':0x30343a,'Black polymer':0x16171a}[src.name];const col=lift!==undefined?new THREE.Color(lift):src.color.clone();
+  const m=new THREE.MeshStandardMaterial({color:col,roughness:Math.max(.4,src.roughness),metalness:Math.min(.35,src.metalness),envMapIntensity:.15});
+  const blue=src.name==='Energy blue';m.emissive=blue?src.color.clone().multiplyScalar(2.2):col.clone().multiplyScalar(.12);if(blue)m.toneMapped=false;return m}
+/* separa la caja k (8 vértices) de una malla hecha de cajas */
+function arsSplit(g,k){const ix=g.index.array,a=[],b=[];for(let i=0;i<ix.length;i+=3){const t=[ix[i],ix[i+1],ix[i+2]];(t[0]>=k*8&&t[0]<k*8+8?a:b).push(...t)}const ga=g.clone(),gb=g.clone();ga.setIndex(a);gb.setIndex(b);return[ga,gb]}
+function arsLoad(){if(ARS.state||!gltfL)return;ARS.state=1;
+  gltfL.load('media/models/arsenal-shooter-optix.glb',gl=>{try{arsBuild(gl.scene);ARS.state=2}catch(e){console.error('arsenal',e);ARS.state=3;arsFail()}},undefined,()=>{ARS.state=3;arsFail()})}
+function arsFail(){/* sin modelo no hay rifle de precisión: se retira de la pared y de la caja */const i=STATIONS.findIndex(s=>s.id==='precision');if(i>=0)STATIONS.splice(i,1)}
+function arsBuild(sc){sc.updateMatrixWorld(true);const bake={};const mats={};
+  sc.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.rotateY(Math.PI/2);const pre=o.name.split('_')[0];(bake[pre]=bake[pre]||[]).push({name:o.name,g,mat:mats[o.material.name]||(mats[o.material.name]=arsMat(o.material))})});
+  const tmp=new THREE.Box3(),bb=new THREE.Box3();
+  const BBS={};for(const w in ARS.map){const ref=w==='precision'?'tactica':w,b=new THREE.Box3();gunModels[ref].forEach((m,i)=>{if(!m.geometry||isGlove(m)||m===RL.parts.pistolaMag||(ARS.keep[ref]||[]).includes(i))return;m.updateMatrix();m.geometry.computeBoundingBox();tmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrix);b.union(tmp)});BBS[w]=b}
+  for(const w in ARS.map){const parts=bake[ARS.map[w]];if(!parts)continue;const list=gunModels[w],RLp=[];
+    if(w==='pistola')RLp.push(gun.userData.slide);if(w==='subfusil')RLp.push(RL.parts.subfusilMag);if(w==='tactica')RLp.push(RL.parts.tacticaMag);if(w==='escopeta')RLp.push(RL.parts.escopetaPump);
+    if(w==='rayo')RLp.push(RL.parts.rayoCell,...RL.parts.rayoRings);
+    /* caja que ocupa ahora el arma de cajas (sin guante) */
+    bb.copy(BBS[w]);
+    /* el GLB del arma, centrado */
+    const gb=new THREE.Box3();parts.forEach(p=>{p.g.computeBoundingBox();gb.union(p.g.boundingBox)});const gc=gb.getCenter(new THREE.Vector3()),gs=gb.getSize(new THREE.Vector3());
+    const F=ARS.fit[w],L=(bb.max.z-bb.min.z)*F[0],k=L/gs.z,bc=bb.getCenter(new THREE.Vector3());
+    const sk=new THREE.Group();sk.scale.setScalar(k);sk.position.set(bc.x+F[1],bc.y+F[2],bc.z+F[3]);gun.add(sk);
+    let magMesh=null;
+    parts.forEach(p=>{p.g.translate(-gc.x,-gc.y,-gc.z);let g=p.g;const mg=ARS.mags[w];
+      const flat=x=>{const n=x.toNonIndexed();n.computeVertexNormals();return n};
+      if(mg&&mg[0]===p.name){const [a,b]=arsSplit(g,mg[1]);g=b;magMesh=new THREE.Mesh(flat(a),p.mat)}
+      sk.add(new THREE.Mesh(flat(g),p.mat))});
+    if(w==='pistola'){const st=sk.children.find((m,i)=>parts[i].name==='pistola_steel');if(st)magMesh=st}
+    if(w==='escopeta'){const r=sk.children.find((m,i)=>parts[i].name==='escopeta_red');if(r)magMesh=r}
+    if(magMesh&&!magMesh.parent)sk.add(magMesh);
+    /* fuera las cajas (menos guante, linterna de la carabina y piezas que se animan) */
+    const keepIdx=ARS.keep[w]||[];const nl=list.filter((m,i)=>{if(isGlove(m)||keepIdx.includes(i)||RLp.includes(m)||m===RL.parts.pistolaMag)return true;m.visible=false;return false});
+    RLp.forEach(m=>{m.material=NOVIS});
+    /* la pieza animada del GLB (cargador, corredera, corredera de bombeo) cuelga de la pieza que ya anima la recarga */
+    const host=RLp[0];if(magMesh&&host&&w!=='rayo'){gun.updateMatrixWorld(true);host.attach(magMesh)}
+    sk.visible=ZM.wpn===w&&gun.visible;nl.push(sk);gunModels[w]=nl;if(w==='pistola'){gunPistol.length=0;gunPistol.push(...nl)}
+    /* el fogonazo sale de la boca del modelo nuevo */
+    WEAPONS[w].muzzle=sk.position.z-gs.z*k/2-.01}
+  if(ZM.armed)zmSetWeapon(ZM.wpn)}
+STATIONS.push({id:'precision',w:'precision',price:2500,x:CX1-.85,z:CZ0+3.15,label:'Rifle de precisión',zone:'cine'});
+wallSign(chalk(['PRECISIÓN','2500'],(x,w,h)=>{x.lineWidth=5;x.beginPath();[[.03,.34],[.62,.34],[.62,.31],[.97,.31],[.97,.35],[.62,.37],[.42,.39],[.38,.52],[.31,.52],[.33,.41],[.2,.41],[.14,.5],[.03,.46]].forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));x.closePath();x.stroke();
+  x.strokeRect(w*.3,h*.2,w*.22,h*.08);x.beginPath();x.arc(w*.82,h*.15,h*.09,0,7);x.moveTo(w*.82-h*.12,h*.15);x.lineTo(w*.82+h*.12,h*.15);x.moveTo(w*.82,h*.03);x.lineTo(w*.82,h*.27);x.stroke()},1,.8),CX1,CZ0+3.15,-Math.PI/2,.85,.68);
 STATIONS.push({id:'laser',price:500,x:BW/2-.85,z:BMID+.1,label:'Mira láser'});
 wallSign(chalk(['MIRA LÁSER','500'],(x,w,h)=>{x.lineWidth=6;x.strokeRect(w*.25,h*.25,w*.32,h*.12);x.beginPath();x.moveTo(w*.57,h*.31);x.lineTo(w*.92,h*.31);x.setLineDash([8,8]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(w*.92,h*.31,10,0,7);x.fill()},1,.8),BW/2,BMID+.1,-Math.PI/2,.8,.64);
 /* linterna de la carabina táctica: luz que va delante y un haz en pantalla; F la enciende y apaga */
@@ -4554,7 +4607,7 @@ function stepExplore(dt){
   P.y+=((BSM.below?stairY(P.x,P.z):floorAt(P.z))-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
 }
-if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
+if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,ducks,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(menuOpen||e.target.closest&&e.target.closest('input,textarea'))return;
