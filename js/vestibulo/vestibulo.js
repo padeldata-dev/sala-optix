@@ -90,9 +90,11 @@ const bSign=neonSign('TAQUILLA',1.9,.5,'#ff3346','rgba(255,40,60,.6)');bSign.rot
 model('media/models/cash-register-01.glb',{x:1.0,y:1.205,z:.6,ry:Math.PI/2,parent:ticketBooth,h:.3,near:16});bWin.userData.action='booth';lobbyTargets.push(bWin);bBody.userData.action='booth';lobbyTargets.push(bBody);
 /* taquilla de cine Optix (modelo de Fran): mueble real de 1,82 × 2,25 m contra la pared; la ventanilla iluminada y el rótulo de neón siguen */
 model('media/models/taquilla-cine-optix.glb',{parent:ticketBooth,x:-.53,y:0,z:0,ry:Math.PI/2,rx:-Math.PI/2,cx:0,cz:0,h:2.25,near:30,onload:g=>{glbFixN(g);
-  g.traverse(o=>{if(!o.isMesh)return;if(/^(hueco_ventanilla|fondo_interior)/.test(o.name)){o.visible=false;return}o.userData.action='booth';lobbyTargets.push(o)});
+  g.traverse(o=>{if(!o.isMesh)return;if(/^(hueco_ventanilla|fondo_interior)/.test(o.name)){o.visible=false;return}if(/^cristal_ventanilla/.test(o.name)){o.material=bWinMat;/* UV planas sobre sus dos lados más largos, para que se vea el degradado de luz */
+    const G=o.geometry,P=G.attributes.position;G.computeBoundingBox();const bb=G.boundingBox,sz=bb.getSize(new THREE.Vector3()),ax=['x','y','z'].sort((a,b)=>sz[b]-sz[a]),uv=new Float32Array(P.count*2);
+    for(let i=0;i<P.count;i++){const v={x:P.getX(i),y:P.getY(i),z:P.getZ(i)};uv[i*2]=(v[ax[0]]-bb.min[ax[0]])/sz[ax[0]];uv[i*2+1]=(v[ax[1]]-bb.min[ax[1]])/sz[ax[1]]}G.setAttribute('uv',new THREE.BufferAttribute(uv,2))}o.userData.action='booth';lobbyTargets.push(o)});
   [bBody,bTop,bWin,bWinFrame,bShelf].forEach(o=>{o.visible=false;const i=lobbyTargets.indexOf(o);if(i>=0)lobbyTargets.splice(i,1)});
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(1.16,.76),bWinMat);w.position.set(0,1.48,.38);g.add(w);w.userData.action='booth';lobbyTargets.push(w);
+  const w=new THREE.Object3D();/* la ventanilla iluminada es el propio cristal del modelo */
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.06,.17),new THREE.MeshBasicMaterial({toneMapped:false,map:rectTex(512,82,(x,W,H)=>{x.fillStyle='#e8dcc0';x.fillRect(0,0,W,H);x.fillStyle='#7a0f18';x.textAlign='center';x.textBaseline='middle';x.font='900 52px "Big Shoulders Display",Impact,sans-serif';x.fillText('ENTRADAS · TICKETS',W/2,H/2+3)})}));
   pl.material.color.setScalar(.85);pl.position.set(0,2.0,.469);g.add(pl);
   glbMerge(g,'booth',o=>o===w||o===pl);
