@@ -150,6 +150,8 @@ const gun=new THREE.Group();gun.visible=false;camera.add(gun);
 gun.position.set(.16,-.15,-.36);gun.scale.setScalar(.72);
 /* ---- sonidos ---- */
 function zmShot(W){W=W||WEAPONS.pistola;if(W.pop)zmPopShot();if(!AU.on)return;
+  /* disparo grabado (Free Firearm Sound Library, CC0) con un golpe grave sintetizado debajo para que pegue en el pecho */
+  {const s=!W.pop&&!W.ray&&SND_TIRO[ZM.wpn];if(s&&sndPlay(s,{g:W.pellets>1?.75:W.auto?.5:.62,jit:.07})){noiseHit(W.pellets>1?90:140,'lowpass',W.pellets>1?.35:.2,W.pellets>1?.55:.35,45);return}}
   if(W.pop){noiseHit(1500+Math.random()*1500,'bandpass',.05,.35);noiseHit(300,'lowpass',.06,.25);return}
   if(W.ray){const c=AU.ctx,t=aNow(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(140,t+.25);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AU.master);o.start(t);o.stop(t+.32);return}
   if(W.pellets>1){noiseHit(1500,'lowpass',.35,1,180);noiseHit(90,'lowpass',.5,1,40);return}
@@ -157,6 +159,8 @@ function zmShot(W){W=W||WEAPONS.pistola;if(W.pop)zmPopShot();if(!AU.on)return;
   noiseHit(2400,'lowpass',.22,.9,250);noiseHit(140,'lowpass',.4,.9,50);noiseHit(5200,'highpass',.05,.35)}
 function zmClick(f){if(AU.on)noiseHit(f||3200,'bandpass',.03,.25)}
 function zmGroan(z,loud){if(!AU.on)return;const wx=z.x,wz=z.z,d=Math.hypot(wx-P.x,wz-P.z);if(d>16)return;
+  /* voces grabadas (pack de zombis de artisticdude, CC0); si aún no han cargado, la voz sintetizada */
+  if(sndZombi(z,loud?(Math.random()<.5?'grita':'gru'):(Math.random()<.6?'gime':'gru'),loud?.6:.42))return;
   const c=AU.ctx,t=aNow(),o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain(),pan=c.createStereoPanner?c.createStereoPanner():null;
   const base=((z.runner?95:70)+Math.random()*30)/Math.pow(z.S||1,1.6),dur=.8+Math.random()*.9;o.type='sawtooth';o.frequency.setValueAtTime(base*1.25,t);o.frequency.exponentialRampToValueAtTime(base*.8,t+dur);
   lfo.frequency.value=6+Math.random()*5;lg.gain.value=base*.06;lfo.connect(lg).connect(o.frequency);
@@ -213,7 +217,7 @@ function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round
   else{ZM.state='idle';$('zmHud').hidden=true;toast('🏃 Has escapado del sótano. '+sum.replace(/<[^>]+>/g,''));if(ZM.result)setTimeout(()=>zmRankOpen(ZM.result),1800)}}
 function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.pausa||ZM.draw>0)return;
   if(ZM.reload>0||ZM.cool>0)return;const W=WEAPONS[ZM.wpn];
-  if(ZM.mag<=0){zmClick(1800);if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas();return}
+  if(ZM.mag<=0){sndPlay('seco',{g:.5,jit:.05})||zmClick(1800);if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas();return}
   ZM.mag--;if(W.dual)ZM.izq=!ZM.izq;ZM.cool=W.cool;ZM.kick=W.kick;ZM.flash=.05;zmShot(W);P.pitch=Math.min(1.3,P.pitch+.012*W.kick);
   gun.userData.flash.material.rotation=Math.random()*6;
   const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});
@@ -229,9 +233,9 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.pausa||ZM.draw>0)return;
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
   hitBy.forEach((e,z)=>{const PJ=PERSONAJES[z.type];if(PJ&&PJ.esquiva&&z.hp-e.d>0&&Math.random()<PJ.esquiva){e.d=0;toast('🔮 ¡Lo vio venir!',1200)}z.hp-=e.d;goreHit(z,e,W,z.hp<=0);z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
-    if(z.hp<=0){z.state='dead';z.st=0;if(W.ray){z.humo=true;zHumoMuerte(z)}z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(PERSONAJES[z.type])toast(PERSONAJES[z.type].cae);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
+    if(z.hp<=0){z.state='dead';z.st=0;if(W.ray){z.humo=true;zHumoMuerte(z)}z.moving=false;SFX.kill();sndZombi(z,'muere',.6);zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(PERSONAJES[z.type])toast(PERSONAJES[z.type].cae);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else{zmAddPts(10);if(Math.random()<.4)sndZombi(z,'duele',.45)}});
   if(ZM.mag===0)setTimeout(()=>{if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas()},250);zmHud()}
-function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;if(zmAmmo(ZM.wpn).res<=0){zmClick(1800);zmSinBalas();return}ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
+function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;if(zmAmmo(ZM.wpn).res<=0){sndPlay('seco',{g:.5})||zmClick(1800);zmSinBalas();return}ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */
 const zBloodT=bsTex(64,(c,w)=>{for(let i=0;i<14;i++){c.fillStyle=`rgba(${90+Math.random()*60|0},0,0,${.5+Math.random()*.5})`;c.beginPath();c.arc(w/2+(Math.random()-.5)*w*.6,w/2+(Math.random()-.5)*w*.6,3+Math.random()*12,0,7);c.fill()}});
 const zBlood=[];
@@ -245,7 +249,7 @@ function updateZombies(t,dt){
   const below=BSM.below&&exploreOn,act=mode==='explore'&&!menuOpen&&!document.hidden&&$('cbig').hidden;
   zmBulbL.intensity=below?.7*(BSM.below?Math.max(.15,bulbMat.color.r/2.2):0):0;
   zmRedL.intensity=(ZM.state==='on'&&BSM.below)?(.9+.9*Math.max(0,Math.sin(t*3.2))):0;
-  ZDOORS.forEach(d=>{d.open+=(d.want-d.open)*(1-Math.exp(-dt*(d.want?5:2)));d.shake=Math.max(0,d.shake-dt);d.hinge.rotation.y=-d.open*1.55+(d.shake>0?Math.sin(t*55)*.035*Math.min(1,d.shake*2):0);d.glow.material.opacity=d.open*.5});
+  ZDOORS.forEach(d=>{if(d.want&&!d.wPrev&&BSM.below)sndPlay('creak',{g:.32,rate:.8+Math.random()*.2});d.wPrev=d.want;d.open+=(d.want-d.open)*(1-Math.exp(-dt*(d.want?5:2)));d.shake=Math.max(0,d.shake-dt);d.hinge.rotation.y=-d.open*1.55+(d.shake>0?Math.sin(t*55)*.035*Math.min(1,d.shake*2):0);d.glow.material.opacity=d.open*.5});
   if(ZM.flash>0){ZM.flash-=dt;const v=ZM.flash>0,dl=WEAPONS[ZM.wpn]&&WEAPONS[ZM.wpn].dual;gun.userData.flash.visible=v&&!(dl&&ZM.izq);gun2.userData.flash.visible=v&&!!(dl&&ZM.izq);zmFlashL.intensity=v?2.2:0;if(v)camera.localToWorld(zmFlashL.position.set(.16,-.1,-.6))}else{gun.userData.flash.visible=false;gun2.userData.flash.visible=false;zmFlashL.intensity=0}
   updateGore(dt);updateHumo(dt);
   for(let i=zBlood.length-1;i>=0;i--){const b=zBlood[i];b.t-=dt;if(b.spr){b.o.scale.multiplyScalar(1+dt*2);b.o.material.opacity=Math.max(0,b.t/.35)}else if(b.t<3)b.o.material.opacity=.85*Math.max(0,b.t/3);if(b.t<=0){scene.remove(b.o);zBlood.splice(i,1)}}
@@ -305,7 +309,7 @@ function updateZombies(t,dt){
     let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;z.enterT=(z.enterT||0)+dt;if(Math.hypot(tx,tz)<.2||(z.enterT>8&&zWalk(z.x,z.z)))z.state='chase';else if(z.enterT>10){z.x=z.inW[0];z.z=z.inW[1];z.state='chase'}}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
     const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
     if(z.slowT>0)z.slowT-=dt;
-    const S=z.S||1;if(z.pushV>0)z.atk=0;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
+    const S=z.S||1;if(z.pushV>0)z.atk=0;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;sndZombi(z,'golpe',.55);if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
     else if(z.state==='chase'&&dist<.95+(S-1)*.5){z.atk=.9;z.atkHit=false;zmGroan(z,true)}
     /* empujón (escopeta): retrocede alejándose del jugador */
     else if(z.pushV>0&&dist>.01){const st=Math.min(z.pushV,dt*6),nx=z.x-dx/dist*st,nz=z.z-dz/dist*st;if(zWalk(nx,nz)){z.x=nx;z.z=nz}z.pushV=Math.max(0,z.pushV-st);z.moving=false}

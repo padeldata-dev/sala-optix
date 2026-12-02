@@ -104,7 +104,7 @@ const soundBtn=$('soundBtn');
 let userMuted=false;
 function setSound(on){
   if(!audioInit()){soundBtn.textContent='Sin sonido en este navegador';soundBtn.disabled=true;vid.muted=!on;return}
-  AU.ctx.resume();AU.on=on;aSet(AU.master.gain,on?.9:0,.15);vid.muted=!on;musicInit();roomAudioInit();
+  AU.ctx.resume();AU.on=on;aSet(AU.master.gain,on?.9:0,.15);vid.muted=!on;musicInit();roomAudioInit();if(on){sndLoad(SND.base);sndLoad(SND.zombis)}
   $('corrSound').textContent=on?'Silenciar música':'♪ Activar música';
   soundBtn.setAttribute('aria-pressed',String(on));soundBtn.textContent=on?'Silenciar':'Activar sonido';
   if(on&&mode==='play'&&film&&(phase==='count'||phase==='film')){projectorOn();if(phase==='film')aSet(AU.proj.gain,.06,.3)}

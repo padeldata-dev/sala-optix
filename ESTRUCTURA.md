@@ -23,7 +23,7 @@ js/
   oficinas/           oficinas de Optix Studio
   sotano-zombis/      el sótano, el modo zombis, armas, laboratorio, Sala 0 y arsenal
   tren-bruja/         el tren de la bruja: entrada en el hueco libre del pasillo y el recorrido
-  sonido/             sonido sintetizado, música y motor del ambiente de las salas
+  sonido/             sonido sintetizado, música, motor del ambiente de las salas y sonidos grabados (muestras.js → media/sonidos, CC0)
   interfaz/           mapa, tour, paneles, cámara, explorar, guía, interacción y controles táctiles
 media/models/armas/   modelos de las armas (con CREDITOS.txt)
 ```
@@ -112,6 +112,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, munición (`MUNICION`), armas dobles desde la ronda 10 (`dual`, `base`, `gun2`), caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
+| sonidos grabados (disparos, recargas, voces de zombi, pasos, puertas): lista, carga y `sndPlay` | `js/sonido/muestras.js`, archivos y créditos en `media/sonidos/` |
 | tren de la bruja: escenas (`TR_ESC`, `trEscenas`), trazado (`TR_PTS`), velocidad (`trVel`), paradas, sonidos y foto final | `js/tren-bruja/tren.js` |
 | casetas de feria del vestíbulo (globos, latas, grúa de cápsulas) | `js/vestibulo/casetas-feria.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |

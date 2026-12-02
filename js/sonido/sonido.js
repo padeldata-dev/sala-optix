@@ -41,6 +41,9 @@ function floorKind(){const c=camera.position,x=c.x,z=c.z;
   if(Math.abs(x)<=CW/2)return'carpet';const r=roomAt(x<0?-1:1,z);if(!r)return'carpet';
   return{pool:'tile',bunker:'concrete',chapel:'stone',street:'asphalt',crime:'wood',feria:'wood',para:'concrete'}[r.theme]||'carpet'}
 function footstep(alt){const k=floorKind(),v=alt?1:.9;
+  /* pasos grabados (Kenney, CC0); el mármol y las baldosas suenan como el hormigón pero más agudo y con su chasquido */
+  {const S={carpet:'paso-carpet',wood:'paso-wood',concrete:'paso-concrete',stone:'paso-concrete',asphalt:'paso-concrete',marble:'paso-concrete',tile:'paso-concrete'}[k];
+   if(S&&sndPlay(S,{g:(k==='carpet'?.5:.42)*v,rate:k==='marble'||k==='tile'?1.18:k==='stone'?.92:1,jit:.08})){if(k==='marble'||k==='tile')noiseHit(5200,'highpass',.03,.035);return}}
   if(k==='carpet'){noiseHit(alt?170:210,'lowpass',.14,.55*v);noiseHit(700,'bandpass',.04,.03)}
   else if(k==='marble'||k==='tile'){noiseHit(alt?2600:3000,'bandpass',.05,.16*v);noiseHit(alt?260:300,'lowpass',.09,.4*v);if(k==='tile')noiseHit(5200,'highpass',.03,.04)}
   else if(k==='wood'){noiseHit(alt?420:500,'bandpass',.09,.38*v,260);noiseHit(1500,'bandpass',.04,.08)}

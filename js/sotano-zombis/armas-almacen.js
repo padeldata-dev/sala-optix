@@ -126,16 +126,16 @@ function rlAnim(p){const w=WEAPONS[ZM.wpn].base||ZM.wpn,P0=o=>o.userData.p0;let 
   if((w==='pistola'||w==='subfusil'||w==='tactica'||w==='asalto')&&RL.parts[w+'Mag']){const m=RL.parts[w+'Mag'],o=P0(m),down=w==='pistola'?-.13:-.15;
     roll=seg(p,0,.15)*.55-seg(p,.85,1)*.55;tilt=-seg(p,0,.15)*.25+seg(p,.85,1)*.25;
     if(p<.18){m.visible=true;m.position.set(o.x,o.y+down*seg(p,.05,.18),o.z)}
-    else if(p<.3){m.visible=false;rlOnce('out',()=>{m.visible=true;m.position.set(o.x,o.y+down,o.z);rlDrop(m);m.visible=false;zmClick(2600)})}
+    else if(p<.3){m.visible=false;rlOnce('out',()=>{m.visible=true;m.position.set(o.x,o.y+down,o.z);rlDrop(m);m.visible=false;sndArma('saca')||zmClick(2600)})}
     else if(p<.62){m.visible=true;const k=seg(p,.3,.6);m.position.set(o.x+(1-k)*.05,o.y+down*(1-k)-.1*(1-k),o.z)}
-    else{m.position.copy(o);m.visible=true;rlOnce('in',()=>{zmClick(1600);zmClick(3400)})}
-    const s=gun.userData.slide;if(w==='pistola'){const r=p>.7&&p<.86?Math.sin(seg(p,.7,.86)*Math.PI):0;s.position.z=P0(s).z+r*.045;if(p>.78)rlOnce('rack',()=>{zmClick(3800);setTimeout(()=>zmClick(1300),70)})}
-    else{lift=p>.68&&p<.84?Math.sin(seg(p,.68,.84)*Math.PI)*.02:0;if(p>.74)rlOnce('rack',()=>{zmClick(3200);setTimeout(()=>zmClick(1100),80)})}}
+    else{m.position.copy(o);m.visible=true;rlOnce('in',()=>{sndArma('mete')||(zmClick(1600),zmClick(3400))})}
+    const s=gun.userData.slide;if(w==='pistola'){const r=p>.7&&p<.86?Math.sin(seg(p,.7,.86)*Math.PI):0;s.position.z=P0(s).z+r*.045;if(p>.78)rlOnce('rack',()=>{sndPlay('pist-corredera',{g:.55,jit:.05})||(zmClick(3800),setTimeout(()=>zmClick(1300),70))})}
+    else{lift=p>.68&&p<.84?Math.sin(seg(p,.68,.84)*Math.PI)*.02:0;if(p>.74)rlOnce('rack',()=>{(/subfusil/.test(w)?sndPlay('smg-cerrojo',{g:.55}):sndPlay('rifle-cerrojo-atras',{g:.55})&&sndPlay('rifle-cerrojo-suelta',{g:.55,dl:.16}))||(zmClick(3200),setTimeout(()=>zmClick(1100),80))})}}
   else if(w==='escopeta'){roll=-seg(p,0,.12)*.7+seg(p,.82,.95)*.7;tilt=seg(p,0,.12)*.15-seg(p,.82,.95)*.15;
     const n=4,sh=RL.shell;for(let i=0;i<n;i++){const a=.12+i*.17,b=a+.15;if(p>a&&p<b){const k=seg(p,a,b);sh.visible=true;sh.position.set(.0,-.07+k*.04,.05-k*.09);rlOnce('s'+i,()=>{})}
-      if(p>=b)rlOnce('si'+i,()=>{if(AU.on){noiseHit(1800,'bandpass',.05,.3);noiseHit(400,'lowpass',.06,.25)}})}
+      if(p>=b)rlOnce('si'+i,()=>{if(AU.on&&!sndPlay('esc-cartucho',{g:.5,jit:.08})){noiseHit(1800,'bandpass',.05,.3);noiseHit(400,'lowpass',.06,.25)}})}
     if(p>.8)sh.visible=false;const pump=RL.parts.escopetaPump,o=P0(pump);const r=p>.84&&p<.97?Math.sin(seg(p,.84,.97)*Math.PI):0;pump.position.z=o.z+r*.08;
-    if(p>.88)rlOnce('pump',()=>{if(AU.on){noiseHit(900,'bandpass',.12,.45,400);setTimeout(()=>noiseHit(1400,'bandpass',.1,.4,600),140)}})}
+    if(p>.88)rlOnce('pump',()=>{if(AU.on&&!sndPlay('esc-bomba',{g:.65})){noiseHit(900,'bandpass',.12,.45,400);setTimeout(()=>noiseHit(1400,'bandpass',.1,.4,600),140)}})}
   else if(w==='rayo'){roll=Math.sin(seg(p,0,1)*Math.PI)*.4;tilt=-Math.sin(seg(p,0,1)*Math.PI)*.3;
     RL.parts.rayoRings.forEach((m,i)=>{m.rotation.z=p*40*(i%2?-1:1);m.position.z=m.userData.p0.z-Math.sin(p*Math.PI)*.01*(i+1)});
     const c=RL.parts.rayoCell,o=P0(c);if(p<.3){c.position.set(o.x,o.y+seg(p,.05,.3)*.09,o.z)}else if(p<.4){c.visible=false;rlOnce('cell',()=>{c.visible=true;rlDrop(c);c.visible=false})}

@@ -107,7 +107,8 @@ function frameBody(){
 
   const op=Math.max(0,Math.min(1,(BACK+5.5-curPos.z)/3.8)),oe=op*op*(3-2*op);
   doors.forEach(d=>d.hg.rotation.y=-d.s*oe*1.75);
-  if(oe>.06&&oePrev<=.06){noiseHit(500,'bandpass',.9,.25,1600);noiseHit(120,'lowpass',.25,.4)}
+  if(oe>.06&&oePrev<=.06){sndPlay('dooropen',{g:.5,rate:.85})||(noiseHit(500,'bandpass',.9,.25,1600),noiseHit(120,'lowpass',.25,.4))}
+  if(oe<.03&&oePrev>=.03)sndPlay('doorclose',{g:.42,rate:.85});
   oePrev=oe;
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on&&(mode==='explore'||mode==='corridor')){const dd=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(dd<1){stepAcc+=dd;if(stepAcc>.68){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}}
