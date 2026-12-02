@@ -22,6 +22,7 @@ js/
     montaje.js        ejecuta el «montaje» de cada ficha
   oficinas/           oficinas de Optix Studio
   sotano-zombis/      el sótano, el modo zombis, armas, laboratorio, Sala 0 y arsenal
+  tren-bruja/         el tren de la bruja: entrada en el hueco libre del pasillo y el recorrido
   sonido/             sonido sintetizado, música y motor del ambiente de las salas
   interfaz/           mapa, tour, paneles, cámara, explorar, guía, interacción y controles táctiles
 media/models/armas/   modelos de las armas (con CREDITOS.txt)
@@ -57,7 +58,7 @@ Coordenadas dentro de una sala: `u` son los metros desde la pared de la puerta (
 
 Lo demás se ajusta solo: puerta y neón en el pasillo, el mapa, ocultar por zonas, el pasaporte (un sello más), el sonido y la tele.
 
-**Huecos del pasillo:** hay 8 (2 lados × 4 puestos) y hoy hay 7 salas. El libre es el lado derecho, puesto 0, y en él aparece sola la puerta tapiada de «Próximamente», que desaparece cuando lo ocupa una sala. Para más de 8 salas habría que alargar el pasillo, con `BACK` y `LZ0` en `js/nucleo/motor.js`.
+**Huecos del pasillo:** hay 8 (2 lados × 4 puestos) y hoy hay 7 salas. El libre (lado derecho, puesto 0) lo ocupa el tren de la bruja, que se coloca solo en el primer hueco libre (`SOON_DOOR`). Si una sala nueva lo ocupara, el tren desaparecería: habría que alargar el pasillo. Para más de 8 salas habría que alargar el pasillo, con `BACK` y `LZ0` en `js/nucleo/motor.js`.
 
 Se probó creando una sala copiada de la feria: apareció su puerta con neón, se montó por dentro y el pasaporte pasó a 7 sellos, sin errores.
 
@@ -111,6 +112,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
+| tren de la bruja: escenas (`TR_ESC`, `trEscenas`), trazado (`TR_PTS`), velocidad (`trVel`), paradas, sonidos y foto final | `js/tren-bruja/tren.js` |
 | casetas de feria del vestíbulo (globos, latas, grúa de cápsulas) | `js/vestibulo/casetas-feria.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |
 | tour guiado (planos) | `js/interfaz/tour.js` |

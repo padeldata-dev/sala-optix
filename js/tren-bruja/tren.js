@@ -151,6 +151,8 @@ function trBuild(){if(TREN.built)return;TREN.built=true;bsLazyRun();
 /* ---------- escenas ---------- */
 const TRX_={};/* objetos de las escenas */
 function trZombi(tipo){const z=makeZombie(false);z.hp=100;zType(z,'normal',3);if(PERSONAJES[tipo])PERSONAJES[tipo].disfraz(z);z.state='show';z.moving=false;trG.add(z.root);return z}
+/* hacia dónde se gira la vagoneta (como en las atracciones de verdad): [desde, hasta, punto] */
+const TR_FOCO=[];
 function trEscenas(){const E=TR_ESC,X=TRX_;
   /* A · galería de retratos con relámpagos; el enmascarado salta de la pared */
   X.gal=[['media/comitiva-real-1-still.webp',-1],['media/eucaristia-fatal-2-still.webp',1],['media/anatolli-trailer-still.webp',-1],['media/hermanos-hellsing-still.webp',1],['media/fotos/pa-manos.webp',-1],['media/fotos/ta-vidente.webp',1]]
@@ -166,7 +168,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
       const f=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.16,.26,1);f.position.set(x,1.08,z);g.add(f);llamas.push(f)}
     const img=trPic('media/fotos/ta-pitonisa.webp',1.6,trAt(s,l,trW(s,l)-.06,1.7),0,.12);trFace(img,s,l);
     const z=trZombi('pitonisa');const zp=trAt(s,l,3.05,-.4);z.root.position.copy(zp);trFace(z.root,s,l);
-    X.bes={g,llamas,bola,img,z,zp,s,l}}
+    X.bes={g,llamas,bola,img,z,zp,s,l};TR_FOCO.push([s-5,s+2.6,()=>z.root.position])}
   /* C · la capilla del cura (Eucaristía Fatal): altar, cruz, una tele vieja con el tráiler y el cura que se levanta */
   {const s=E.cap,l=-1,c=trAt(s,l,2.3,-.4),g=new THREE.Group();g.position.copy(c);trFace(g,s,l);trG.add(g);
     const alt=new THREE.Mesh(new THREE.BoxGeometry(1.6,1,.6),new THREE.MeshStandardMaterial({color:0x3a3030,roughness:.8}));alt.position.y=.5;g.add(alt);
@@ -175,8 +177,8 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const tv=new THREE.Group();tv.position.set(.45,1.3,0);g.add(tv);const caja=new THREE.Mesh(new THREE.BoxGeometry(.6,.46,.42),new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.6}));tv.add(caja);
     const vid=loopScreen('media/eucaristia-fatal.mp4'),scr=new THREE.Mesh(new THREE.PlaneGeometry(.48,.34),new THREE.MeshBasicMaterial({color:0x111111,toneMapped:false}));scr.position.z=.215;tv.add(scr);
     const pos=trPic('media/fotos/mk-sacerdote.webp',1.1,trAt(s+2.4,l,trW(s+2.4,l)-.06,1.6),0,.12);trFace(pos,s+2.4,l);
-    const z=trZombi('cura');const zp=trAt(s,l,2.3,-.4);zp.addScaledVector(trNorm(s),l*.55);z.root.position.copy(zp).setY(zp.y-1.4);trFace(z.root,s,l);
-    X.cap={g,vid,scr,z,zp,s,l,velas:[]}}
+    const z=trZombi('cura');const zp=trAt(s,l,2.3,-.4);zp.addScaledVector(trNorm(s),-l*.05);z.root.position.copy(zp).setY(zp.y-1.4);trFace(z.root,s,l);
+    X.cap={g,vid,scr,z,zp,s,l,velas:[]};TR_FOCO.push([s-6,s+1.5,()=>g.position])}
   /* D · los hermanos Hellsing: oscuridad y dos linternas que vienen corriendo */
   {const ls=[0,1].map(i=>{const f=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff4d8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));f.scale.setScalar(.9);trG.add(f);return f});
     X.hel={ls,s:E.hel}}
@@ -186,7 +188,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const fr=new THREE.Mesh(new THREE.BoxGeometry(1.7,1,.06),trBlack);fr.position.z=-.04;scr.add(fr);
     const z=trZombi('normal');const zp=trAt(s,l,1.5,-.4);z.root.position.copy(zp);trFace(z.root,s,l);z.root.rotation.x=0;z.body.rotation.x=-Math.PI/2+.02;z.body.position.y=.12;
     const sab=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.9),new THREE.MeshLambertMaterial({color:0xf4f4f0,side:THREE.DoubleSide}));sab.rotation.x=-Math.PI/2;sab.position.set(0,.36,.95);z.root.add(sab);
-    X.cri={cinta,vid,scr,z,sab,s,l}}
+    X.cri={cinta,vid,scr,z,sab,s,l};TR_FOCO.push([s-3,s+1.8,()=>z.root.position])}
   /* G · el encapuchado: se apagan las luces y cada vez está más cerca */
   {const lamps=[];for(let s=E.enc;s<E.enc+12;s+=3){const p=trAt(s,0,0,2.9),b=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd8a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.7}));b.scale.setScalar(.7);b.position.copy(p);trG.add(b);lamps.push(b)}
     const fig=trPic('media/fotos/mk-encapuchado.webp',1.7,new THREE.Vector3(),0,0);fig.children[0].visible=false;fig.visible=false;X.enc={lamps,fig,s:E.enc}}
@@ -195,7 +197,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const sopa=new THREE.Mesh(new THREE.CircleGeometry(.48,20),new THREE.MeshBasicMaterial({color:0x50ff40,toneMapped:false}));sopa.rotation.x=-Math.PI/2;sopa.position.copy(c).setY(c.y+.55);trG.add(sopa);
     const vap=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x60ff40,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));vap.scale.set(1.8,2.2,1);vap.position.copy(c).setY(c.y+1.2);trG.add(vap);
     const b=trBruja();b.g.scale.setScalar(1.1);trG.add(b.g);const nest=trAt(s+3.5,0,0,2.7);b.g.position.copy(nest);
-    X.bru={b,nest,c,vap,s}}
+    X.bru={b,nest,c,vap,s};TR_FOCO.push([s-7,s-1.2,()=>c])}
   /* I · final: el ataúd de Anatolli y el cartel de la película que nunca se estrenó */
   {const s=E.fin,l=1,c=trAt(s,l,2.2,-.4),g=new THREE.Group();g.position.copy(c);trFace(g,s,l);trG.add(g);
     const ata=new THREE.Mesh(new THREE.BoxGeometry(.8,2.1,.35),new THREE.MeshStandardMaterial({color:0x2a1408,roughness:.7}));ata.position.set(0,1.05,-.25);g.add(ata);
@@ -206,15 +208,15 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const hojas=[];const sd=TRL-1.6,p=trSample(sd).clone(),n=trNorm(sd).clone();for(const sx of[-1,1]){const h=new THREE.Group();h.position.copy(p).addScaledVector(n,sx*1.0).setY(p.y-.4);h.rotation.y=Math.atan2(n.x,n.z)+Math.PI/2;trG.add(h);
       const d=new THREE.Mesh(new THREE.BoxGeometry(1,2.2,.05),new THREE.MeshStandardMaterial({color:0x5a0a10,roughness:.8}));d.position.set(sx*-.5,1.1,0);h.add(d);hojas.push({h,sx,r0:h.rotation.y})}
     const luz=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));luz.scale.setScalar(5);luz.position.copy(trAt(TRL-.2,0,0,1.2));trG.add(luz);
-    X.fin={z,zp,s,l,hojas,luz,tapa}}}
+    X.fin={z,zp,s,l,hojas,luz,tapa};TR_FOCO.push([s-5,s+1.2,()=>z.root.position])}}
 /* ---------- velocidad: rápida en los tramos vacíos, despacio en las escenas, parada en los sustos; la bajada acelera sola ---------- */
-function trVel(s){const E=TR_ESC;let v=2.1;
+function trVel(s){const E=TR_ESC;let v=2.8;
   const cerca=(c,a,b,vv)=>{if(s>c-a&&s<c+b)v=Math.min(v,vv)};
-  cerca(E.gal,6,8,1.3);cerca(E.bes,5,3,.9);cerca(E.cap,4,4,1.1);cerca(E.cri,4,4,1.2);cerca(E.bru,5,3,1);cerca(E.fin,4,4,1.1);
-  if(s>E.hel-3&&s<E.cai-6)v=2.6;
-  if(s>E.cai-6&&s<E.cai+8)v=4.4;/* bajada */
-  if(s>E.enc&&s<E.enc+13)v=1.5;
-  if(s>TRL-4)v=1.4;
+  cerca(E.gal,6,8,1.7);cerca(E.bes,5,3,1.2);cerca(E.cap,4,4,1.5);cerca(E.cri,4,4,1.6);cerca(E.bru,5,3,1.3);cerca(E.fin,4,4,1.5);
+  if(s>E.hel-3&&s<E.cai-6)v=3;
+  if(s>E.cai-6&&s<E.cai+8)v=4.6;/* bajada */
+  if(s>E.enc&&s<E.enc+13)v=1.9;
+  if(s>TRL-4)v=1.8;
   return v}
 /* paradas: [s, segundos] */
 function trParadas(){const E=TR_ESC;return [[E.bes,2.4],[E.enc+11.2,1.1],[E.bru,2.6]].map(([s,d])=>({s,d,done:false}))}
@@ -286,6 +288,8 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   /* vagoneta y cámara */
   const p=trSample(T.s).clone(),pa=trSample(Math.min(TRL,T.s+.8)).clone();T.vagon.position.copy(p).setY(p.y-.38);T.vagon.lookAt(pa.x,p.y-.38+(pa.y-p.y),pa.z);
   const eye=_trA.copy(p).setY(p.y+1.2);const la=trSample(Math.min(TRL,T.s+3)).clone();la.y+=.95;
+  let fw=0,fp=null;for(const [a,b,f] of TR_FOCO){if(T.s>a&&T.s<b){fw=Math.min(1,(T.s-a)/2,(b-T.s)/1.5);fp=f();break}}
+  T.fw=(T.fw||0)+(fw-(T.fw||0))*Math.min(1,dt*3);if(fp){T.fp=fp}if(T.fp&&T.fw>.01){_trB.copy(T.fp);_trB.y=p.y+1.1;la.lerp(_trB,T.fw*.8)}
   T.shake=Math.max(0,T.shake-dt*1.6);const sh=T.shake*.06+T.v*.004;
   eye.x+=(Math.random()-.5)*sh;eye.y+=(Math.random()-.5)*sh+Math.sin(time*9)*.004*T.v;
   camera.position.copy(trG.localToWorld(eye));camera.lookAt(trG.localToWorld(la));camera.rotateY(yaw);camera.rotateX(pitch);
@@ -349,10 +353,10 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   if(pasa('bru0',R.s-7))trCarcajada(1);
   if(pasa('bru1',R.s-.3)){R.t=time;trCadenas()}
   if(R.t){const k=(time-R.t);const b=R.b;
-    if(k<1.1){const e=Math.min(1,k/1.1),from=R.nest,to=trAt(T.s+1.2,0,.15,.25);b.g.position.lerpVectors(from,to,e*e);b.g.position.y+=Math.sin(e*Math.PI)*.5;
+    if(k<1.1){const e=Math.min(1,k/1.1),from=R.nest,to=trAt(T.s+1.7,0,.1,-.45);b.g.position.lerpVectors(from,to,e*e);b.g.position.y+=Math.sin(e*Math.PI)*.5;
       _trB.copy(trSample(T.s));b.g.rotation.y=Math.atan2(_trB.x-b.g.position.x,_trB.z-b.g.position.z);b.bD.rotation.x=-2.4*e}
     else if(k<1.35){b.bD.rotation.x=-2.4+(k-1.1)/.25*3.6;if(!R.zas){R.zas=1;trZas();trCarcajada(1.2);T.shake=1.2;trFlash('¡ZAS!','rgba(80,255,60,.35)');TREN.snap=true}}
-    else if(k<3){const e=(k-1.35)/1.65;b.g.position.lerpVectors(trAt(T.s+1.2,0,.15,.25),trAt(R.s-6,0,0,3.6),e);b.bD.rotation.x=1.2-e}
+    else if(k<3){const e=(k-1.35)/1.65;b.g.position.lerpVectors(trAt(T.s+1.7,0,.1,-.45),trAt(R.s-6,0,0,3.6),e);b.bD.rotation.x=1.2-e}
     else{R.t=0;R.zas=0}}
   /* I · final */
   const I=X.fin;if(en(I.s-8,I.s+6)){trLights.key.color.setHex(0xff6020);trLights.key.position.copy(trAt(I.s,I.l,1.4,2));trLights.key.intensity=Math.random()<.15?.2:1.5;zPose(I.z,dt);
@@ -368,7 +372,7 @@ function trBajar(){const T=TREN;T.ph='';T.on=false;T.dentro=false;trG.visible=fa
   document.body.classList.remove('tren');yaw=yawT=pitch=pitchT=0;
   const D=SOON_DOOR,pv=T.prev||{};const fx=D.s*(CW/2-1.1),fz=D.dzc;
   if(pv.explore){P.x=fx;P.z=fz;P.y=FY;P.yaw=D.s>0?-Math.PI/2:Math.PI/2;P.pitch=0;P.vx=P.vz=0;exploreOn=true;setMode('explore');setExploreUI(true);requestLock()}
-  else{prog=Math.max(0,Math.min(.97,(ZS-fz)/(ZS-ZE)));curPos.set(0,4.26,ZS+(ZE-ZS)*prog);curLook.set(0,4.12,curPos.z-8);setMode('corridor')}
+  else{document.body.classList.add('moved');prog=Math.max(0,Math.min(.97,(ZS-fz)/(ZS-ZE)));curPos.set(0,4.26,ZS+(ZE-ZS)*prog);curLook.set(0,4.12,curPos.z-8);setMode('corridor')}
   later(200,()=>$('mkFade').classList.remove('on'));
   if(T.foto)later(700,()=>photoTaken(T.foto).catch(()=>{}));else later(400,()=>toast('🧙‍♀️ ¡Has sobrevivido al tren de la bruja!'))}
 /* la foto del viaje se saca justo al recibir el escobazo (ver bucle.js: TREN.snap) */
