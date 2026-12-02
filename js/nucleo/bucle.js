@@ -135,7 +135,7 @@ function frameBody(){
     else if(avg<1/57){if(++goodRuns>=4&&prScale<1&&time-lastDrop>20&&!noRaise){prScale=Math.min(1,prScale+.15);applyPR();goodRuns=0;lastRaise=time}}else goodRuns=0;
     fpsAcc=fpsN=0}}
   if(first&&(texPending<=0||time>6)&&(reduceMotion||performance.now()-T0>2900)){first=false;const L=$('loader');$('lbarI').style.width='100%';$('lmsg').textContent='Adelante';
-    setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180)},350);setTimeout(()=>{L.classList.add('done');showRot();deepLink()},reduceMotion?400:1900)}
+    setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180);optixJingle(.8)},350);setTimeout(()=>{L.classList.add('done');showRot();deepLink()},reduceMotion?400:1900)}
 }
 /* el siguiente fotograma se pide antes de dibujar: si algo falla en un fotograma, la web sigue viva en vez de congelarse */
 let frameErrN=0;

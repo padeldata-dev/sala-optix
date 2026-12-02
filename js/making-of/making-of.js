@@ -120,8 +120,9 @@ function loadMakingPhotos(){if(mkLoaded)return;mkLoaded=true;
 /* cambio de sitio: fundido a negro con la cartela del sitio (logo, «Universo Optix» y su nombre). Sin título, fundido corto. */
 function fadeCard(title,kick){const f=$('mkFade');f.querySelector('.mft').textContent=title||'';f.querySelector('.mfk').textContent=kick||'Universo Optix';f.classList.toggle('card',!!title)}
 function mkFade(cb,title,kick){fadeCard(title,kick);sndPlay('dooropen',{g:.4,rate:.9})||SFX.door();const f=$('mkFade');f.classList.add('on');
-  if(title&&AU.on)later(520,()=>{noiseHit(2600,'bandpass',.05,.35);noiseHit(180,'lowpass',.12,.4)});/* golpe de claqueta */
-  setTimeout(()=>{cb();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>f.classList.remove('card'),450)},title?1150:120)},460)}
+  /* el sonido baja durante el fundido y vuelve con el sitio nuevo; con cartela, golpe de claqueta y la sintonía */
+  if(AU.on&&AU.ctx){aSet(AU.master.gain,.3,.12);if(title)later(520,()=>{noiseHit(2600,'bandpass',.05,.35);noiseHit(180,'lowpass',.12,.4);optixJingle(.9)})}
+  setTimeout(()=>{try{cb()}catch(e){console.error(e)}setTimeout(()=>{if(AU.ctx)aSet(AU.master.gain,AU.on?.9:0,.3);f.classList.remove('on');setTimeout(()=>f.classList.remove('card'),450)},title?1150:120)},460)}
 function enterMaking(){track('rodaje');zoneRun('mk');loadMakingPhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=MX;P.z=MZ-MD/2+1.2;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;mkIn=true},'Detrás de las cámaras','Rodaje · Universo Optix')}
 function exitMaking(){mkFade(()=>{P.x=4.55+LDX;P.z=LZ0+1.6;P.y=FY;P.yaw=Math.PI;P.pitch=0;P.vx=P.vz=0;mkIn=false},'Vestíbulo')}
 function updateMaking(t){const inMk=MK_IN(camera.position.x,camera.position.z);if(inMk&&!ZDONE.mk)zoneRun('mk');mkScr.set(inMk);if(!inMk){if(mkSound){mkSound=false;mkScr.v.muted=true}return}if(mkG.userData.scr.material.map!==mkScr.tex&&mkScr.v.readyState>=2){mkG.userData.scr.material.map=mkScr.tex;mkG.userData.scr.material.needsUpdate=true}if(Math.floor(t*12)!==mkG.userData.f){mkG.userData.f=Math.floor(t*12);drawMkScreen(t)}

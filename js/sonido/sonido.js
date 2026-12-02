@@ -97,4 +97,7 @@ function musicTick(){
     MU.next+=.5;
   }
 }
+/* sintonía de Universo Optix: cuatro notas de campana en el mismo Re menor que la música del pasillo.
+   Suena en cada cartela de cambio de sitio y al abrirse las puertas del principio: es el «sello» sonoro de la web. */
+function optixJingle(v){if(!AU.on||!AU.ctx)return;musicInit();const t=aNow()+.05,k=v||1;[[74,0,.1],[81,.17,.085],[77,.34,.08],[86,.62,.11]].forEach(([m,d,g])=>bell(t+d,m,g*k))}
 function musicLevel(lv){if(!MU.ready)return;MU.on=lv>.01;aSet(MU.bus.gain,lv*.85,1.4)}

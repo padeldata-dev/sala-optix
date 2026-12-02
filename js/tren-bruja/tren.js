@@ -284,7 +284,7 @@ function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;yaw+=(yawT-yaw)*(1-M
       const dz=S.cart.position.z;S.hojas.forEach(o=>{const k=Math.max(0,Math.min(1,(1.2-dz)/.9));o.h.rotation.y=o.sx*k*1.4});
       if(dz<1.1&&!T.puerta){T.puerta=1;trPuerta()}
       camera.position.copy(seat);camera.lookAt(ahead);if(T.clackA===undefined)T.clackA=0;T.clackA+=T.v*dt;if(T.clackA>1.2){T.clackA=0;trClack(T.v)}
-      if(dz<.6&&!T.fade){T.fade=1;fadeCard('El tren de la bruja','Agárrate fuerte');$('mkFade').classList.add('on');later(480,()=>{trEntrar()})}}
+      if(dz<.6&&!T.fade){T.fade=1;fadeCard('El tren de la bruja','Agárrate fuerte');optixJingle(.7);$('mkFade').classList.add('on');later(480,()=>{trEntrar()})}}
     camera.rotateY(yaw);camera.rotateX(pitch);return}
   if(T.ph==='viaje'){trViaje(dt,time);return}}
 function trEntrar(){const T=TREN;trBuild();zoneRun('tr');T.ph='viaje';T.s=0;T.v=1.4;T.t=0;T.dentro=true;T.par=trParadas();T.clackA=0;T.ev={};T.puerta=0;T.fade=0;trG.visible=true;
