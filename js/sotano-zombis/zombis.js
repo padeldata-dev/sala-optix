@@ -167,7 +167,7 @@ function zmSiren(){if(!AU.on)return;const c=AU.ctx,t=aNow(),o=c.createOscillator
   o.connect(lp).connect(e).connect(AU.master);o.start(t);o.stop(t+3.8)}
 /* ---- interfaz ---- */
 function zmMsg(html,secs){const m=$('zmMsg');m.innerHTML=html;m.classList.add('on');ZM.msgT=secs||3}
-function zmHud(){$('zmRound').textContent=ZM.round||'';$('zmPts').textContent=ZM.pts;$('zmMag').textContent=ZM.reload>0?'…':ZM.mag;$('zmWpn').textContent=WEAPONS[ZM.wpn||'pistola'].name+(ZM.up&&ZM.up[ZM.wpn]?' ★':'');$('zmAmmo').classList.toggle('low',ZM.mag<=2&&ZM.reload<=0)}
+function zmHud(){$('zmRound').textContent=ZM.round||'';$('zmPts').textContent=ZM.pts;$('zmMag').textContent=ZM.reload>0?'…':ZM.mag;{const a=ZM.wpn&&ZM.ammo&&ZM.ammo[ZM.wpn];$('zmRes').textContent=a?a.res:'';$('zmRes').classList.toggle('vacio',!!a&&a.res===0)}$('zmWpn').textContent=WEAPONS[ZM.wpn||'pistola'].name+(ZM.up&&ZM.up[ZM.wpn]?' ★':'');$('zmAmmo').classList.toggle('low',ZM.mag<=2&&ZM.reload<=0)}
 /* tipos de zombi: normal, corredor (rojizo), bruto (grande, lento y duro) y el jefe Sujeto 67 cada 10 rondas */
 const ZTYPES={normal:{s:1,hp:1,dmg:40,pts:1,tint:[1,1,1]},corredor:{s:.97,hp:.8,dmg:35,pts:1.2,tint:[1.25,.82,.78]},
   bruto:{s:1.3,hp:4.2,dmg:70,pts:3,speed:.55,tint:[.5,.55,.85],em:[0x2a1450,.14]},jefe:{s:1.5,hp:0,dmg:65,pts:0,speed:.95,tint:[.45,1.2,.55],em:[0x1aff5a,.22]}};
@@ -185,7 +185,7 @@ function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.c
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
-function zmStart(){track('zombis');goreClear();arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
+function zmStart(){track('zombis');goreClear();arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.ammo={};ZM.wpn=null;ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
   zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;if(ZM.round%10===0){ZM.bossDue=true;ZM.left++}
@@ -208,7 +208,7 @@ function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round
   else{ZM.state='idle';$('zmHud').hidden=true;toast('🏃 Has escapado del sótano. '+sum.replace(/<[^>]+>/g,''));if(ZM.result)setTimeout(()=>zmRankOpen(ZM.result),1800)}}
 function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   if(ZM.reload>0||ZM.cool>0)return;const W=WEAPONS[ZM.wpn];
-  if(ZM.mag<=0){zmClick(1800);zmReload();return}
+  if(ZM.mag<=0){zmClick(1800);if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas();return}
   ZM.mag--;ZM.cool=W.cool;ZM.kick=W.kick;ZM.flash=.05;zmShot(W);P.pitch=Math.min(1.3,P.pitch+.012*W.kick);
   gun.userData.flash.material.rotation=Math.random()*6;
   const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});
@@ -225,8 +225,8 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   hitBy.forEach((e,z)=>{const PJ=PERSONAJES[z.type];if(PJ&&PJ.esquiva&&z.hp-e.d>0&&Math.random()<PJ.esquiva){e.d=0;toast('🔮 ¡Lo vio venir!',1200)}z.hp-=e.d;goreHit(z,e,W,z.hp<=0);z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
     if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(PERSONAJES[z.type])toast(PERSONAJES[z.type].cae);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
-  if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
-function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
+  if(ZM.mag===0)setTimeout(()=>{if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas()},250);zmHud()}
+function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;if(zmAmmo(ZM.wpn).res<=0){zmClick(1800);zmSinBalas();return}ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */
 const zBloodT=bsTex(64,(c,w)=>{for(let i=0;i<14;i++){c.fillStyle=`rgba(${90+Math.random()*60|0},0,0,${.5+Math.random()*.5})`;c.beginPath();c.arc(w/2+(Math.random()-.5)*w*.6,w/2+(Math.random()-.5)*w*.6,3+Math.random()*12,0,7);c.fill()}});
 const zBlood=[];
@@ -262,7 +262,7 @@ function updateZombies(t,dt){
   updateZm2(t,dt);updatePops(dt);updateDrops(dt);
   /* arma */
   ZM.cool=Math.max(0,ZM.cool-dt);ZM.draw=Math.max(0,ZM.draw-dt*1.6);ZM.kick*=Math.exp(-dt*14);
-  if(ZM.reload>0){ZM.reload-=dt;if(ZM.reload<=0){ZM.reload=0;ZM.mag=WEAPONS[ZM.wpn].mag;zmHud()}}
+  if(ZM.reload>0){ZM.reload-=dt;if(ZM.reload<=0){ZM.reload=0;const a=zmAmmo(ZM.wpn),take=Math.min(WEAPONS[ZM.wpn].mag-ZM.mag,a.res);a.res-=take;ZM.mag+=take;a.mag=ZM.mag;zmHud()}}
   const rl=ZM.reload>0?Math.sin(Math.min(1,(ZM.reloadDur-ZM.reload)/ZM.reloadDur)*Math.PI):0,mv=Math.min(1,Math.hypot(P.vx,P.vz)/2.5),bob=Math.sin(P.bob*2);
   const A=rlAnim(ZM.reload>0?1-ZM.reload/ZM.reloadDur:-1);
   gun.position.set(.15+bob*.006*mv-A.roll*.03,-.135-ZM.draw*.25-rl*.03+A.lift+Math.abs(bob)*.005*mv,-.34+ZM.kick*.035+rl*.03);gun.rotation.set(ZM.kick*.22+A.tilt-ZM.draw*.8,A.roll*.25,A.roll);
