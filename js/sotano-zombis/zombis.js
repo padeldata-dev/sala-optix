@@ -20,7 +20,7 @@ const zmFlashL=new THREE.PointLight(0xffc080,0,7,1.6);scene.add(zmFlashL);
 /* puertas por las que salen */
 const ZDOORS=[[2.6,BZ0,0],[-5.3,BZ0,0],[-BW/2,BMID+2.8,Math.PI/2],[BW/2,BMID+3.0,-Math.PI/2],[BW/2+2.4,BMID-3.8+2.2,Math.PI,'lab'],[1.8,BZ0-3.6,-Math.PI/2,'cine']].map(([x,z,ry,zone],i)=>{
   const g=new THREE.Group();g.position.set(x,BASE_Y,z);g.rotation.y=ry;bsG.add(g);
-  const wood=bm({map:canvasTex(256,(c,w)=>{c.fillStyle='#3b2a1c';c.fillRect(0,0,w,w);for(let k=0;k<5;k++){c.fillStyle=`rgb(${48+Math.random()*20|0},${33+Math.random()*12|0},${22+Math.random()*8|0})`;c.fillRect(k*w/5+2,0,w/5-4,w)}
+  const wood=bm({map:bsTex(256,(c,w)=>{c.fillStyle='#3b2a1c';c.fillRect(0,0,w,w);for(let k=0;k<5;k++){c.fillStyle=`rgb(${48+Math.random()*20|0},${33+Math.random()*12|0},${22+Math.random()*8|0})`;c.fillRect(k*w/5+2,0,w/5-4,w)}
     for(let k=0;k<400;k++){c.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;c.fillRect(Math.random()*w,Math.random()*w,1,6+Math.random()*20)}
     c.fillStyle='rgba(90,40,20,.5)';c.fillRect(0,w*.2,w,10);c.fillRect(0,w*.75,w,10);
     if(i===0){c.save();c.translate(w/2,w*.45);c.rotate(-.12);c.fillStyle='rgba(170,20,20,.85)';c.font='900 40px "Big Shoulders Display",Impact,sans-serif';c.textAlign='center';c.fillText('NO ENTRAR',0,0);c.restore()}}),color:0x9a8a78});
@@ -40,10 +40,10 @@ const zGeo={limb:new THREE.CylinderGeometry(.065,.055,1,8),limbT:new THREE.Cylin
   torso:new THREE.CylinderGeometry(.19,.16,.62,10),hips:new THREE.CylinderGeometry(.165,.17,.2,10),head:new THREE.SphereGeometry(.125,14,10),
   eye:new THREE.SphereGeometry(.018,6,5),foot:new THREE.BoxGeometry(.11,.07,.25),hand:new THREE.BoxGeometry(.08,.11,.04),jaw:new THREE.BoxGeometry(.13,.05,.1),
   hair:new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI*.42),hitHead:new THREE.SphereGeometry(touch?.2:.16,8,6),hitBody:new THREE.BoxGeometry(touch?.62:.5,1.15,touch?.45:.36),shadow:new THREE.PlaneGeometry(1,1)};
-const zSkinT=canvasTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<90;i++){c.fillStyle=Math.random()<.6?`rgba(60,70,40,${.15+Math.random()*.3})`:`rgba(110,10,10,${.2+Math.random()*.4})`;c.beginPath();c.arc(Math.random()*w,Math.random()*w,2+Math.random()*9,0,7);c.fill()}});
-const zClothT=canvasTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<120;i++){c.fillStyle=Math.random()<.7?`rgba(0,0,0,${Math.random()*.35})`:`rgba(120,0,0,${.3+Math.random()*.4})`;c.fillRect(Math.random()*w,Math.random()*w,2+Math.random()*10,2+Math.random()*14)}
+const zSkinT=bsTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<90;i++){c.fillStyle=Math.random()<.6?`rgba(60,70,40,${.15+Math.random()*.3})`:`rgba(110,10,10,${.2+Math.random()*.4})`;c.beginPath();c.arc(Math.random()*w,Math.random()*w,2+Math.random()*9,0,7);c.fill()}});
+const zClothT=bsTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<120;i++){c.fillStyle=Math.random()<.7?`rgba(0,0,0,${Math.random()*.35})`:`rgba(120,0,0,${.3+Math.random()*.4})`;c.fillRect(Math.random()*w,Math.random()*w,2+Math.random()*10,2+Math.random()*14)}
   c.globalCompositeOperation='destination-out';for(let i=0;i<7;i++){c.beginPath();c.arc(Math.random()*w,w*(.75+Math.random()*.3),5+Math.random()*10,0,7);c.fill()}});
-const zShadowT=canvasTex(64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
+const zShadowT=bsTex(64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
 const zFaceT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,128);
   for(let i=0;i<60;i++){x.fillStyle=`rgba(70,80,50,${Math.random()*.3})`;x.beginPath();x.arc(Math.random()*256,Math.random()*128,2+Math.random()*7,0,7);x.fill()}
   x.fillStyle='#1d1a16';x.fillRect(0,0,256,30);for(let i=0;i<40;i++){x.fillRect(Math.random()*256,26,3,4+Math.random()*12)}x.fillRect(96,0,160,64);
@@ -128,7 +128,7 @@ const gun=new THREE.Group();gun.visible=false;camera.add(gun);
   B(.006,.01,.012,0,.021,-.085,metal);B(.022,.008,.01,0,.02,.085,metal);
   const tg=new THREE.Mesh(new THREE.TorusGeometry(.017,.004,5,10,Math.PI),metal);tg.position.set(0,-.036,.02);tg.rotation.set(0,Math.PI/2,Math.PI);gun.add(tg);
   B(.055,.085,.075,.004,-.085,.075,skinM,-.22);B(.02,.024,.06,-.024,-.04,.04,skinM);B(.06,.06,.12,.0,-.115,.15,new THREE.MeshStandardMaterial({color:0x22232a,roughness:.9}),-.4);
-  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(.25,'rgba(255,190,80,.9)');g.addColorStop(1,'rgba(255,90,0,0)');c.fillStyle=g;
+  const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:bsTex(64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(.25,'rgba(255,190,80,.9)');g.addColorStop(1,'rgba(255,90,0,0)');c.fillStyle=g;
     c.beginPath();for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=i%2?w*.18:w*.5;c.lineTo(w/2+Math.cos(a)*r,w/2+Math.sin(a)*r)}c.fill()}),color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   fl.material.color.setRGB(3,2.4,1.6);fl.scale.set(.16,.16,1);fl.position.set(0,.005,-.13);fl.visible=false;gun.add(fl);gun.userData.flash=fl}
 gun.position.set(.16,-.15,-.36);gun.scale.setScalar(.72);
@@ -214,7 +214,7 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
 function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */
-const zBloodT=canvasTex(64,(c,w)=>{for(let i=0;i<14;i++){c.fillStyle=`rgba(${90+Math.random()*60|0},0,0,${.5+Math.random()*.5})`;c.beginPath();c.arc(w/2+(Math.random()-.5)*w*.6,w/2+(Math.random()-.5)*w*.6,3+Math.random()*12,0,7);c.fill()}});
+const zBloodT=bsTex(64,(c,w)=>{for(let i=0;i<14;i++){c.fillStyle=`rgba(${90+Math.random()*60|0},0,0,${.5+Math.random()*.5})`;c.beginPath();c.arc(w/2+(Math.random()-.5)*w*.6,w/2+(Math.random()-.5)*w*.6,3+Math.random()*12,0,7);c.fill()}});
 const zBlood=[];
 function zmBlood(p,head){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:zBloodT,color:0xb01010,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.setScalar(head?.35:.25);scene.add(s);zBlood.push({o:s,t:.35,spr:true});
   const ds=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({map:zBloodT,color:0x6a0808,transparent:true,depthWrite:false,opacity:.85}));ds.rotation.set(-Math.PI/2,0,Math.random()*6);

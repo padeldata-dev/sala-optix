@@ -1,4 +1,9 @@
 /* El sótano: compuerta secreta, escalera, pasadizo, atrezo, esqueleto y mesa de laboratorio. */
+/* texturas pintadas del sótano: se dibujan la primera vez que el sótano se ve (no al abrir la web) */
+const BS_LAZY=[];let bsLazyDone=false;
+function bsTex(size,draw,rep){const c=document.createElement('canvas');c.width=c.height=size;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}const f=()=>{draw(c.getContext('2d'),size);t.needsUpdate=true};if(bsLazyDone)f();else BS_LAZY.push(f);return t}
+function bsLazyRun(){if(bsLazyDone)return;bsLazyDone=true;const L=BS_LAZY.splice(0);for(const f of L){try{f()}catch(e){console.error('sótano',e)}}}
 /* ---- el sótano: compuerta secreta bajo el neón de Optix Studio ---- */
 const BSM={open:false,below:false,anim:0,first:true,drone:null,nextDrip:0,fog0:null};try{BSM.first=!localStorage.getItem('optix-sotano')}catch(e){}
 bigLogo.userData.action='logo';lobbyTargets.push(bigLogo);
@@ -17,7 +22,7 @@ const toB=(x,z)=>[-x,HZ1+LZ1+CL2-z];
 const BMATS=[];const bm=(o)=>{const m=new THREE.MeshBasicMaterial(o);m.color.convertSRGBToLinear();m.userData.base=m.color.clone();BMATS.push(m);return m};
 const stoneT=new THREE.TextureLoader().load('media/tex/room_stone.webp');stoneT.encoding=THREE.sRGBEncoding;stoneT.wrapS=stoneT.wrapT=THREE.RepeatWrapping;
 const stoneF=new THREE.TextureLoader().load('media/tex/floor_stone.webp');stoneF.encoding=THREE.sRGBEncoding;stoneF.wrapS=stoneF.wrapT=THREE.RepeatWrapping;stoneF.repeat.set(4,2.5);
-const damp=canvasTex(512,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);for(let i=0;i<60;i++){const g=x.createRadialGradient(Math.random()*w,Math.random()*w*.4+w*.6,0,Math.random()*w,w,60+Math.random()*120);g.addColorStop(0,'rgba(40,60,30,.55)');g.addColorStop(1,'rgba(40,60,30,0)');x.fillStyle=g;x.fillRect(0,0,w,w)}
+const damp=bsTex(512,(x,w)=>{x.fillStyle='#fff';x.fillRect(0,0,w,w);for(let i=0;i<60;i++){const g=x.createRadialGradient(Math.random()*w,Math.random()*w*.4+w*.6,0,Math.random()*w,w,60+Math.random()*120);g.addColorStop(0,'rgba(40,60,30,.55)');g.addColorStop(1,'rgba(40,60,30,0)');x.fillStyle=g;x.fillRect(0,0,w,w)}
   for(let i=0;i<40;i++){x.strokeStyle=`rgba(30,40,25,${.2+Math.random()*.3})`;x.lineWidth=1+Math.random()*3;const x0=Math.random()*w;x.beginPath();x.moveTo(x0,0);x.lineTo(x0+(Math.random()-.5)*20,Math.random()*w*.7);x.stroke()}});
 /* una sola textura de piedra para todas las paredes del sótano: la repetición va en las UV de cada pared (antes cargaba una copia por pared, ~90 MB de GPU) */
 let BSTONE=null;function bstone(){if(!BSTONE){BSTONE=new THREE.TextureLoader().load('media/tex/room_stone.webp');BSTONE.encoding=THREE.sRGBEncoding;BSTONE.wrapS=BSTONE.wrapT=THREE.RepeatWrapping}return BSTONE}
@@ -69,7 +74,7 @@ const bulbMat=new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false});con
 const bulbGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.6}));bulbGlow.scale.set(2.6,2.6,1);bulbGlow.position.copy(bulbB.position);bsG.add(bulbGlow);
 const bulbPool=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xffa050,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.22}));bulbPool.rotation.x=-Math.PI/2;bulbPool.position.set(0,BASE_Y+.025,bulbZ);bsG.add(bulbPool);
 var webTx;function webT0(){return webTx||(webTx=webTex())}
-function webTex(){return canvasTex(256,(x,w)=>{x.strokeStyle='rgba(235,235,225,.55)';x.lineWidth=1.2;for(let i=0;i<9;i++){const a=i/8*Math.PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*w);x.stroke()}
+function webTex(){return bsTex(256,(x,w)=>{x.strokeStyle='rgba(235,235,225,.55)';x.lineWidth=1.2;for(let i=0;i<9;i++){const a=i/8*Math.PI/2;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*w,Math.sin(a)*w);x.stroke()}
   for(let r=20;r<w;r+=22){x.beginPath();for(let i=0;i<=8;i++){const a=i/8*Math.PI/2,rr=r+(i%2?6:-4);const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}})}
 const webT=webT0();
 [[-BW/2+.02,BZ0+.02,0],[BW/2-.02,BZ0+.02,Math.PI/2],[-BW/2+.02,STZ0-.02,-Math.PI/2],[BW/2-.02,STZ0-.02,Math.PI]].forEach(([x,z,r])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({map:webT,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
@@ -106,7 +111,7 @@ function lostPoster(L){const c=document.createElement('canvas');c.width=512;c.he
     for(let i=0;i<14;i++){x.strokeStyle=`rgba(230,220,190,${.1+Math.random()*.2})`;x.lineWidth=1;x.beginPath();const sx=Math.random()*512;x.moveTo(sx,0);x.lineTo(sx+(Math.random()-.5)*40,740);x.stroke()}
     x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(512,0);x.lineTo(430,0);x.lineTo(470,40);x.lineTo(440,70);x.lineTo(512,120);x.fill();x.beginPath();x.moveTo(0,740);x.lineTo(0,650);x.lineTo(40,690);x.lineTo(20,720);x.lineTo(90,740);x.fill();x.globalCompositeOperation='source-over';
     t.needsUpdate=true;L.cv=c};
-  if(L.img){const im=new Image();im.onload=()=>draw(im);im.src=L.img}draw(null);return t}
+  const go=()=>{if(L.img){const im=new Image();im.onload=()=>draw(im);im.src=L.img}draw(null)};if(bsLazyDone)go();else BS_LAZY.push(go);return t}
 const lostPosters=[];LOST.forEach(L=>ACTION_LABEL[L.id]='¿Qué es esto?');
 LOST.forEach((L,i)=>{const w=L.big?1.5:1.0,h=w*740/512;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:lostPoster(L),transparent:true}));m.material.userData.base=new THREE.Color(1,1,1);BMATS.push(m.material);
   if(i===0)m.position.set(0,BASE_Y+1.75,BZ0+.03);else{const sx=i===2?1:-1;m.position.set(sx*(BW/2-.03),BASE_Y+1.6,BMID+(i===3?1.2:-1.2));m.rotation.y=-sx*Math.PI/2;if(i===3){m.position.x=BW/2-.03;m.rotation.y=-Math.PI/2;m.position.z=BMID+1.4}}
@@ -119,7 +124,7 @@ function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').class
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
   toast('🕳️ Algo se ha abierto en la pared, bajo el neón…');lobbyTargets.push(trapHole)}
-function enterBasement(){track('sotano');arsLoad();zgLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
+function enterBasement(){bsLazyRun();track('sotano');arsLoad();zgLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;
@@ -133,6 +138,7 @@ function basementMood(on){
 let flick=1;
 function updateBasement(t,dt){
   bsG.visible=BSM.below||TOUR.zone==='base'||(BSM.open&&Math.hypot(camera.position.x,camera.position.z-LZ1)<16);
+  if(bsG.visible&&!bsLazyDone)bsLazyRun();
   if(bsG.visible)corrLamps.forEach(c=>{const f=.55+.45*Math.sin(t*1.7+c.ph)*Math.sin(t*5.3+c.ph*2)+(Math.random()<.03?-.5:0);c.gl.material.opacity=.32*Math.max(.1,f);c.pool.material.opacity=.16*Math.max(.1,f)});
   if(BSM.open&&BSM.anim<1){BSM.anim=Math.min(1,BSM.anim+dt*.55);const e=BSM.anim<.15?0:Math.min(1,(BSM.anim-.15)/.85),k=e*e*(3-2*e);
     trapDoor.position.y=FY+TD_H/2-k*(TD_H+.05);trapDoor.position.z=LZ1+(BSM.anim<.15?Math.abs(Math.sin(t*60))*.008:0);glowDown.material.opacity=.5*k;
