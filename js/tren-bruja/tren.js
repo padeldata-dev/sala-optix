@@ -14,8 +14,8 @@ const trSkullT=canvasTex(256,(x,w)=>{x.fillStyle='#16080a';x.fillRect(0,0,w,w);x
   for(let i=0;i<4;i++)x.fillRect(w*(.36+i*.08),w*.64,w*.03,w*.1);x.strokeStyle='#d4a640';x.lineWidth=10;x.strokeRect(6,6,w-12,w-12)});
 function trVagon(){const g=new THREE.Group();const M=(geo,m,x,y,z,rx)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;g.add(o);return o};
   M(new THREE.BoxGeometry(1.06,.5,1.5),trRed,0,.5,0);
-  M(new THREE.BoxGeometry(1.06,.5,.5),trRed,0,.82,.62,-.5);/* morro inclinado */
-  const cara=M(new THREE.PlaneGeometry(.5,.42),new THREE.MeshBasicMaterial({map:trSkullT}),0,.92,.86,-.5);cara.position.z=.88;
+  M(new THREE.BoxGeometry(1.06,.34,.42),trRed,0,.74,.6,-.35);/* morro inclinado */
+  const cara=M(new THREE.PlaneGeometry(.42,.32),new THREE.MeshBasicMaterial({map:trSkullT}),0,.74,.83,-.35);
   M(new THREE.BoxGeometry(1.1,.06,1.56),trGold,0,.76,0);M(new THREE.BoxGeometry(1.1,.05,1.56),trGold,0,.27,0);
   M(new THREE.BoxGeometry(.9,.55,.12),trBlack,0,1.02,-.6);M(new THREE.BoxGeometry(.9,.12,.6),trBlack,0,.78,-.3);/* asiento */
   const bar=M(new THREE.CylinderGeometry(.025,.025,.95,10),trGold,0,1.02,.2);bar.rotation.z=Math.PI/2;
@@ -132,7 +132,7 @@ function trBuild(){if(TREN.built)return;TREN.built=true;bsLazyRun();
   const cinta=(fa,fb,mat,uK,vK)=>{const P=[],U=[],I=[];TR_S.forEach((p,i)=>{const s=i*.5,n=TR_N[i],a=fa(p,n,s),b=fb(p,n,s);P.push(a.x,a.y,a.z,b.x,b.y,b.z);U.push(s/uK,0,s/uK,vK(a,b))});
     for(let i=0;i<TR_S.length-1;i++){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();
     const m=new THREE.Mesh(G,mat);m.frustumCulled=false;trG.add(m);return m};
-  const wM=new THREE.MeshStandardMaterial({map:wallT,roughness:.95,side:THREE.DoubleSide});
+  const wM=new THREE.MeshStandardMaterial({map:wallT,roughness:.9,color:0xc8b8b0,side:THREE.DoubleSide});
   const Y0=-.4,Y1=3.1;
   cinta((p,n,s)=>p.clone().addScaledVector(n,trW(s,1)).setY(p.y+Y0),(p,n,s)=>p.clone().addScaledVector(n,trW(s,1)).setY(p.y+Y1),wM,2.6,()=>1);
   cinta((p,n,s)=>p.clone().addScaledVector(n,-trW(s,-1)).setY(p.y+Y0),(p,n,s)=>p.clone().addScaledVector(n,-trW(s,-1)).setY(p.y+Y1),wM,2.6,()=>1);
@@ -144,7 +144,7 @@ function trBuild(){if(TREN.built)return;TREN.built=true;bsLazyRun();
   const NS=Math.floor(TRL/.6),sl=new THREE.InstancedMesh(new THREE.BoxGeometry(.95,.05,.13),new THREE.MeshStandardMaterial({color:0x2e1e12,roughness:1}),NS),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
   for(let i=0;i<NS;i++){const s=i*.6,p=trSample(s),n=trNorm(s);e.set(0,Math.atan2(n.x,n.z)+Math.PI/2,0);q.setFromEuler(e);m4.compose(new THREE.Vector3(p.x,p.y-.36,p.z),q,new THREE.Vector3(1,1,1));sl.setMatrixAt(i,m4)}trG.add(sl);
   /* luces del recorrido: lámpara de la vagoneta, luz de escena y destellos (solo existen mientras vas montado) */
-  trLights.lamp=new THREE.PointLight(0xffc890,1.1,7,2);trLights.key=new THREE.PointLight(0xff3030,0,10,2);trLights.fx=new THREE.PointLight(0xffffff,0,16,2);
+  trLights.lamp=new THREE.PointLight(0xffc890,2.4,10,1.6);trLights.key=new THREE.PointLight(0xff3030,0,10,2);trLights.fx=new THREE.PointLight(0xffffff,0,16,2);
   for(const k in trLights){trLights[k].visible=false;trG.add(trLights[k])}
   TREN.vagon=trVagon();trG.add(TREN.vagon);
   trEscenas()}
@@ -254,7 +254,7 @@ function trSubir(){if(TREN.on||!TRST)return;if(mode==='play'||mode==='game'||mod
 /* cámara durante todo el viaje (modo 'tren') */
 function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;yaw+=(yawT-yaw)*(1-Math.exp(-dt*6));pitch+=(pitchT-pitch)*(1-Math.exp(-dt*6));if(!dragging){yawT*=1-dt*.4;pitchT*=1-dt*.4}
   if(T.ph==='subir'||T.ph==='salida'){/* en la estación: de donde estabas al asiento, y la vagoneta arranca hacia las puertas */
-    const seat=S.cart.localToWorld(new THREE.Vector3(0,1.25,-.15)),ahead=S.cart.localToWorld(new THREE.Vector3(0,1.0,3));
+    const seat=S.cart.localToWorld(new THREE.Vector3(0,1.55,-.35)),ahead=S.cart.localToWorld(new THREE.Vector3(0,1.0,3));
     if(T.ph==='subir'){const k=Math.min(1,T.t/1.6),e=k*k*(3-2*k);camera.position.lerpVectors(T.from,seat,e);const q=new THREE.Quaternion();const m=new THREE.Matrix4().lookAt(seat,ahead,camera.up);q.setFromRotationMatrix(m);camera.quaternion.copy(T.fromQ).slerp(q,e);
       if(T.t>2){T.ph='salida';T.t=0;T.v=0;if(AU.on){noiseHit(300,'lowpass',.3,.4);trSonidoOn()}}}
     else{T.v=Math.min(1.4,T.v+dt*.8);S.cart.position.z-=T.v*dt;/* la vagoneta mira a -z local */
@@ -285,11 +285,11 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   T.v+=(want-T.v)*Math.min(1,dt*(want>T.v?1.4:2.6));T.s=Math.min(TRL-.05,T.s+T.v*dt);
   /* vagoneta y cámara */
   const p=trSample(T.s).clone(),pa=trSample(Math.min(TRL,T.s+.8)).clone();T.vagon.position.copy(p).setY(p.y-.38);T.vagon.lookAt(pa.x,p.y-.38+(pa.y-p.y),pa.z);
-  const eye=_trA.copy(p).setY(p.y+.87);const la=trSample(Math.min(TRL,T.s+3)).clone();la.y+=.75;
+  const eye=_trA.copy(p).setY(p.y+1.2);const la=trSample(Math.min(TRL,T.s+3)).clone();la.y+=.95;
   T.shake=Math.max(0,T.shake-dt*1.6);const sh=T.shake*.06+T.v*.004;
   eye.x+=(Math.random()-.5)*sh;eye.y+=(Math.random()-.5)*sh+Math.sin(time*9)*.004*T.v;
   camera.position.copy(trG.localToWorld(eye));camera.lookAt(trG.localToWorld(la));camera.rotateY(yaw);camera.rotateX(pitch);
-  hemi.intensity=.015;
+  hemi.intensity=.06;
   /* lámpara de la vagoneta */
   trLights.lamp.position.copy(trAt(T.s+.9,0,0,.7));
   /* sonido de la vía */
@@ -324,7 +324,7 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
     if(T.s>E.hel){if(!H.t){H.t=time;trPasos(10)}const k=Math.min(1,(time-H.t)/2.2),d=Math.max(.6,9-k*8.4);H.ls.forEach((f,i)=>{f.position.copy(trAt(T.s+d,i?-.45:.45,1,1.3+Math.sin(time*14+i)*.06));f.material.opacity=.9;f.scale.setScalar(.6+k*1.2)});
       trLights.fx.position.copy(trAt(T.s+d-.3,0,0,1.3));trLights.fx.color.setHex(0xfff0d0);trLights.fx.intensity=1+k*5;
       if(k>=1&&!H.flash){H.flash=1;trFlash('','#fff');trGrito();T.shake=.8;H.ls.forEach(f=>f.material.opacity=0);trLights.fx.intensity=0}}}
-  else{trLights.lamp.intensity=1.1;if(H.t&&T.s>E.hel+9){H.t=0;H.flash=0}}
+  else{trLights.lamp.intensity=2.4;if(H.t&&T.s>E.hel+9){H.t=0;H.flash=0}}
   /* E · bajada */
   if(pasa('cai0',E.cai-6)){trCarcajada(.8);if(AU.on)noiseHit(500,'bandpass',2.4,.25,2400)}
   /* F · escena del crimen */
@@ -340,7 +340,7 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   /* G · encapuchado */
   const G=X.enc;if(en(G.s-2,G.s+14)){const pasos=[[G.s+1.5,6],[G.s+5,4.5],[G.s+8.4,3],[G.s+11.2,1.1]];
     pasos.forEach(([s,d],i)=>{if(pasa('enc'+i,s)){G.apag=time;G.d=d;G.i=i;if(AU.on){noiseHit(220,'lowpass',.2,.5);SFX.tone(55,.6,.2,'sine',40)}}});
-    const ap=time-(G.apag||-9),off=ap<.45;G.lamps.forEach(l=>l.material.opacity=off?0:.7);trLights.lamp.intensity=off?0:.9;
+    const ap=time-(G.apag||-9),off=ap<.45;G.lamps.forEach(l=>l.material.opacity=off?0:.7);trLights.lamp.intensity=off?0:1.8;
     if(G.apag&&!off){G.fig.visible=true;G.fig.position.copy(trAt(T.s+G.d,0,0,1.25));_trB.copy(trSample(T.s));G.fig.rotation.y=Math.atan2(_trB.x-G.fig.position.x,_trB.z-G.fig.position.z);G.fig.material.color.setScalar(.25+(3-G.d/2)*.15);
       if(G.i===3&&!G.grito){G.grito=1;trGrito();trGolpe();T.shake=.9;G.fig.material.color.setRGB(1.2,.6,.6)}}}
   else if(G.fig.visible&&T.s>G.s+14){G.fig.visible=false;G.grito=0;G.apag=0}
