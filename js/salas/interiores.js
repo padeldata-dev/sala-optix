@@ -11,7 +11,13 @@ const later=(ms,fn)=>setTimeout(fn,ms);
 function rTex(w,h,draw,rx,ry,img){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);
   if(img){const im=new Image();im.onload=()=>{const [tx,ty]=img.tile||[1,1];for(let i=0;i<tx;i++)for(let j=0;j<ty;j++)x.drawImage(im,i*w/tx,j*h/ty,w/tx,h/ty);if(img.over)img.over(x,w,h);t.needsUpdate=true};im.src='media/tex/'+img.src+'.webp'}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t}
-function noise(x,w,h,a,n){for(let i=0;i<(n||w*h/18);i++){const v=Math.random()*255|0;x.fillStyle=`rgba(${v},${v},${v},${Math.random()*a})`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}}
+/* grano de las texturas: un azulejo de ruido precalculado (antes eran miles de puntos sueltos por textura: la mitad del arranque) */
+const NOISE_TILE=(()=>{const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),d=im.data;
+  for(let by=0;by<N;by+=2)for(let bx=0;bx<N;bx+=2){if(Math.random()>.22)continue;const v=Math.random()*255|0,al=Math.random()*255|0;
+    for(let k=0;k<4;k++){const i=((by+(k>>1))*N+bx+(k&1))*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=al}}
+  x.putImageData(im,0,0);return c})();
+function noise(x,w,h,a,n){const dens=Math.min(1.6,(n||w*h/18)/(w*h/18));x.save();x.globalAlpha=Math.min(1,a*dens);
+  x.translate(Math.random()*128|0,Math.random()*128|0);x.fillStyle=x.createPattern(NOISE_TILE,'repeat');x.fillRect(-128,-128,w+256,h+256);x.restore()}
 function shadeV(x,w,h,top,bot){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(0,0,0,${top})`);g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${bot})`);x.fillStyle=g;x.fillRect(0,0,w,h)}
 function poolOfLight(x,cx,cy,r,col){const g=x.createRadialGradient(cx,cy,2,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,x.canvas.width,x.canvas.height)}
 const THEME={

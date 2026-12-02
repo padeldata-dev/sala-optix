@@ -179,8 +179,10 @@ window.OPTIX_SRC=Promise.all(OPTIX_BLOQUES.map(function(f){return fetch('js/'+f,
   function fail(e){var m=document.getElementById('lmsg');if(m)m.textContent='No se ha podido cargar la sala. Recarga la página.';console.error(e)}
   window.OPTIX_SRC.then(function(ts){
     var code=["(function(){'use strict';"],map=[''],pf=0,pl=0;
-    ts.forEach(function(t,i){var ls=t.replace(/\n$/,'').split('\n');
+    var perf=/[?&]perf\b/.test(location.search);/* ?perf: marca el tiempo de cada bloque (performance.measure) */
+    ts.forEach(function(t,i){var ls=t.replace(/\n$/,'').split('\n');if(perf){code.push("performance.mark('optix:"+i+"');");map.push('')}
       for(var j=0;j<ls.length;j++){code.push(ls[j]);map.push('A'+vlq(i-pf)+vlq(j-pl)+'A');pf=i;pl=j}});
+    if(perf){code.push("performance.mark('optix:'+"+ts.length+");OPTIX_BLOQUES.forEach(function(f,i){performance.measure(f,'optix:'+i,'optix:'+(i+1))});");map.push('')}
     code.push('})();');
     var sm={version:3,file:'optix.js',sources:OPTIX_BLOQUES.map(function(f){return location.origin+'/js/'+f}),names:[],mappings:map.join(';')};
     var s=document.createElement('script');

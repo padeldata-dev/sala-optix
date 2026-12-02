@@ -95,7 +95,7 @@ const LOST=[{id:'a3',title:'ANATOLLI 3',sub:'NUNCA ESTRENADA',stamp:'CANCELADA',
   {id:'lost:3',title:'EXPEDIENTE 03',sub:'¿20??',stamp:'PERDIDA',info:'Expediente 03 · Solo queda este cartel. ¿Quién lo dejó aquí?'}];
 function lostPoster(L){const c=document.createElement('canvas');c.width=512;c.height=740;const x=c.getContext('2d');const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   const draw=im=>{x.fillStyle='#1a1610';x.fillRect(0,0,512,740);
-    if(L.full){if(!im)return;x.filter='grayscale(.8) contrast(1.08) brightness(.82)';x.drawImage(im,0,0,512,740);x.filter='none';t.needsUpdate=true;L.url=c.toDataURL('image/jpeg',.88);return}
+    if(L.full){if(!im)return;x.filter='grayscale(.8) contrast(1.08) brightness(.82)';x.drawImage(im,0,0,512,740);x.filter='none';t.needsUpdate=true;L.cv=c;return}
     if(im){x.save();x.filter='grayscale(1) sepia(.55) contrast(1.25) brightness(.7)';const ar=im.width/im.height,tr=512/740;let sw=im.width,sh=im.height,ox=0,oy=0;if(ar>tr){sw=im.height*tr;ox=(im.width-sw)/2}else{sh=im.width/tr;oy=(im.height-sh)/2}x.drawImage(im,ox,oy,sw,sh,0,0,512,740);x.restore()}
     else{x.fillStyle='#0c0a08';x.fillRect(30,30,452,520);x.fillStyle='rgba(200,190,160,.1)';x.beginPath();x.arc(256,250,110,0,7);x.fill();x.fillRect(176,330,160,220);
       x.fillStyle='#000';for(let i=0;i<4;i++)x.fillRect(60,600+i*28,300+Math.random()*90,18)}
@@ -105,7 +105,7 @@ function lostPoster(L){const c=document.createElement('canvas');c.width=512;c.he
     for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'230,220,190'},${Math.random()*.25})`;x.fillRect(Math.random()*512,Math.random()*740,1+Math.random()*2,1+Math.random()*2)}
     for(let i=0;i<14;i++){x.strokeStyle=`rgba(230,220,190,${.1+Math.random()*.2})`;x.lineWidth=1;x.beginPath();const sx=Math.random()*512;x.moveTo(sx,0);x.lineTo(sx+(Math.random()-.5)*40,740);x.stroke()}
     x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(512,0);x.lineTo(430,0);x.lineTo(470,40);x.lineTo(440,70);x.lineTo(512,120);x.fill();x.beginPath();x.moveTo(0,740);x.lineTo(0,650);x.lineTo(40,690);x.lineTo(20,720);x.lineTo(90,740);x.fill();x.globalCompositeOperation='source-over';
-    t.needsUpdate=true;L.url=c.toDataURL('image/jpeg',.85)};
+    t.needsUpdate=true;L.cv=c};
   if(L.img){const im=new Image();im.onload=()=>draw(im);im.src=L.img}draw(null);return t}
 const lostPosters=[];LOST.forEach(L=>ACTION_LABEL[L.id]='¿Qué es esto?');
 LOST.forEach((L,i)=>{const w=L.big?1.5:1.0,h=w*740/512;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:lostPoster(L),transparent:true}));m.material.userData.base=new THREE.Color(1,1,1);BMATS.push(m.material);
@@ -114,7 +114,7 @@ LOST.forEach((L,i)=>{const w=L.big?1.5:1.0,h=w*740/512;const m=new THREE.Mesh(ne
   if(L.big){for(const sx of[-1,1]){const ch=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,6,10),rust);for(let k=0;k<7;k++){const l2=ch.clone();l2.position.set(sx*(.55-k*.02),BASE_Y+2.65-k*.07,BZ0+.06);l2.rotation.set(0,k%2?Math.PI/2:0,0);bsG.add(l2)}}
     const sp=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.6),new THREE.MeshBasicMaterial({color:0xb8b0a0,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.05}));sp.position.set(0,BASE_Y+1.7,BZ0+.02);bsG.add(sp)}});
 const BS_BLOCKS=[[2.8,4.4,BMID+.5,BMID+1.9],[-4.1,-3.1,BZ0,BZ0+1.3]];
-function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').className='cbig';$('cbigImg').src=L.url||'';$('cbig').hidden=false;toast('🕯️ '+L.info);if(AU.on)noiseHit(220,'lowpass',.8,.35,90)}
+function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').className='cbig';/* la imagen grande se genera solo cuando alguien la mira */if(!L.url&&L.cv)L.url=L.cv.toDataURL('image/jpeg',.86);$('cbigImg').src=L.url||'';$('cbig').hidden=false;toast('🕯️ '+L.info);if(AU.on)noiseHit(220,'lowpass',.8,.35,90)}
 /* abrir la compuerta */
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
