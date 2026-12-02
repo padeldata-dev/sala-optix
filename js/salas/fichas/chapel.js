@@ -6,7 +6,13 @@ FICHA('chapel',{
   /* la tele de tubo con el tráiler */
   tele:{u:5.3,v:1.0},
   /* objeto escondido del pasaporte */
-  objeto:{u:5.45,v:6.85,name:'el rosario',what:'Rosario'},
+  objeto:{u:5.45,v:6.85,name:'el rosario',what:'Rosario',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const m=M(0x6a3a1a);const tr=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,8,24),m);tr.rotation.x=Math.PI/2;tr.position.y=.012;g.add(tr);
+    const c1=new THREE.Mesh(new THREE.BoxGeometry(.02,.006,.09),M(0xd8b048,{metalness:.8})),c2=new THREE.Mesh(new THREE.BoxGeometry(.06,.006,.02),c1.material);c1.position.set(0,.01,.14);c2.position.set(0,.01,.125);g.add(c1,c2);
+    hit=new THREE.Mesh(new THREE.BoxGeometry(.26,.06,.32),new THREE.MeshBasicMaterial({visible:false}));hit.position.z=.04;g.add(hit)
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{x.fillStyle='#3b322c';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=28)for(let X=((y/28)%2)*24;X<w+48;X+=48){const v=40+Math.random()*25;x.fillStyle=`rgb(${v+14},${v+6},${v})`;x.fillRect(X+2,y+2,44,24)}
       noise(x,w,h,.1);shadeV(x,w,h,.6,.45)},

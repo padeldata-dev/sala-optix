@@ -9,7 +9,7 @@ const Rf=t=>ROOMS.find(q=>q.theme===t);
 /* las salas son oscuras: este atrezo lleva un poco de luz propia (k) para que se lea sin añadir luces reales */
 function RMx(theme,file,u,v,o,k){return RM(theme,file,u,v,Object.assign({},o,{onload:g=>{g.traverse(n=>{if(!n.isMesh)return;const M=n.material;M.emissive=new THREE.Color(1,1,1);M.emissiveMap=M.map||null;if(!M.map)M.emissive.copy(M.color);M.emissiveIntensity=k});if(o.onload)o.onload(g)}}))}
 /* puerta «Próximamente»: señal, sacos y escalera de obra */
-{const D=SOON_DOOR,x=D.s*(CW/2-.45);
+if(SOON_DOOR){const D=SOON_DOOR,x=D.s*(CW/2-.45);
   model(MDL('wetfloorsign-01'),{x:D.s*(CW/2-.6),y:FY,z:D.dz0-.4,ry:-D.s*Math.PI/2,h:.65});
   model(MDL('cement-bag'),{x,y:FY,z:D.dz1+.5,ry:.2,h:.18});model(MDL('cement-bag'),{x,y:FY+.18,z:D.dz1+.55,ry:-.1,h:.18});
   model(MDL('ladder-sectioned-01'),{x:D.s*(CW/2-.12),y:FY,z:D.dz1+1.2,ry:-D.s*Math.PI/2,h:2.1,tilt:.12})}
@@ -26,7 +26,7 @@ function wallPhoto(o){/* o:{x,y,z,ry,name,h,maxW,style,rz,cap} */
   const id='pic'+(picN++);regAct(id,o.label||'ver la foto',[img],()=>showImg(fotoURL(o.name),o.cap));
   return g}
 /* puerta «Próximamente» en el pasillo: tapiada con tablones */
-{const D=SOON_DOOR,x0=D.s*CW/2;
+if(SOON_DOOR){const D=SOON_DOOR,x0=D.s*CW/2;
   const back=new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W,DOOR_H),new THREE.MeshBasicMaterial({color:0x020101}));back.rotation.y=-D.s*Math.PI/2;back.position.set(x0+D.s*.3,FY+DOOR_H/2,D.dzc);scene.add(back);
   const pw=[.86,.84,.86];let z=D.dz0+.02;pw.forEach((w,i)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.03,DOOR_H-.08,w),plyM);b.position.set(x0+D.s*.06,FY+(DOOR_H-.08)/2+.02,z+w/2);b.rotation.x=(i-1)*.006;scene.add(b);z+=w+.02});
   for(const [y,a] of[[.7,.28],[2.25,-.26]]){const b=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,DOOR_W+.1),new THREE.MeshStandardMaterial({map:plyT,roughness:.9,color:0x8a6a4a}));b.position.set(x0-D.s*.02,FY+y,D.dzc);b.rotation.x=a;scene.add(b)}

@@ -7,7 +7,12 @@ FICHA('feria',{
   /* la tele de tubo con el tráiler */
   tele:{u:2.6,v:6.85,y:1.13,noStand:true},
   /* objeto escondido del pasaporte */
-  objeto:{u:.6,v:.6,name:'el abanico',what:'Abanico'},
+  objeto:{u:.6,v:.6,name:'el abanico',what:'Abanico',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const ft=canvasTex(128,(x,w)=>{for(let i=0;i<10;i++){x.fillStyle=i%2?'#1a0406':'#d8122a';x.beginPath();x.moveTo(w/2,w);x.arc(w/2,w,w,Math.PI+i*Math.PI/10,Math.PI+(i+1)*Math.PI/10);x.fill()}});
+    const fan=new THREE.Mesh(new THREE.CircleGeometry(.17,20,0,Math.PI),new THREE.MeshStandardMaterial({map:ft,side:THREE.DoubleSide,roughness:.6}));fan.rotation.x=-Math.PI/2+.25;fan.position.y=.04;g.add(fan);hit=fan
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{for(let X=0;X<w;X+=32){x.fillStyle=(X/32)%2?'#f3efe6':'#c8202e';x.fillRect(X,0,32,h)}
       x.fillStyle='#1f7a3a';x.fillRect(0,0,w,h*.12);x.fillStyle='#f3efe6';for(let X=0;X<w;X+=32){x.beginPath();x.arc(X+16,h*.12,16,0,Math.PI);x.fill()}

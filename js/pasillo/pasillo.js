@@ -13,11 +13,12 @@ const ROOM_D=6,ROOM_LEN=7.5,DOOR_W=2.6,DOOR_H=3.0,DOOR_V0=(ROOM_LEN-DOOR_W)/2,DO
 /* las salas temáticas salen de sus fichas (js/salas/fichas/); puesto 0 = junto a la sala de cine … 3 = junto al vestíbulo */
 const ROOMS=FICHAS.map(f=>({s:f.sala.lado,z0:BACK+.5+8*f.sala.puesto,saga:f.sala.saga,theme:f.tema,neon:f.sala.neon,glow:f.sala.glow}));
 ROOMS.forEach(r=>{r.z1=r.z0+ROOM_LEN;r.dz0=r.z0+DOOR_V0;r.dz1=r.z0+DOOR_V1;r.dzc=r.z0+ROOM_LEN/2});
-const SOON_DOOR={s:1,z0:BACK+.5};SOON_DOOR.dz0=SOON_DOOR.z0+DOOR_V0;SOON_DOOR.dz1=SOON_DOOR.z0+DOOR_V1;SOON_DOOR.dzc=SOON_DOOR.z0+ROOM_LEN/2;
+/* puerta tapiada «Próximamente»: va al primer hueco libre del pasillo (8 huecos: 2 lados × 4 puestos); sin huecos, no hay */
+const SOON_DOOR=(()=>{const used=new Set(ROOMS.map(r=>r.s+':'+r.z0));for(const s of[1,-1])for(let p=0;p<4;p++){const z0=BACK+.5+8*p;if(!used.has(s+':'+z0)){const D={s,z0};D.dz0=z0+DOOR_V0;D.dz1=z0+DOOR_V1;D.dzc=z0+ROOM_LEN/2;return D}}return null})();
 const roomAt=(sd,z)=>ROOMS.find(r=>r.s===sd&&z>=r.z0-.05&&z<=r.z1+.05);
 for(const s of[-1,1]){
   /* tramos de pared entre puertas */
-  const gaps=ROOMS.concat([SOON_DOOR]).filter(r=>r.s===s).map(r=>[r.dz0,r.dz1]).sort((a,b)=>a[0]-b[0]);
+  const gaps=ROOMS.concat(SOON_DOOR?[SOON_DOOR]:[]).filter(r=>r.s===s).map(r=>[r.dz0,r.dz1]).sort((a,b)=>a[0]-b[0]);
   let z=BACK;const spans=[];gaps.forEach(([a,b])=>{spans.push([z,a]);z=b});spans.push([z,CZ]);
   spans.forEach(([a,b])=>{const L=b-a,c=(a+b)/2;
     const w=plane(L,CH,cWallMat);w.rotation.y=-s*Math.PI/2;w.position.set(s*CW/2,FY+CH/2,c);scene.add(w);

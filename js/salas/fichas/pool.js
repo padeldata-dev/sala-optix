@@ -7,7 +7,12 @@ FICHA('pool',{
   /* la tele de tubo con el tráiler */
   tele:{u:.95,v:6.55},
   /* objeto escondido del pasaporte */
-  objeto:{u:5.35,v:3.75,name:'el patito de goma',what:'Patito de goma'},
+  objeto:{u:5.35,v:3.75,name:'el patito de goma',what:'Patito de goma',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.11,18,14),M(0xffd21a,{emissive:0x553300}));b.scale.set(1.2,.8,1);b.position.y=.09;const h=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),b.material);h.position.set(.08,.2,0);
+    const k=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,10),M(0xff6a10));k.rotation.z=-Math.PI/2;k.position.set(.16,.19,0);g.add(b,h,k);hit=b
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a0f3d');g.addColorStop(1,'#4a1b5c');x.fillStyle=g;x.fillRect(0,0,w,h);
       x.strokeStyle='rgba(120,220,255,.10)';x.lineWidth=3;for(let i=0;i<7;i++){x.beginPath();for(let X=0;X<=w;X+=8)x.lineTo(X,h*.25+i*22+Math.sin(X*.03+i)*6);x.stroke()}

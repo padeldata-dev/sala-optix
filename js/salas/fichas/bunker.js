@@ -7,7 +7,12 @@ FICHA('bunker',{
   /* la tele de tubo con el tráiler */
   tele:{u:4.5,v:.9,y:.8,noStand:true},
   /* objeto escondido del pasaporte */
-  objeto:{u:3.1,v:6.95,name:'la chapa del soldado',what:'Chapa militar'},
+  objeto:{u:3.1,v:6.95,name:'la chapa del soldado',what:'Chapa militar',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const m=M(0xe8ecf0,{metalness:.6,roughness:.3,emissive:0x303438});for(const o of[0,.025]){const t=new THREE.Mesh(new THREE.BoxGeometry(.11,.006,.065),m);t.position.set(o,.01+o*.3,o);t.rotation.y=o*8;g.add(t)}
+    const ch=new THREE.Mesh(new THREE.TorusGeometry(.09,.004,6,30),m);ch.rotation.x=Math.PI/2;ch.position.y=.005;g.add(ch);hit=new THREE.Mesh(new THREE.BoxGeometry(.24,.06,.24),new THREE.MeshBasicMaterial({visible:false}));g.add(hit)
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{x.fillStyle='#5b5e55';x.fillRect(0,0,w,h);x.fillStyle='#3d4a35';x.fillRect(0,h*.62,w,h*.38);x.fillStyle='#2b3326';x.fillRect(0,h*.62,w,4);
       x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;for(let y=0;y<h;y+=32){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();for(let X=(y/32%2)*32;X<w;X+=64){x.beginPath();x.moveTo(X,y);x.lineTo(X,y+32);x.stroke()}}

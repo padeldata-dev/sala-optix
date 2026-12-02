@@ -51,21 +51,12 @@ ROOMS.forEach(r=>{const P=TV_POS[r.theme];if(!P)return;const s=r.s;
 });
 /* ---- objetos escondidos: uno por sala; sellan el pasaporte ---- */
 const PASS_K='optix-pasaporte';let pass={};try{pass=JSON.parse(localStorage.getItem(PASS_K)||'{}')||{}}catch(e){pass={}}
-const FINDS=Object.fromEntries(FICHAS.filter(f=>f.objeto).map(f=>[f.tema,f.objeto]));
+const FINDS=Object.fromEntries(FICHAS.filter(f=>f.objeto).map(f=>[f.tema,f.objeto]));const PASS_N=Object.keys(FINDS).length;/* sellos del pasaporte: uno por sala con objeto */
 const finds=[];const sparkT=glowTex;
 ROOMS.forEach(r=>{const F=FINDS[r.theme];if(!F)return;const s=r.s;const g=new THREE.Group();g.position.set(s*(CW/2+F.u),FY,r.z0+F.v);scene.add(g);
   const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45},o));let hit;
-  if(r.theme==='pool'){const b=new THREE.Mesh(new THREE.SphereGeometry(.11,18,14),M(0xffd21a,{emissive:0x553300}));b.scale.set(1.2,.8,1);b.position.y=.09;const h=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),b.material);h.position.set(.08,.2,0);
-    const k=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,10),M(0xff6a10));k.rotation.z=-Math.PI/2;k.position.set(.16,.19,0);g.add(b,h,k);hit=b}
-  else if(r.theme==='bunker'){const m=M(0xe8ecf0,{metalness:.6,roughness:.3,emissive:0x303438});for(const o of[0,.025]){const t=new THREE.Mesh(new THREE.BoxGeometry(.11,.006,.065),m);t.position.set(o,.01+o*.3,o);t.rotation.y=o*8;g.add(t)}
-    const ch=new THREE.Mesh(new THREE.TorusGeometry(.09,.004,6,30),m);ch.rotation.x=Math.PI/2;ch.position.y=.005;g.add(ch);hit=new THREE.Mesh(new THREE.BoxGeometry(.24,.06,.24),new THREE.MeshBasicMaterial({visible:false}));g.add(hit)}
-  else if(r.theme==='chapel'){const m=M(0x6a3a1a);const tr=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,8,24),m);tr.rotation.x=Math.PI/2;tr.position.y=.012;g.add(tr);
-    const c1=new THREE.Mesh(new THREE.BoxGeometry(.02,.006,.09),M(0xd8b048,{metalness:.8})),c2=new THREE.Mesh(new THREE.BoxGeometry(.06,.006,.02),c1.material);c1.position.set(0,.01,.14);c2.position.set(0,.01,.125);g.add(c1,c2);
-    hit=new THREE.Mesh(new THREE.BoxGeometry(.26,.06,.32),new THREE.MeshBasicMaterial({visible:false}));hit.position.z=.04;g.add(hit)}
-  else if(r.theme==='street'){const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.42,10),M(0x8a5a30,{roughness:.9}));st.rotation.z=Math.PI/2;st.position.y=.03;const tp=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,10),st.material);tp.rotation.z=-Math.PI/2;tp.position.set(.255,.03,0);g.add(st,tp);hit=st;g.rotation.y=.6}
-  else if(r.theme==='crime'){const bd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.014,6),M(0xd8b048,{metalness:.85,roughness:.25}));bd.position.y=.008;const ct=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.016,20),M(0x1d4fd8,{metalness:.4}));ct.position.y=.012;g.add(bd,ct);hit=bd}
-  else if(r.theme==='feria'){const ft=canvasTex(128,(x,w)=>{for(let i=0;i<10;i++){x.fillStyle=i%2?'#1a0406':'#d8122a';x.beginPath();x.moveTo(w/2,w);x.arc(w/2,w,w,Math.PI+i*Math.PI/10,Math.PI+(i+1)*Math.PI/10);x.fill()}});
-    const fan=new THREE.Mesh(new THREE.CircleGeometry(.17,20,0,Math.PI),new THREE.MeshStandardMaterial({map:ft,side:THREE.DoubleSide,roughness:.6}));fan.rotation.x=-Math.PI/2+.25;fan.position.y=.04;g.add(fan);hit=fan}
+  /* cómo es el objeto: lo dibuja la ficha de la sala (objeto.dibujar) */
+  hit=F.dibujar?F.dibujar(g,M):null;if(!hit){hit=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.2),new THREE.MeshBasicMaterial({visible:false}));g.add(hit)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkT,color:0xffe6a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));sp.scale.setScalar(.5);sp.position.y=.12;g.add(sp);
   const it={r,F,g,hit,sp,ph:Math.random()*6};finds.push(it);if(pass[r.theme])g.visible=false;
   g.traverse(o=>{if(o.isMesh){o.userData.action='find:'+r.theme;lobbyTargets.push(o)}});ACTION_LABEL['find:'+r.theme]='¿Qué es esto?';
@@ -74,8 +65,8 @@ function updateFinds(t){finds.forEach(it=>{if(!it.g.visible)return;const k=Math.
 function findItem(theme){const it=finds.find(f=>f.r.theme===theme);if(!it||pass[theme])return;pass[theme]=Date.now();try{localStorage.setItem(PASS_K,JSON.stringify(pass))}catch(e){}
   it.g.visible=false;confetti(it.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.2,0)),parseInt(it.r.neon.slice(1),16));addDollars(2);
   const n=Object.keys(pass).length;if(AU.on){[0,.12,.24].forEach((d2,i)=>setTimeout(()=>noiseHit([2200,2900,3800][i],'bandpass',.1,.25),d2*1000))}
-  if(n>=6){addDollars(5);album.secreto=(album.secreto||0)+1;saveAlbum();toast('🏆 ¡Pasaporte completo! +7 $ y el cromo secreto para tu álbum')}
-  else toast(`🛂 ¡Has encontrado ${it.F.name}! Sello de ${it.r.saga}: +2 $ (${n}/6)`);renderPass()}
+  if(n>=PASS_N){addDollars(5);album.secreto=(album.secreto||0)+1;saveAlbum();toast('🏆 ¡Pasaporte completo! +7 $ y el cromo secreto para tu álbum')}
+  else toast(`🛂 ¡Has encontrado ${it.F.name}! Sello de ${it.r.saga}: +2 $ (${n}/${PASS_N})`);renderPass()}
 const stampURL={};
 function stampImg(r){if(stampURL[r.theme])return stampURL[r.theme];const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.strokeStyle=x.fillStyle=r.neon;x.globalAlpha=.85;
   x.lineWidth=7;x.beginPath();x.arc(120,120,108,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(120,120,94,0,7);x.stroke();x.textAlign='center';x.textBaseline='middle';
@@ -84,7 +75,7 @@ function stampImg(r){if(stampURL[r.theme])return stampURL[r.theme];const c=docum
   x.font='700 18px "Instrument Sans",system-ui,sans-serif';x.fillText('★ VISITADO ★',120,184);
   for(let i=0;i<500;i++){x.globalCompositeOperation='destination-out';x.fillRect(Math.random()*240,Math.random()*240,2,2)}x.globalCompositeOperation='source-over';
   return stampURL[r.theme]=c.toDataURL()}
-function renderPass(){const n=Object.keys(pass).length;$('passCount').textContent=`${n} / 6`;$('passBar').style.width=(100*n/6)+'%';$('passDone').hidden=n<6;
+function renderPass(){const n=Object.keys(pass).length;$('passCount').textContent=`${n} / ${PASS_N}`;$('passBar').style.width=(100*n/PASS_N)+'%';$('passDone').hidden=n<PASS_N;
   $('passMenuSub').textContent=n?`${n} de 6 sellos`:'Encuentra los objetos escondidos en las salas';
   const gr=$('passGrid');gr.textContent='';ROOMS.filter(r=>FINDS[r.theme]).forEach((r,i)=>{const d2=document.createElement('div');d2.className='stamp';
     if(pass[r.theme]){const im=document.createElement('img');im.src=stampImg(r);im.alt='Sello de '+r.saga;d2.style.setProperty('--rot',((i*37)%21-10)+'deg');d2.append(im)}
@@ -142,7 +133,7 @@ function updateShoot(t,dt){
 {const a=new THREE.Vector3(0,1.55,2.9),b=new THREE.Vector3(0,1.3,0);shG.updateMatrixWorld();GPOSES.shoot={pos:shG.localToWorld(a),look:shG.localToWorld(b)}}
 let tvRoom=null,tvToken=0;
 function tvStart(tv){
-  const pool=FILMS.filter(f=>f.saga===tv.room.saga);const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
+  const pool=FILMS.filter(f=>f.saga===tv.room.saga);/* sala sin tráilers todavía (recién creada): la tele se queda con nieve */if(!pool.length)return;const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
   const my=++tvToken;tv.target=1;tv.mat.uniforms.uVid.value=0;
   if(lowTier||Q==='baja'){const t=loadTex(f.still);tv.mat.uniforms.map.value=t;tv.mat.uniforms.uLin.value=0;tv.mat.uniforms.uVid.value=.75;return}
   tv.mat.uniforms.map.value=tvTex;tv.mat.uniforms.uLin.value=1;

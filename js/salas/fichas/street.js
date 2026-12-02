@@ -6,7 +6,11 @@ FICHA('street',{
   /* la tele de tubo con el tráiler */
   tele:{u:1.0,v:6.6},
   /* objeto escondido del pasaporte */
-  objeto:{u:3.2,v:.55,name:'la estaca',what:'Estaca'},
+  objeto:{u:3.2,v:.55,name:'la estaca',what:'Estaca',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.42,10),M(0x8a5a30,{roughness:.9}));st.rotation.z=Math.PI/2;st.position.y=.03;const tp=new THREE.Mesh(new THREE.ConeGeometry(.025,.09,10),st.material);tp.rotation.z=-Math.PI/2;tp.position.set(.255,.03,0);g.add(st,tp);hit=st;g.rotation.y=.6
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{x.fillStyle='#2a1612';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let X=((y/16)%2)*18;X<w+36;X+=36){const v=60+Math.random()*30;x.fillStyle=`rgb(${v+30},${v*.45},${v*.35})`;x.fillRect(X+1,y+1,34,14)}
       noise(x,w,h,.12);shadeV(x,w,h,.7,.35);poolOfLight(x,w*.18,h*.15,w*.25,'rgba(255,200,120,.12)');poolOfLight(x,w*.82,h*.15,w*.25,'rgba(255,200,120,.12)')},

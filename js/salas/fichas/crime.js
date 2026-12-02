@@ -6,7 +6,11 @@ FICHA('crime',{
   /* la tele de tubo con el tráiler */
   tele:{u:1.0,v:6.6},
   /* objeto escondido del pasaporte */
-  objeto:{u:5.4,v:6.85,name:'la placa de policía',what:'Placa'},
+  objeto:{u:5.4,v:6.85,name:'la placa de policía',what:'Placa',
+    /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
+    dibujar(g,M){let hit;
+    const bd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.014,6),M(0xd8b048,{metalness:.85,roughness:.25}));bd.position.y=.008;const ct=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.016,20),M(0x1d4fd8,{metalness:.4}));ct.position.y=.012;g.add(bd,ct);hit=bd
+    return hit}},
   /* paredes, suelo y techo (pintados en textura: la luz va dibujada) */
   aspecto:{wall:(x,w,h)=>{x.fillStyle='#141c33';x.fillRect(0,0,w,h);for(let X=0;X<w;X+=24){x.fillStyle='rgba(120,150,220,.05)';x.fillRect(X,0,10,h)}
       noise(x,w,h,.06);shadeV(x,w,h,.55,.45);poolOfLight(x,w*.5,h*.4,w*.45,'rgba(80,140,255,.10)')},
