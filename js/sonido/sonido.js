@@ -30,10 +30,10 @@ function noiseHit(f,type,dur,g,sweep){
   if(!AU.on)return;const c=AU.ctx,t=aNow(),n=c.createBufferSource();n.buffer=AU.white;
   const b=c.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);if(sweep)b.frequency.exponentialRampToValueAtTime(sweep,t+dur);
   const e=c.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+Math.min(.012,dur*.2));e.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  n.connect(b).connect(e).connect(AU.master);n.start(t,Math.random()*Math.max(0,1.9-dur));n.stop(t+dur+.05);
+  n.connect(b).connect(e).connect(AU.bus||AU.master);n.start(t,Math.random()*Math.max(0,1.9-dur));n.stop(t+dur+.05);
 }
 function beep(f,dur,g){if(!AU.on)return;const c=AU.ctx,t=aNow(),o=c.createOscillator(),e=c.createGain();o.frequency.value=f;
-  e.gain.setValueAtTime(g,t);e.gain.setTargetAtTime(0,t+dur*.7,.01);o.connect(e).connect(AU.master);o.start(t);o.stop(t+dur+.1)}
+  e.gain.setValueAtTime(g,t);e.gain.setTargetAtTime(0,t+dur*.7,.01);o.connect(e).connect(AU.bus||AU.master);o.start(t);o.stop(t+dur+.1)}
 function floorKind(){const c=camera.position,x=c.x,z=c.z;
   if(BSM.below)return'stone';if(MK_IN(x,z))return'concrete';if(OF_IN(x,z))return'wood';if(z<BACK)return'carpet';
   if(z>=LZ0-.05)return(Math.abs(x)<1.42&&z<LZ0+9.3)?'carpet':'marble';

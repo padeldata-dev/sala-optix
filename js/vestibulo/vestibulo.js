@@ -24,7 +24,7 @@ const lbG=new THREE.ShapeGeometry(lbShape);{const p=lbG.attributes.position,uv=l
 const lb=new THREE.Mesh(lbG,lWallMat);lb.rotation.y=Math.PI;lb.position.set(0,FY,LZ1);scene.add(lb);
 /* pared delantera con la entrada al pasillo */
 const sideW2=(LW-CW)/2;
-[[-(CW/2+sideW2/2),FY+LH/2,sideW2,LH],[CW/2+sideW2/2,FY+LH/2,sideW2,LH],[0,FY+CH+(LH-CH)/2,CW,LH-CH]].forEach(([x,y,w,h])=>{const m=plane(w,h,lWallMat);m.position.set(x,y,LZ0);scene.add(m)});
+[[-(CW/2+sideW2/2),FY+LH/2,sideW2,LH],[CW/2+sideW2/2,FY+LH/2,sideW2,LH],[0,FY+CH+(LH-CH)/2,CW,LH-CH]].forEach(([x,y,w,h])=>{const m=plane(w,h,lWallMat);m.position.set(x,y,LZ0);m.userData.zona='lobby';/* es del vestíbulo aunque esté a la altura de las últimas salas */scene.add(m)});
 for(const sd of[-1,1]){const pi=new THREE.Mesh(new THREE.BoxGeometry(.22,CH+.1,.3),woodMat);pi.position.set(sd*(CW/2+.11),FY+CH/2,LZ0+.1);scene.add(pi)}
 /* lámparas del techo */
 for(const lx of[-4.5,4.5])for(const lz of[LZ0+3.5,LZ0+10.5]){const d=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.04,28),lampMat);d.position.set(lx,FY+LH-.03,lz);scene.add(d);

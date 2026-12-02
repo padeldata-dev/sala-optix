@@ -160,7 +160,7 @@ function zmGroan(z,loud){if(!AU.on)return;const wx=z.x,wz=z.z,d=Math.hypot(wx-P.
   let node=o.connect(f).connect(g);if(pan){const rel=((wx-P.x)*Math.cos(P.yaw)-(wz-P.z)*Math.sin(P.yaw))/(d||1);pan.pan.value=Math.max(-1,Math.min(1,rel*.85));node=node.connect(pan)}node.connect(AU.master);
   o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}
 function zmChord(fs,dur,g){if(!AU.on)return;const c=AU.ctx,t=aNow();fs.forEach((f,i)=>{const o=c.createOscillator(),e=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=700;
-  e.gain.setValueAtTime(0,t+i*.02);e.gain.linearRampToValueAtTime(g,t+.08+i*.02);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp).connect(e).connect(AU.master);o.start(t);o.stop(t+dur+.1)})}
+  e.gain.setValueAtTime(0,t+i*.02);e.gain.linearRampToValueAtTime(g,t+.08+i*.02);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp).connect(e).connect(AU.bus||AU.master);o.start(t);o.stop(t+dur+.1)})}
 function zmSiren(){if(!AU.on)return;const c=AU.ctx,t=aNow(),o=c.createOscillator(),e=c.createGain();o.type='square';o.frequency.setValueAtTime(420,t);
   for(let i=0;i<6;i++){o.frequency.linearRampToValueAtTime(620,t+i*.6+.3);o.frequency.linearRampToValueAtTime(420,t+i*.6+.6)}
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.09,t+.2);e.gain.setValueAtTime(.09,t+3.4);e.gain.exponentialRampToValueAtTime(.0001,t+3.7);

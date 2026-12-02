@@ -2,7 +2,7 @@
 /* ---------- EFECTOS DE SONIDO EXTRA: interfaz, puertas, taquilla, mapa, apuntar, oficinas, laboratorio y zombis ---------- */
 const SFX={
   tone(f,dur,g,type,f2,dl){if(!AU.on)return;const c=AU.ctx,t=aNow()+(dl||0),o=c.createOscillator(),e=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-    e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e).connect(AU.master);o.start(t);o.stop(t+dur+.05)},
+    e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e).connect(AU.bus||AU.master);o.start(t);o.stop(t+dur+.05)},
   ui(open){if(!AU.on)return;noiseHit(open?2600:1900,'bandpass',.035,.12);SFX.tone(open?880:660,.07,.025,'triangle')},
   tick(){if(!AU.on)return;noiseHit(5200,'highpass',.012,.05)},
   door(){if(!AU.on)return;noiseHit(420,'bandpass',.5,.28,180);noiseHit(150,'lowpass',.35,.45,60);setTimeout(()=>{noiseHit(900,'bandpass',.07,.25);noiseHit(120,'lowpass',.25,.5,50)},420)},

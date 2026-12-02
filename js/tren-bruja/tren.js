@@ -110,10 +110,11 @@ function trFace(o,s,lado){const n=trNorm(s);o.rotation.y=Math.atan2(-lado*n.x,-l
 let TR_ANCHO=[];
 function trW(s,lado){let w=1.7;for(const [c,l,W,len] of TR_ANCHO){if(l!==lado)continue;const d=Math.abs(s-c)/(len/2);if(d<1){const k=Math.cos(d*Math.PI/2)**2;w=Math.max(w,1.7+(W-1.7)*k)}}return w}
 const trPicM=[];
-function trPic(url,h,p,ry,brillo){const m=new THREE.MeshBasicMaterial({map:lazyTex(url),toneMapped:false});m.color.setScalar(brillo===undefined?.15:brillo);
+function trPic(url,h,p,ry,brillo){const m=new THREE.MeshBasicMaterial({map:lazyTex(url),toneMapped:false});m.color.setScalar(brillo===undefined?.55:brillo);
   const nm=(url.match(/fotos\/([^.]+)\./)||[])[1],dim=nm&&FOTO_DIM[nm],a=dim?dim[0]/dim[1]:16/9;
   const o=new THREE.Mesh(new THREE.PlaneGeometry(h*a,h),m);o.position.copy(p);o.rotation.y=ry;trG.add(o);
-  const fr=new THREE.Mesh(new THREE.BoxGeometry(h*a+.12,h+.12,.04),trGold);fr.position.z=-.03;o.add(fr);trPicM.push(m);return o}
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(h*a+.12,h+.12,.04),trGold);fr.position.z=-.03;o.add(fr);trPicM.push(m);
+  if(brillo!==0){const lu=new THREE.Mesh(new THREE.PlaneGeometry(h*a*1.6,h*1.7),new THREE.MeshBasicMaterial({map:glowTex,color:0xffb070,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));lu.position.set(0,h*.15,-.02);o.add(lu)}return o}
 function trBuild(){if(TREN.built)return;TREN.built=true;bsLazyRun();
   trG=new THREE.Group();trG.position.set(TRX,FY,TRZ);trG.visible=false;scene.add(trG);
   TRC=new THREE.CatmullRomCurve3(TR_PTS.map(p=>new THREE.Vector3(p[0],p[2],p[1])),false,'centripetal');TRL=TRC.getLength();
@@ -158,6 +159,14 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
   X.gal=[['media/comitiva-real-1-still.webp',-1],['media/eucaristia-fatal-2-still.webp',1],['media/anatolli-trailer-still.webp',-1],['media/hermanos-hellsing-still.webp',1],['media/fotos/pa-manos.webp',-1],['media/fotos/ta-vidente.webp',1]]
     .map(([u,l],i)=>{const s=E.gal-5+i*2.2,o=trPic(u,.95,trAt(s,l,trW(s,l)-.06,1.45),0);trFace(o,s,l);return o});
   {const s=E.gal+6.5,o=trPic('media/comitiva-real-1-still.webp',1.1,trAt(s,-1,trW(s,-1)+.4,1.4),0,0);trFace(o,s,-1);o.children[0].visible=false;X.mask={o,s,base:o.position.clone(),to:trAt(s,-1,.75,1.25)}}
+  /* proyectores: tráileres de Optix proyectados en las paredes del túnel, con su haz de luz */
+  X.proy=[[E.gal+14,1,'media/comitiva-real-1.mp4'],[E.cai+12,-1,'media/hermanos-hellsing.mp4'],[E.bru+6.5,1,'media/anatolli-trailer.mp4']].map(([s,l,src])=>{
+    const vid=loopScreen(src),W=2.7,H=W*9/16,B=trAt(s,l,trW(s,l)-.08,1.55),scr=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false}));scr.position.copy(B);trFace(scr,s,l);trG.add(scr);
+    const A=trAt(s,-l,trW(s,-l)-.35,2.75),box=new THREE.Mesh(new THREE.BoxGeometry(.32,.22,.42),trBlack);box.position.copy(A);box.lookAt(B);trG.add(box);
+    const lente=new THREE.Mesh(new THREE.CircleGeometry(.06,16),new THREE.MeshBasicMaterial({color:0xfff2d0,toneMapped:false}));lente.position.set(0,0,.215);box.add(lente);
+    const d=B.clone().sub(A),len=d.length(),haz=new THREE.Mesh(new THREE.CylinderGeometry(.05,H*.62,len,20,1,true),new THREE.MeshBasicMaterial({map:glowTex,color:0xfff0d8,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    haz.position.copy(A).addScaledVector(d,.5);haz.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());trG.add(haz);
+    return {vid,scr,haz,s,src,on:false}});
   /* B · sesión de espiritismo de la pitonisa: mesa, calavera, velas y bola de cristal */
   {const s=E.bes,l=1,c=trAt(s,l,2.4,-.4),g=new THREE.Group();g.position.copy(c);trFace(g,s,l);trG.add(g);
     const mesa=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.06,20),new THREE.MeshStandardMaterial({color:0x3a1a10,roughness:.7}));mesa.position.y=.78;g.add(mesa);
@@ -166,7 +175,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const bola=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),new THREE.MeshBasicMaterial({color:0xb070ff,transparent:true,opacity:.8,toneMapped:false}));bola.position.set(.15,.92,.1);g.add(bola);
     const llamas=[];for(const [x,z] of[[-.45,-.25],[.4,-.3],[.05,.4]]){const v=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.22,8),new THREE.MeshLambertMaterial({color:0xf0e6d0}));v.position.set(x,.92,z);g.add(v);
       const f=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));f.scale.set(.16,.26,1);f.position.set(x,1.08,z);g.add(f);llamas.push(f)}
-    const img=trPic('media/fotos/ta-pitonisa.webp',1.6,trAt(s,l,trW(s,l)-.06,1.7),0,.12);trFace(img,s,l);
+    const img=trPic('media/fotos/ta-pitonisa.webp',1.6,trAt(s,l,trW(s,l)-.06,1.7),0,.6);trFace(img,s,l);
     const z=trZombi('pitonisa');const zp=trAt(s,l,3.05,-.4);z.root.position.copy(zp);trFace(z.root,s,l);
     X.bes={g,llamas,bola,img,z,zp,s,l};TR_FOCO.push([s-5,s+2.6,()=>z.root.position])}
   /* C · la capilla del cura (Eucaristía Fatal): altar, cruz, una tele vieja con el tráiler y el cura que se levanta */
@@ -176,7 +185,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
     const cr=new THREE.Group();cr.position.set(0,2.2,-.7);g.add(cr);const a=new THREE.Mesh(new THREE.BoxGeometry(.1,1,.06),trGold),b=new THREE.Mesh(new THREE.BoxGeometry(.55,.1,.06),trGold);b.position.y=.2;cr.add(a,b);
     const tv=new THREE.Group();tv.position.set(.45,1.3,0);g.add(tv);const caja=new THREE.Mesh(new THREE.BoxGeometry(.6,.46,.42),new THREE.MeshStandardMaterial({color:0x2a2420,roughness:.6}));tv.add(caja);
     const vid=loopScreen('media/eucaristia-fatal.mp4'),scr=new THREE.Mesh(new THREE.PlaneGeometry(.48,.34),new THREE.MeshBasicMaterial({color:0x111111,toneMapped:false}));scr.position.z=.215;tv.add(scr);
-    const pos=trPic('media/fotos/mk-sacerdote.webp',1.1,trAt(s+2.4,l,trW(s+2.4,l)-.06,1.6),0,.12);trFace(pos,s+2.4,l);
+    const pos=trPic('media/fotos/mk-sacerdote.webp',1.1,trAt(s+2.4,l,trW(s+2.4,l)-.06,1.6),0,.7);trFace(pos,s+2.4,l);
     const z=trZombi('cura');const zp=trAt(s,l,2.3,-.4);zp.addScaledVector(trNorm(s),-l*.05);z.root.position.copy(zp).setY(zp.y-1.4);trFace(z.root,s,l);
     X.cap={g,vid,scr,z,zp,s,l,velas:[]};TR_FOCO.push([s-6,s+1.5,()=>g.position])}
   /* D · los hermanos Hellsing: oscuridad y dos linternas que vienen corriendo */
@@ -202,7 +211,7 @@ function trEscenas(){const E=TR_ESC,X=TRX_;
   {const s=E.fin,l=1,c=trAt(s,l,2.2,-.4),g=new THREE.Group();g.position.copy(c);trFace(g,s,l);trG.add(g);
     const ata=new THREE.Mesh(new THREE.BoxGeometry(.8,2.1,.35),new THREE.MeshStandardMaterial({color:0x2a1408,roughness:.7}));ata.position.set(0,1.05,-.25);g.add(ata);
     const tapa=new THREE.Mesh(new THREE.BoxGeometry(.8,2.1,.06),new THREE.MeshStandardMaterial({color:0x3a1a0c,roughness:.7}));tapa.position.set(.7,1.05,.1);tapa.rotation.y=-1.2;g.add(tapa);
-    const pos=trPic('media/fotos/anatolli-3.webp',1.1,trAt(s-2.4,l,trW(s-2.4,l)-.06,1.6),0,.12);trFace(pos,s-2.4,l);
+    const pos=trPic('media/fotos/anatolli-3.webp',1.1,trAt(s-2.4,l,trW(s-2.4,l)-.06,1.6),0,.8);trFace(pos,s-2.4,l);
     const z=trZombi('anatolli');const zp=trAt(s,l,2.05,-.4);z.root.position.copy(zp);trFace(z.root,s,l);
     /* puertas de salida */
     const hojas=[];const sd=TRL-1.6,p=trSample(sd).clone(),n=trNorm(sd).clone();for(const sx of[-1,1]){const h=new THREE.Group();h.position.copy(p).addScaledVector(n,sx*1.0).setY(p.y-.4);h.rotation.y=Math.atan2(n.x,n.z)+Math.PI/2;trG.add(h);
@@ -222,13 +231,26 @@ function trVel(s){const E=TR_ESC;let v=2.8;
 function trParadas(){const E=TR_ESC;return [[E.bes,2.4],[E.enc+11.2,1.1],[E.bru,2.6]].map(([s,d])=>({s,d,done:false}))}
 /* ---------- sonido ---------- */
 const TRS={};
+/* todo el sonido del viaje pasa por un «túnel»: eco largo (reverberación) y un compresor para que los sustos suenen fuerte sin romperse */
+function trIR(c,seg){const sr=c.sampleRate,n=Math.floor(sr*seg),b=c.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
 function trSonidoOn(){if(!AU.on||TRS.on)return;TRS.on=true;const c=AU.ctx;
-  const loop=(type,f,q,g)=>{const n=c.createBufferSource();n.buffer=AU.white;n.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const e=c.createGain();e.gain.value=g;n.connect(b).connect(e).connect(AU.master);n.start();return {n,b,e}};
-  TRS.rum=loop('lowpass',160,0,0);TRS.squ=loop('bandpass',3300,14,0);TRS.wind=loop('bandpass',700,.7,0);
-  TRS.dr=[55,58.3,82.4].map((f,i)=>{const o=c.createOscillator(),e=c.createGain();o.type=i===2?'triangle':'sine';o.frequency.value=f;e.gain.value=0;o.connect(e).connect(AU.master);o.start();aSet(e.gain,i===2?.012:.035,2);return {o,e}})}
-function trSonidoOff(){if(!TRS.on)return;TRS.on=false;const t=AU.ctx?aNow()+.6:0;
-  [TRS.rum,TRS.squ,TRS.wind].forEach(x=>{try{aSet(x.e.gain,0,.15);x.n.stop(t)}catch(e){}});TRS.dr.forEach(x=>{try{aSet(x.e.gain,0,.2);x.o.stop(t)}catch(e){}})}
-function trClack(v){if(!AU.on)return;const g=Math.min(.32,.12+v*.05);noiseHit(1500,'bandpass',.045,g);noiseHit(130,'lowpass',.09,g*1.3);setTimeout(()=>{noiseHit(1700,'bandpass',.04,g*.8);noiseHit(110,'lowpass',.08,g)},Math.max(45,110-v*15))}
+  TRS.bus=c.createGain();TRS.comp=c.createDynamicsCompressor();TRS.comp.threshold.value=-18;TRS.comp.ratio.value=6;TRS.out=c.createGain();TRS.out.gain.value=1.6;
+  TRS.rev=c.createConvolver();TRS.rev.buffer=TRS.ir||(TRS.ir=trIR(c,2.6));const wet=c.createGain();wet.gain.value=.55;
+  TRS.bus.connect(TRS.comp);TRS.bus.connect(TRS.rev).connect(wet).connect(TRS.comp);TRS.comp.connect(TRS.out).connect(AU.master);AU.bus=TRS.bus;
+  const loop=(type,f,q,g)=>{const n=c.createBufferSource();n.buffer=AU.white;n.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const e=c.createGain();e.gain.value=g;n.connect(b).connect(e).connect(TRS.bus);n.start();return {n,b,e}};
+  TRS.rum=loop('lowpass',120,0,0);TRS.squ=loop('bandpass',3400,18,0);TRS.wind=loop('bandpass',650,.8,0);
+  /* fondo: un zumbido grave y un coro oscuro que respira */
+  TRS.dr=[[41.2,'sine',.07],[55,'sine',.05],[82.4,'sawtooth',.012],[98,'sawtooth',.008],[110.4,'sawtooth',.008]].map(([f,type,g],i)=>{const o=c.createOscillator(),lp=c.createBiquadFilter(),e=c.createGain();o.type=type;o.frequency.value=f;o.detune.value=(i-2)*7;lp.type='lowpass';lp.frequency.value=380;
+    o.connect(lp).connect(e).connect(TRS.bus);e.gain.value=0;o.start();aSet(e.gain,g,1.5);return {o,e}});
+  /* caja de música desafinada que suena a lo lejos */
+  TRS.mel=[659.3,784,880,987.8,1046.5,987.8,880,830.6,659.3,0,523.3,587.3,659.3,0,830.6,880];TRS.mi=0;TRS.mt=aNow()+.8;
+  TRS.iv=setInterval(()=>{if(!TRS.on)return;const t0=aNow();while(TRS.mt<t0+.5){const f=TRS.mel[TRS.mi++%TRS.mel.length];if(f)trCampanita(f*(.995+Math.random()*.01),TRS.mt);TRS.mt+=.42}},200)}
+function trCampanita(f,t){const c=AU.ctx;for(const [k,g] of[[1,.03],[2.01,.012],[3.98,.006]]){const o=c.createOscillator(),e=c.createGain();o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*(TRS.melK||1),t+.005);e.gain.exponentialRampToValueAtTime(.0001,t+1.4/k);o.connect(e).connect(TRS.bus);o.start(t);o.stop(t+1.5)}}
+function trSonidoOff(){if(!TRS.on)return;TRS.on=false;clearInterval(TRS.iv);const t=AU.ctx?aNow()+1.2:0;
+  [TRS.rum,TRS.squ,TRS.wind].forEach(x=>{try{aSet(x.e.gain,0,.15);x.n.stop(t)}catch(e){}});TRS.dr.forEach(x=>{try{aSet(x.e.gain,0,.3);x.o.stop(t)}catch(e){}});
+  AU.bus=null;const o=TRS.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},3500)}
+/* traqueteo: golpe metálico de la rueda en la junta de la vía + el «tum» del chasis, dos veces (ruedas delanteras y traseras) */
+function trClack(v){if(!AU.on)return;const g=Math.min(.45,.18+v*.06),una=k=>{noiseHit(2900,'bandpass',.035,g*k);SFX.tone(1850+Math.random()*80,.06,.03*k,'triangle');noiseHit(85,'lowpass',.12,g*1.6*k)};una(1);setTimeout(()=>una(.8),Math.max(60,170-v*25))}
 function trCarcajada(k){if(!AU.on)return;k=k||1;for(let i=0;i<8;i++){const f=(980-i*45)*(.9+Math.random()*.2);SFX.tone(f,.11,.05*k,'sawtooth',f*.82,i*.13);SFX.tone(f*1.5,.09,.02*k,'square',f*1.2,i*.13)}}
 function trGrito(){if(!AU.on)return;noiseHit(2400,'bandpass',1.1,.45,800);SFX.tone(940,.9,.09,'sawtooth',380);SFX.tone(1410,.8,.05,'square',560);SFX.tone(470,1,.06,'sawtooth',210)}
 function trGolpe(){if(!AU.on)return;zmChord([92.5,98,138.6,146.8],1.6,.11);noiseHit(260,'lowpass',.7,.7,50);SFX.tone(2600,.5,.04,'sawtooth',1300)}
@@ -252,7 +274,7 @@ function trSubir(){if(TREN.on||!TRST)return;if(mode==='play'||mode==='game'||mod
   TREN.on=true;TREN.ph='subir';TREN.t=0;TREN.foto=null;mode='tren';document.body.classList.add('tren');document.body.classList.remove('in-corridor');
   TREN.from=camera.position.clone();TREN.fromQ=camera.quaternion.clone();
   later(300,()=>{if(AU.on){SFX.tone(1568,.5,.05,'triangle');SFX.tone(1568,.5,.05,'triangle',0,.35);noiseHit(900,'bandpass',.12,.2)}});
-  toast('🧙‍♀️ Agárrate fuerte… y no mires atrás')}
+}
 /* cámara durante todo el viaje (modo 'tren') */
 function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;yaw+=(yawT-yaw)*(1-Math.exp(-dt*6));pitch+=(pitchT-pitch)*(1-Math.exp(-dt*6));if(!dragging){yawT*=1-dt*.4;pitchT*=1-dt*.4}
   if(T.ph==='subir'||T.ph==='salida'){/* en la estación: de donde estabas al asiento, y la vagoneta arranca hacia las puertas */
@@ -278,7 +300,7 @@ function trReset(){const X=TRX_;X.mask.o.position.copy(X.mask.base);X.mask.o.mat
   X.cri.z.body.rotation.x=-Math.PI/2+.02;X.cri.sab.visible=true;X.cri.sab.position.set(0,.36,.95);X.cri.sab.rotation.set(-Math.PI/2,0,0);
   X.enc.fig.visible=false;X.bru.b.g.position.copy(X.bru.nest);X.bru.b.g.rotation.set(0,0,0);
   X.fin.z.root.position.copy(X.fin.zp);X.fin.hojas.forEach(o=>o.h.rotation.y=o.r0);X.fin.luz.material.opacity=0;
-  X.hel.ls.forEach(f=>f.material.opacity=0);trPicM.forEach(m=>{if(m!==X.mask.o.material)m.color.setScalar(.12)})}
+  X.hel.ls.forEach(f=>f.material.opacity=0);trPicM.forEach(m=>{if(m!==X.mask.o.material)m.color.setScalar(.55)})}
 const _trA=new THREE.Vector3(),_trB=new THREE.Vector3();
 function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   /* velocidad */
@@ -300,16 +322,20 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   T.clackA+=T.v*dt;if(T.clackA>1.25){T.clackA=0;if(T.v>.3)trClack(T.v)}
   if(TRS.on){const n=trNorm(T.s),n2=trNorm(Math.min(TRL,T.s+1)),curva=Math.min(1,n.distanceTo(n2)*3);aSet(TRS.rum.e.gain,Math.min(.5,T.v*.12),.1);aSet(TRS.squ.e.gain,curva*T.v>1.2?.05*curva:0,.08);aSet(TRS.wind.e.gain,T.v>3?.1:0,.3)}
   const pasa=(k,s)=>{if(!T.ev[k]&&T.s>=s){T.ev[k]=1;return true}return false},en=(a,b)=>T.s>a&&T.s<b;
+  /* proyectores: se encienden al acercarte y el tráiler empieza en un momento al azar */
+  for(const Pr of X.proy){const near=T.s>Pr.s-16&&T.s<Pr.s+6;if(near!==Pr.on){Pr.on=near;Pr.vid.set(near);if(near){const v=Pr.vid.v;const go=()=>{try{v.currentTime=10+Math.random()*Math.max(1,(v.duration||60)-25)}catch(e){}};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true})}}
+    if(near&&Pr.scr.material.map!==Pr.vid.tex&&Pr.vid.v.readyState>=2){Pr.scr.material.map=Pr.vid.tex;Pr.scr.material.needsUpdate=true}
+    if(near){const fl=.88+Math.random()*.12;Pr.scr.material.color.setScalar(Pr.scr.material.map?fl:0);Pr.haz.material.opacity=.06*fl}}
   /* A · galería */
   if(en(E.gal-8,E.gal+9)){trLights.fx.color.setHex(0xdfe8ff);if(!T.rayo||time>T.rayo){T.rayo=time+1.6+Math.random()*2.2;T.rayoT=time;later(260,trTrueno)}
-    const fl=time-T.rayoT,on=fl<.07||(fl>.14&&fl<.22);trLights.fx.position.copy(trAt(T.s+1,0,0,2.6));trLights.fx.intensity=on?7:0;X.gal.forEach(o=>o.material.color.setScalar(on?1:.1))}
+    const fl=time-T.rayoT,on=fl<.07||(fl>.14&&fl<.22);trLights.fx.position.copy(trAt(T.s+1,0,0,2.6));trLights.fx.intensity=on?7:0;X.gal.forEach(o=>o.material.color.setScalar(on?1.2:.45))}
   else if(T.s<E.gal+12)trLights.fx.intensity=0;
   if(pasa('mask',X.mask.s-1.6)){X.mask.t=time;trGrito();T.shake=.6}
   if(X.mask.t){const k=Math.min(1,(time-X.mask.t)/.16),back=time-X.mask.t>1.2?Math.min(1,(time-X.mask.t-1.2)/.4):0;X.mask.o.position.lerpVectors(X.mask.base,X.mask.to,k*(1-back));X.mask.o.material.color.setRGB(1.3,.5,.5);if(back>=1){X.mask.t=0;X.mask.o.material.color.setScalar(0)}}
   /* B · espiritismo */
   const B=X.bes;if(en(E.bes-9,E.bes+6)){const ap=time-(T.bApag||1e9);B.llamas.forEach((f,i)=>{f.material.opacity=.7+Math.random()*.3;f.scale.y=.24+Math.random()*.05});
     trLights.key.color.setHex(T.bRoja?0xff1010:0xff9a40);trLights.key.position.copy(T.bRoja?trAt(T.s+.6,B.l,.8,.1):trAt(B.s,B.l,2.4,1.2));trLights.key.intensity=T.bApag&&!T.bRoja?0:(T.bRoja?3.5:1.4+Math.random()*.3);
-    B.bola.material.color.setHSL(.78+Math.sin(time*3)*.05,.9,.55);B.img.material.color.setScalar(T.bApag&&!T.bRoja?.02:.35+Math.random()*.05);
+    B.bola.material.color.setHSL(.78+Math.sin(time*3)*.05,.9,.55);B.img.material.color.setScalar(T.bApag&&!T.bRoja?.02:.75+Math.random()*.08);
     zPose(B.z,dt);B.z.L.aL.sh.rotation.x=B.z.L.aR.sh.rotation.x=-1.2+Math.sin(time*2)*.1}
   if(pasa('bes0',E.bes-6))trSusurro();
   if(pasa('bes1',E.bes+.01)){later(1300,()=>{T.bApag=time+1.3;B.llamas.forEach(f=>f.visible=false);if(AU.on)noiseHit(600,'bandpass',.5,.25,200)});
@@ -362,12 +388,12 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   const I=X.fin;if(en(I.s-8,I.s+6)){trLights.key.color.setHex(0xff6020);trLights.key.position.copy(trAt(I.s,I.l,1.4,2));trLights.key.intensity=Math.random()<.15?.2:1.5;zPose(I.z,dt);
     I.z.L.aL.sh.rotation.x=-1.3;I.z.L.aR.sh.rotation.x=-1.1+Math.sin(time*5)*.3;
     if(T.s>I.s-3){const k=Math.min(1,(T.s-(I.s-3))/3);I.z.root.position.copy(I.zp).addScaledVector(trNorm(I.s),-I.l*k*1.1);_trB.copy(trSample(T.s));I.z.root.rotation.y=Math.atan2(_trB.x-I.z.root.position.x,_trB.z-I.z.root.position.z)}}
-  if(pasa('fin0',I.s-3)){zmGroan&&zmGroan(I.z,true);toast('🪦 Anatolli 3 · la película que nunca se estrenó')}
+  if(pasa('fin0',I.s-3)){zmGroan&&zmGroan(I.z,true)}
   /* puertas de salida y luz */
   if(T.s>TRL-4){const k=Math.max(0,Math.min(1,(T.s-(TRL-2.4))/.8));I.hojas.forEach(o=>o.h.rotation.y=o.r0+o.sx*k*1.5);I.luz.material.opacity=k;if(pasa('pue',TRL-2.4))trPuerta()}
   if(T.s>=TRL-.3&&!T.fade){T.fade=1;$('mkFade').classList.add('on');later(480,trBajar)}}
 function trBajar(){const T=TREN;T.ph='';T.on=false;T.dentro=false;trG.visible=false;for(const k in trLights)trLights[k].visible=false;trSonidoOff();
-  TRX_.cap.vid.set(false);TRX_.cri.vid.set(false);
+  TRX_.cap.vid.set(false);TRX_.cri.vid.set(false);TRX_.proy.forEach(p=>{p.vid.set(false);p.on=false});
   if(BSM.fog0){scene.fog.color.copy(BSM.fog0.c);scene.fog.density=BSM.fog0.d}
   document.body.classList.remove('tren');yaw=yawT=pitch=pitchT=0;
   const D=SOON_DOOR,pv=T.prev||{};const fx=D.s*(CW/2-1.1),fz=D.dzc;
