@@ -3,7 +3,8 @@
 const AU={ctx:null,on:false};
 function audioInit(){
   if(AU.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-  const ctx=new AC(),sr=ctx.sampleRate;AU.ctx=ctx;
+  /* en móvil, búfer de audio más grande: un poco más de retardo a cambio de que no se corte ni chisporrotee cuando el teléfono va justo */
+  let ctx;try{ctx=new AC(touch||lowTier?{latencyHint:'playback'}:{latencyHint:'interactive'})}catch(e){ctx=new AC()}const sr=ctx.sampleRate;AU.ctx=ctx;AU.ahead=touch||lowTier?1.1:.45;
   const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);AU.master=master;
   const white=ctx.createBuffer(1,sr*2,sr),wd=white.getChannelData(0);for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;AU.white=white;
   const brown=ctx.createBuffer(1,sr*4,sr),bd=brown.getChannelData(0);let last=0;for(let i=0;i<bd.length;i++){last=(last+.02*(Math.random()*2-1))/1.02;bd[i]=last*3.5}
@@ -57,7 +58,7 @@ function musicInit(){
   if(MU.ready||!AU.ctx)return;const c=AU.ctx,sr=c.sampleRate;MU.ready=true;
   MU.bus=c.createGain();MU.bus.gain.value=0;MU.bus.connect(AU.master);
   /* reverberación de sala grande: impulso de ruido con caída exponencial */
-  const len=Math.floor(sr*4.2),ir=c.createBuffer(2,len,sr);
+  const len=Math.floor(sr*(touch||lowTier?2.2:4.2)),ir=c.createBuffer(2,len,sr);
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
   MU.rev=c.createConvolver();MU.rev.buffer=ir;const wet=c.createGain();wet.gain.value=.9;MU.rev.connect(wet).connect(MU.bus);
   /* eco suave para la cajita de música */
@@ -83,7 +84,7 @@ function bell(t,m,v){
   [[1,1],[2,.32],[4.01,.08]].forEach(([r,a])=>{const o=c.createOscillator();o.type='sine';o.frequency.value=f*r;const og=c.createGain();og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+2.7)});
 }
 function musicTick(){
-  if(!AU.ctx||!MU.ready)return;const c=AU.ctx,ahead=c.currentTime+.45;
+  if(!AU.ctx||!MU.ready)return;const c=AU.ctx,ahead=c.currentTime+AU.ahead;
   if(!MU.on){MU.next=Math.max(MU.next,c.currentTime+.1);MU.nextChord=Math.max(MU.nextChord,c.currentTime+.1);return}
   while(MU.nextChord<ahead){padChord(MU.nextChord,CHORDS[MU.ci]);MU.cur=CHORDS[MU.ci];MU.ci=(MU.ci+1)%CHORDS.length;MU.nextChord+=CH_DUR}
   while(MU.next<ahead){

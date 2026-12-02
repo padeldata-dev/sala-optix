@@ -9,7 +9,7 @@ function roomAudioInit(){
   const lfo=(f,amt,target,type)=>{const o=c.createOscillator();o.type=type||'sine';o.frequency.value=f;const g=G(amt);o.connect(g).connect(target);o.start();return o};
   const mkIR=(sec,dec)=>{const len=Math.floor(sr*sec),ir=c.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,dec)}return ir};
   /* una sola reverb para todas las salas (en móviles modestos, sin reverb) */
-  const noRev=lowTier||Q==='baja';const revS=noRev?G(0):c.createConvolver();if(!noRev)revS.buffer=mkIR(2.6,2.6);revS.connect(G(.6)).connect(AU.master);const revL=revS;
+  const noRev=lowTier||Q==='baja';const revS=noRev?G(0):c.createConvolver();if(!noRev)revS.buffer=mkIR(touch?1.6:2.6,2.6);revS.connect(G(.6)).connect(AU.master);const revL=revS;
   /* cada sala: entrada -> filtro (apagado desde fuera) -> volumen -> salida, con envío a reverb */
   const mk=(theme,inF,send,rev)=>{const r={theme,inF,level:0,inp:G(1),lp:F('lowpass',600,.5),out:G(0),next:0,k:0,ev:{}};
     r.lp.connect(r.out).connect(AU.master);r.on=false;r.offT=0;r.out.connect(G(send)).connect(rev||revS);RA.R[theme]=r;return r};
@@ -21,7 +21,7 @@ function roomAudioInit(){
   /* el sonido de cada sala está en su ficha (js/salas/fichas/<tema>.js) */
   const A={c,sr,G,F,loop,lfo,mkIR,noRev,revS,revL,mk,env,noise,tone};FICHAS.forEach(f=>{if(f.sonido)f.sonido(A)});
 
-  setInterval(()=>{if(!AU.on)return;const t0=c.currentTime,ah=t0+.35;
+  setInterval(()=>{if(!AU.on)return;const t0=c.currentTime,ah=t0+(touch||lowTier?.9:.35);
     for(const k in RA.R){const r=RA.R[k];if(r.level<.004){r.next=0;continue}r.tick(t0,ah);if(r.boomTick)r.boomTick(t0)}},100);
 }
 /* cuánto se oye cada sala según dónde estés: dentro, del todo; en el pasillo, lo que se escapa por su puerta */

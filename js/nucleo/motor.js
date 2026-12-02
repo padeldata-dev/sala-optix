@@ -19,7 +19,8 @@ function gpuTier(){try{const c=document.createElement('canvas'),g=c.getContext('
     return 'baja'}                                          /* Intel HD antiguas (2011-2016) */
   return (navigator.hardwareConcurrency||8)<=2?'media':'alta'}catch(e){return 'media'}}
 function gpuLabel(){if(/swiftshader|llvmpipe|softpipe|software|microsoft basic/i.test(gpuName))return 'ninguna (el navegador dibuja sin aceleración)';let r=gpuName.replace(/^ANGLE \(/,'').replace(/\)$/,'');const p=r.split(', ');if(p.length>1)r=p[1];return r.replace(/\s*(Direct3D|vs_|\(0x).*$/,'').replace(/\(R\)|\(TM\)/g,'').trim().slice(0,60)}
-const qAutoTier=(t=>lowTier&&t==='alta'?'media':t)(gpuTier());
+/* en móvil y tableta, como mucho calidad media (menos píxeles y efectos): los teléfonos potentes también se calientan y van a tirones con la alta */
+const qAutoTier=(t=>(lowTier||matchMedia('(pointer:coarse)').matches)&&t==='alta'?'media':t)(gpuTier());
 let Q=qPref==='auto'?qAutoTier:qPref;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:Q!=='baja',powerPreference:'high-performance'})}

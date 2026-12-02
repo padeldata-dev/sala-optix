@@ -234,7 +234,7 @@ const TRS={};
 function trIR(c,seg){const sr=c.sampleRate,n=Math.floor(sr*seg),b=c.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
 function trSonidoOn(){if(!AU.on||TRS.on)return;TRS.on=true;const c=AU.ctx;
   TRS.bus=c.createGain();TRS.comp=c.createDynamicsCompressor();TRS.comp.threshold.value=-18;TRS.comp.ratio.value=6;TRS.out=c.createGain();TRS.out.gain.value=1.6;
-  TRS.rev=c.createConvolver();TRS.rev.buffer=TRS.ir||(TRS.ir=trIR(c,2.6));const wet=c.createGain();wet.gain.value=.55;
+  TRS.rev=c.createConvolver();TRS.rev.buffer=TRS.ir||(TRS.ir=trIR(c,touch||lowTier?1.6:2.6));const wet=c.createGain();wet.gain.value=.55;
   TRS.bus.connect(TRS.comp);TRS.bus.connect(TRS.rev).connect(wet).connect(TRS.comp);TRS.comp.connect(TRS.out).connect(AU.master);AU.bus=TRS.bus;
   const loop=(type,f,q,g)=>{const n=c.createBufferSource();n.buffer=AU.white;n.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const e=c.createGain();e.gain.value=g;n.connect(b).connect(e).connect(TRS.bus);n.start();return {n,b,e}};
   TRS.rum=loop('lowpass',120,0,0);TRS.squ=loop('bandpass',3400,18,0);TRS.wind=loop('bandpass',650,.8,0);
@@ -243,7 +243,7 @@ function trSonidoOn(){if(!AU.on||TRS.on)return;TRS.on=true;const c=AU.ctx;
     o.connect(lp).connect(e).connect(TRS.bus);e.gain.value=0;o.start();aSet(e.gain,g,1.5);return {o,e}});
   /* caja de música desafinada que suena a lo lejos */
   TRS.mel=[659.3,784,880,987.8,1046.5,987.8,880,830.6,659.3,0,523.3,587.3,659.3,0,830.6,880];TRS.mi=0;TRS.mt=aNow()+.8;
-  TRS.iv=setInterval(()=>{if(!TRS.on)return;const t0=aNow();while(TRS.mt<t0+.5){const f=TRS.mel[TRS.mi++%TRS.mel.length];if(f)trCampanita(f*(.995+Math.random()*.01),TRS.mt);TRS.mt+=.42}},200)}
+  TRS.iv=setInterval(()=>{if(!TRS.on)return;const t0=aNow();while(TRS.mt<t0+(AU.ahead||.5)+.1){const f=TRS.mel[TRS.mi++%TRS.mel.length];if(f)trCampanita(f*(.995+Math.random()*.01),TRS.mt);TRS.mt+=.42}},200)}
 function trCampanita(f,t){const c=AU.ctx;for(const [k,g] of[[1,.03],[2.01,.012],[3.98,.006]]){const o=c.createOscillator(),e=c.createGain();o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*(TRS.melK||1),t+.005);e.gain.exponentialRampToValueAtTime(.0001,t+1.4/k);o.connect(e).connect(TRS.bus);o.start(t);o.stop(t+1.5)}}
 function trSonidoOff(){if(!TRS.on)return;TRS.on=false;clearInterval(TRS.iv);const t=AU.ctx?aNow()+1.2:0;
   [TRS.rum,TRS.squ,TRS.wind].forEach(x=>{try{aSet(x.e.gain,0,.15);x.n.stop(t)}catch(e){}});TRS.dr.forEach(x=>{try{aSet(x.e.gain,0,.3);x.o.stop(t)}catch(e){}});

@@ -49,7 +49,7 @@ function updateTour(dt){TOUR.t+=dt;let t=TOUR.t,i=0;const S=TOUR.shots;while(i<S
   curPos.copy(camera.position);curLook.copy(tmpV)}
 /* música épica sintetizada: re menor, cuerdas, ostinato, taikos, metales y coro */
 function tourMusic(){if(!AU.on||!AU.ctx)return;const c=AU.ctx,T=aNow()+.1,out=c.createGain();out.gain.value=.9;out.connect(AU.master);TOUR.g=out;
-  const rv=c.createConvolver(),L=c.sampleRate*2.8,ir=c.createBuffer(2,L,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
+  const rv=c.createConvolver(),L=Math.floor(c.sampleRate*(touch?1.6:2.8)),ir=c.createBuffer(2,L,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
   rv.buffer=ir;const wet=c.createGain();wet.gain.value=.45;rv.connect(wet).connect(out);const dry=c.createGain();dry.gain.value=.8;dry.connect(out);
   const bus=n=>{n.connect(dry);n.connect(rv)};
   const env=(g,t,a,v,r)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+a+r*.2,r/3)};
