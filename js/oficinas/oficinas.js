@@ -2,7 +2,7 @@
 /* ---------- Oficinas de Optix Studio: se entra por las puertas de SALIDA de la sala de cine ---------- */
 const OX=-40,OZ=LZ0+7,OW=12,OD=14,OH=3.4;
 /* lo que se prepara en Optix Studio: [título, fase, avance 0–1, color] — basta con editar esta lista */
-const OF_PROYECTOS=[['Manolita en Feria','Del teaser a la película',.35,'#ff7a5c'],['Anatolli 3','Guion guardado en un cajón',.1,'#d02030'],['Proyecto secreto','Escribiendo el guion',.2,'#1a3ab0']];
+const OF_PROYECTOS=[['Manolita en Feria','Del teaser a la película',.35,'#ff7a5c'],['Anatolli 3','Rescatada del cajón: en montaje',.4,'#d02030'],['Proyecto secreto','Escribiendo el guion',.2,'#1a3ab0']];
 NEON_ZONA='of';/* todo lo pintado de las oficinas espera a que se entre */
 const ofG=new THREE.Group();ofG.position.set(OX,FY,OZ);scene.add(ofG);
 let ofIn=false,ofSide=-1;ofG.visible=false;
@@ -41,7 +41,7 @@ ofDoor.position.set(0,1.175,-OD/2+.02);ofG.add(ofDoor);
 const ofExitS=neonSign('SALIDA · SALA DE CINE',1.7,.24,'#5dff8a','rgba(60,255,120,.5)');ofExitS.position.set(0,2.62,-OD/2+.04);ofG.add(ofExitS);
 ofDoor.userData.action='ofexit';ofExitS.userData.action='ofexit';lobbyTargets.push(ofDoor,ofExitS);ACTION_LABEL.ofexit='volver a la sala de cine';
 /* ---- puesto de montaje: escritorio, dos monitores con el montaje en curso ---- */
-const ofEdit=loopScreen('media/paramnesia.mp4');let ofEditSnd=false;
+const ofEdit=loopScreen('media/anatolli-2.mp4');/* brutos de Anatolli en la pantalla: se está montando Anatolli 3 */let ofEditSnd=false;
 const ofTlC=document.createElement('canvas');ofTlC.width=512;ofTlC.height=160;const ofTlT=new THREE.CanvasTexture(ofTlC);ofTlT.encoding=THREE.sRGBEncoding;
 {const mon=(w,h)=>{const g=new THREE.Group();const fr=new THREE.Mesh(RBox(w+.04,h+.04,.035,.012),new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.4,metalness:.4}));g.add(fr);
     const st=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.3,8),fr.material);st.position.set(0,-h/2-.15,-.03);g.add(st);const ft=new THREE.Mesh(new THREE.BoxGeometry(.24,.015,.18),fr.material);ft.position.set(0,-h/2-.3,-.03);g.add(ft);return g};
@@ -50,15 +50,15 @@ const ofTlC=document.createElement('canvas');ofTlC.width=512;ofTlC.height=160;co
   const m2=mon(.86,.49);m2.position.set(-OW/2+.62,.75+.3+.245+.015,.65);m2.rotation.y=Math.PI/2-.12;ofG.add(m2);
   const s2=new THREE.Mesh(new THREE.PlaneGeometry(.84,.47),new THREE.MeshBasicMaterial({map:ofTlT,toneMapped:false}));s2.position.z=.019;m2.add(s2);
   const kb=new THREE.Mesh(RBox(.42,.02,.14,.006),new THREE.MeshStandardMaterial({color:0x1a1a1d,roughness:.6}));kb.position.set(-OW/2+.98,.765,1.1);kb.rotation.y=Math.PI/2;ofG.add(kb);
-  regAct('of-edit','ver el montaje de Paramnesia',[s1,s2,m1.children[0],m2.children[0]],()=>{ofEditSnd=!ofEditSnd;ofEdit.v.muted=!ofEditSnd;if(ofEditSnd)ofEdit.v.play().catch(()=>{});
-    ACTION_LABEL['of-edit']=ofEditSnd?'silenciar el montaje':'ver el montaje de Paramnesia';toast(ofEditSnd?'🎞️ Sala de montaje · Paramnesia (cortometraje, 2025)':'🔇 Montaje en silencio')});
+  regAct('of-edit','ver el montaje de Anatolli 3',[s1,s2,m1.children[0],m2.children[0]],()=>{ofEditSnd=!ofEditSnd;ofEdit.v.muted=!ofEditSnd;if(ofEditSnd)ofEdit.v.play().catch(()=>{});
+    ACTION_LABEL['of-edit']=ofEditSnd?'silenciar el montaje':'ver el montaje de Anatolli 3';toast(ofEditSnd?'🎞️ Sala de montaje · Anatolli 3 (montaje en curso, no se lo cuentes a nadie)':'🔇 Montaje en silencio')});
   const glw=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.2),new THREE.MeshBasicMaterial({map:glowTex,color:0x6aa0ff,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));glw.position.set(-OW/2+.03,1.4,1.1);glw.rotation.y=Math.PI/2;ofG.add(glw)}
 function drawOfTimeline(t){const x=ofTlC.getContext('2d'),W2=512,H2=160;x.fillStyle='#16161a';x.fillRect(0,0,W2,H2);x.fillStyle='#22222a';x.fillRect(0,0,W2,22);
-  x.fillStyle='#d8d8e0';x.font='600 13px "Instrument Sans",system-ui';x.fillText('PARAMNESIA_montaje_v7.prproj',8,15);x.fillStyle='#ff5c68';x.fillText('● REC',W2-58,15);
+  x.fillStyle='#d8d8e0';x.font='600 13px "Instrument Sans",system-ui';x.fillText('ANATOLLI_3_montaje_v12.prproj',8,15);x.fillStyle='#ff5c68';x.fillText('● REC',W2-58,15);
   const cols=['#4a6fd8','#3fa86a','#c8803a','#9a4ad8'];let k=7;for(let tr=0;tr<4;tr++){let X=6;while(X<W2){const w=26+((k=(k*1103515245+12345)&0x7fffffff)%90);x.fillStyle=cols[tr];x.globalAlpha=tr>1?.75:.9;x.fillRect(X,30+tr*30,w-3,24);X+=w}}
   x.globalAlpha=1;const ph=6+((t*28)%(W2-12));x.fillStyle='#ff3346';x.fillRect(ph,24,2,H2-24);x.beginPath();x.moveTo(ph-6,24);x.lineTo(ph+8,24);x.lineTo(ph+1,32);x.fill();ofTlT.needsUpdate=true}
 /* ---- tablero de preproducción y pizarra de rodaje ---- */
-const ofBoard=[['pa-principal','Paramnesia · póster final'],['pa-maletin','Paramnesia · el maletín'],['ta-neon','El Triángulo Azul · rótulo'],['ta-mesa','El Triángulo Azul · la mesa'],['ma-flamenca','Manolita en Feria'],['anatolli-3','Anatolli 3 · cancelado']];
+const ofBoard=[['anatolli-2-still','Anatolli 2 · rodaje'],['ma-mesa','Manolita en Feria · la mesa'],['ta-neon','El Triángulo Azul · rótulo'],['ta-mesa','El Triángulo Azul · la mesa'],['ma-flamenca','Manolita en Feria'],['anatolli-3','Anatolli 3 · ¡vuelve!']];
 const ofPins=[];
 {const ck=zoneTex('of',256,(x,w)=>{x.fillStyle='#a87848';x.fillRect(0,0,w,w);for(let i=0;i<1600;i++){x.fillStyle=Math.random()<.5?'rgba(80,50,20,.25)':'rgba(230,190,140,.2)';x.fillRect(Math.random()*w,Math.random()*w,2,2)}});
   const cork=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.6),new THREE.MeshStandardMaterial({map:ck,roughness:1}));cork.position.set(OW/2-.03,1.75,-2.6);cork.rotation.y=-Math.PI/2;ofG.add(cork);
@@ -135,7 +135,7 @@ regAct('of-boombox','encender la radio del equipo',[(()=>{const h=new THREE.Mesh
   regAct('of-camera','coger la cámara y hacer una foto',[hb(.35,.3,.5,OW/2-.42,1.42,4.45)],()=>photoStart())}
 /* carteles enmarcados junto a la puerta */
 {const fm=new THREE.MeshStandardMaterial({color:0x0c0b0d,roughness:.35,metalness:.6});
-  [['paramnesia',-2.6],['triangulo-azul',2.6]].forEach(([id,x])=>{const f=FILMS.find(q=>q.id===id);if(!f)return;
+  [['anatolli-2',-2.6],['triangulo-azul',2.6]].forEach(([id,x])=>{const f=FILMS.find(q=>q.id===id);if(!f)return;
     const fr=new THREE.Mesh(new THREE.BoxGeometry(1.04,1.52,.04),fm);fr.position.set(x,1.65,-OD/2+.03);fr.userData.fusion=1;ofG.add(fr);
     const pm=new THREE.Mesh(new THREE.PlaneGeometry(.96,1.44),new THREE.MeshBasicMaterial({color:0x111111}));pm.position.set(x,1.65,-OD/2+.055);ofG.add(pm);ofPosters.push([pm,f]);
     regAct('of-p-'+id,'ver el cartel de '+f.title,[pm],()=>showImg(f.poster,'🎬 '+f.title+' ('+f.year+')'))})}
