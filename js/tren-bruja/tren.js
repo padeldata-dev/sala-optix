@@ -86,9 +86,13 @@ const TRST=(()=>{if(!SOON_DOOR)return null;const D=SOON_DOOR,s=D.s;
     x.fillStyle='#ffd23a';x.font='900 64px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText(txt,w/2,w*.74);x.fillStyle='#f4ede0';x.font='700 34px "Big Shoulders Display",Impact,sans-serif';x.fillText(sub,w/2,w*.86)});
   const pw=DOOR_V0-.35;P(pw,2.6,new THREE.MeshBasicMaterial({map:panT('¿TE ATREVES?','EL VIAJE MÁS OSCURO'),color:0xcccccc}),-.03,1.55,.2+pw/2,-Math.PI/2);
   P(pw,2.6,new THREE.MeshBasicMaterial({map:panT('1 🎟️','POR VIAJE · TAQUILLA'),color:0xcccccc}),-.03,1.55,ROOM_LEN-.2-pw/2,-Math.PI/2);
-  const sg=neonSign('EL TREN DE LA BRUJA',3.1,.5,'#9dff4a','rgba(120,255,60,.55)');sg.rotation.y=-Math.PI/2;sg.position.set(-.05,DOOR_H+.6,vc);g.add(sg);
+  /* el cartel de la atracción sobre la puerta (pintado por Fran), con su marco y un foco que lo baña */
+  const CH2=Math.min(1.15,CH-DOOR_H-.06),CW2=CH2*2;
+  const cartel=P(CW2,CH2,new THREE.MeshBasicMaterial({map:lazyTex('media/tren-bruja-cartel.webp'),toneMapped:false}),-.05,DOOR_H+.03+CH2/2,vc,-Math.PI/2);cartel.material.color.setScalar(.95);
+  const mc=new THREE.Mesh(new THREE.BoxGeometry(.04,CH2+.08,CW2+.08),trGold);mc.position.set(-.01,DOOR_H+.03+CH2/2,vc);g.add(mc);
+  const halo=P(CW2*1.4,CH2*1.8,new THREE.MeshBasicMaterial({map:glowTex,color:0xff7040,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}),-.06,DOOR_H+.1+CH2/2,vc,-Math.PI/2);
   const NB=34,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({toneMapped:false}),NB);const m4=new THREE.Matrix4();
-  for(let i=0;i<NB;i++){let v,y;const per=DOOR_H*2+DOOR_W,d=i/NB*per;if(d<DOOR_H){v=DOOR_V0-.22;y=d}else if(d<DOOR_H+DOOR_W){v=DOOR_V0+(d-DOOR_H);y=DOOR_H+.22}else{v=DOOR_V1+.22;y=DOOR_H-(d-DOOR_H-DOOR_W)}
+  for(let i=0;i<NB;i++){const k=i%(NB/2),lado=i<NB/2?0:1,v=lado?DOOR_V1+.22:DOOR_V0-.22,y=.15+k/(NB/2-1)*(DOOR_H-.2);
     m4.makeTranslation(-.08,y+.1,v);bulbs.setMatrixAt(i,m4);bulbs.setColorAt(i,new THREE.Color(1,.8,.3))}g.add(bulbs);
   /* lo que se pulsa: el hueco de la puerta (desde el pasillo) */
   const hit=new THREE.Mesh(new THREE.BoxGeometry(.1,DOOR_H,DOOR_W),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(-.08,DOOR_H/2,vc);g.add(hit);
