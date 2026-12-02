@@ -22,7 +22,7 @@ function zcUpdate(time){if(time>1.5&&time-ZC.t>4){ZC.t=time;zcScan()}
   let key=ZC.list.length+'';for(const k of['sala','corr','lobby'])key+=hide[k]?1:0;ROOMS.forEach((r,i)=>key+=hide['room'+i]?1:0);if(key===ZC.key)return;ZC.key=key;
   for(const e of ZC.list)e.o.layers.set(hide[e.zone]?31:0)}
 const TEL_LEAD=1.1;/* segundos de telón antes de la cuenta atrás */
-function frame(){
+function frameBody(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05),now=performance.now()/1000,time=clock.elapsedTime;
 
   let lum,target;
@@ -135,8 +135,10 @@ function frame(){
     fpsAcc=fpsN=0}}
   if(first&&(texPending<=0||time>6)&&(reduceMotion||performance.now()-T0>2900)){first=false;const L=$('loader');$('lbarI').style.width='100%';$('lmsg').textContent='Adelante';
     setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180)},350);setTimeout(()=>{L.classList.add('done');showRot();deepLink()},reduceMotion?400:1900)}
-  requestAnimationFrame(frame);
 }
+/* el siguiente fotograma se pide antes de dibujar: si algo falla en un fotograma, la web sigue viva en vez de congelarse */
+let frameErrN=0;
+function frame(){requestAnimationFrame(frame);try{frameBody()}catch(e){if(frameErrN++<3){console.error('[optix] fallo en un fotograma',e);try{track('err:'+String(e&&e.message||e).slice(0,60),true)}catch(_){}}}}
 function worldUVs(){
   if(/[?&]sinrelieve\b/.test(location.search))scene.traverse(o=>{const m=o.material;if(m&&m.normalMap){m.normalMap=null;m.needsUpdate=true}});
   const done=new WeakSet();

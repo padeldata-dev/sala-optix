@@ -24,7 +24,9 @@ const MUNICION={pistolas:[64,400],subfusiles:[240,600],pistola:[40,250],palomita
 WEAPONS.pistolas={name:'Pistolas dobles',base:'pistola',dual:true,mag:16,dmg:45,head:150,cool:.11,reload:1.9,pellets:1,spread:.012,muzzle:-.13,kick:.7,fall:[12,30,.75],desc:'una en cada mano: el doble de balas y de cadencia'};
 WEAPONS.subfusiles={name:'Subfusiles dobles',base:'subfusil',dual:true,mag:60,dmg:30,head:70,cool:.05,reload:2.4,pellets:1,spread:.022,auto:true,muzzle:-.25,kick:.4,fall:[6,18,.5],desc:'lluvia de balas: 60 por cargador'};
 for(const k in WEAPONS){const m=MUNICION[k]||[60,500];WEAPONS[k].extra=m[0];WEAPONS[k].mun=m[1]}
-function zmAmmo(w){ZM.ammo=ZM.ammo||{};return ZM.ammo[w]||(ZM.ammo[w]={mag:WEAPONS[w].mag,res:WEAPONS[w].extra})}
+/* armas definidas después de esta tabla (el rifle de asalto, en arsenal.js) toman aquí su munición: sin esto el rifle no gastaba balas */
+function zmMunW(w){const W=WEAPONS[w];if(W&&W.extra==null){const m=MUNICION[w]||[60,500];W.extra=m[0];W.mun=m[1]}return W}
+function zmAmmo(w){ZM.ammo=ZM.ammo||{};const W=zmMunW(w);return ZM.ammo[w]||(ZM.ammo[w]={mag:W.mag,res:W.extra})}
 function zmSinBalas(){const t=performance.now();if(t-(ZM.sinT||0)<3500)return;ZM.sinT=t;toast(touch?'🔫 Sin balas: compra munición en la caja junto a la Sala 0 o en la tiza del arma':'🔫 Sin balas: compra munición en la caja junto a la Sala 0 o en la tiza del arma · '+K('Q')+' cambia de arma')}
 /* daño de un impacto según el arma, la distancia, la cabeza y el zombi */
 function zmDamage(W,z,head,dist,nth){const f=W.fall,k=f&&dist>f[0]?Math.max(f[2],1-(1-f[2])*Math.min(1,(dist-f[0])/(f[1]-f[0]))):1;
@@ -169,7 +171,7 @@ const ZR={last:null,top:[]};
 function zmRankRender(){const ol=$('zrList');ol.textContent='';if(!ZR.top.length){const li=document.createElement('li');li.className='tbempty';li.textContent='Aún no hay nadie. ¡Sé el primero!';ol.append(li);return}
   ZR.top.forEach((r,i)=>{const li=document.createElement('li');const a=document.createElement('b');a.textContent=(i+1)+'. '+r.name;const c=document.createElement('span');c.textContent=r.rounds+' rondas · '+r.pts+' pts';li.append(a,c);ol.append(li)})}
 async function zmRankLoad(){try{const r=await fetch('/api/zombis',{cache:'no-store'});const j=await r.json();ZR.top=j.top||[]}catch(e){}zmRankRender()}
-function zmRankOpen(res){ZR.last=res||null;$('zrForm').hidden=!ZR.last;$('zrMine').textContent=ZR.last?`Tu partida: ${ZR.last.rounds} rondas · ${ZR.last.pts} puntos`:'';$('zrErr').textContent='';
+function zmRankOpen(res){ZR.last=res||null;$('zrForm').hidden=!ZR.last;$('zrMine').textContent=ZR.last?`Tu partida: ${ZR.last.rounds} rondas · ${ZR.last.pts} puntos`:'Supera al menos una ronda para entrar en el ranking.';$('zrErr').textContent='';
   try{$('zrName').value=localStorage.getItem('optix-zm-name')||$('tbName').value||''}catch(e){}openMenu('zmrank');zmRankLoad()}
 async function zmRankSend(e){e.preventDefault();if(!ZR.last)return;const name=$('zrName').value.trim();$('zrErr').textContent='';
   try{localStorage.setItem('optix-zm-name',name)}catch(err){}

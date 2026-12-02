@@ -10,7 +10,7 @@ const ARS={state:0,map:{pistola:'pistola',subfusil:'subfusil',escopeta:'escopeta
   keep:{tactica:[8,9]}};
 WEAPONS.asalto={name:'Rifle de asalto',mag:30,dmg:65,head:180,cool:.1,reload:2.0,pellets:1,spread:.007,auto:true,muzzle:-.4,kick:.55,fall:[12,30,.7],pierce:1,pierceK:.7,ap:true,
   desc:'potente y rápido; atraviesa y tumba a los brutos'};
-LZR_POS.asalto=[0,-.05,-.25];
+LZR_POS.asalto=[0,-.05,-.25];zmMunW('asalto');
 {const gl=gunModels.tactica[gunModels.tactica.length-1].clone();gl.visible=false;gun.add(gl);gunModels.asalto=[gl]}
 const isGlove=m=>m.material&&m.material.color&&['1d1d20','22232a'].includes(m.material.color.getHexString());
 const NOVIS=new THREE.MeshBasicMaterial({visible:false});
