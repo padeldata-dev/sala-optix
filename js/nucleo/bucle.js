@@ -113,7 +113,7 @@ function frameBody(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on&&(mode==='explore'||mode==='corridor')){const dd=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(dd<1){stepAcc+=dd;if(stepAcc>.68){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updateFichas(time,dt);updateTren(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);trackRoom(time);updateOfficeAmb(time);updateLaser();updateLabAmb(time);updateZmAmb(time);updateVend(time,dt);updateTrophies(time);updateSpills(dt);
+  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updateFichas(time,dt);updateTren(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);sesUpdate();updateMap(time);trackRoom(time);updateOfficeAmb(time);updateLaser();updateLabAmb(time);updateZmAmb(time);updateVend(time,dt);updateTrophies(time);updateSpills(dt);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;

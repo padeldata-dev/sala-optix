@@ -23,7 +23,7 @@ const lightCol=new THREE.Color(0xff2b3d),tmpCol=new THREE.Color();
 const CRED=15,FINL=4.5;
 let phase=null,phaseT=0,lastBeep=-1;
 function setPhase(ph,now){phase=ph;phaseT=now;onPhase(ph)}
-function startFilm(){videoEnded=false;videoPlane.visible=true;sizeVideo();try{vid.currentTime=0}catch(e){}
+function startFilm(){videoEnded=false;videoPlane.visible=true;sizeVideo();/* sesión ya empezada: por donde va */const sk=SES.seekAt?Date.now()/1000-SES.seekAt:0;SES.seekAt=0;try{vid.currentTime=sk>1?sk:0}catch(e){}
   const p=vid.play();if(p&&p.catch)p.catch(()=>{vid.muted=true;vid.play().catch(()=>{videoFailed=true})})}
 function stopVideo(){try{vid.pause()}catch(e){}videoPlane.visible=false;videoMat.opacity=0}
 function nextFilm(f){return FILMS[(FILMS.indexOf(f)+1)%FILMS.length]}
@@ -62,7 +62,7 @@ function play(f){track('trailer:'+f.id,true);
   document.body.classList.add('playing');yawT=pitchT=0;
 }
 function exitSala(){
-  if(mode!=='play')return;stopVideo();setMode('idle');film=null;phase=null;document.body.classList.remove('ended');padStop(1);projectorOff(false);$('nextBtn').hidden=true;
+  if(mode!=='play')return;sesSalir();stopVideo();setMode('idle');film=null;phase=null;document.body.classList.remove('ended');padStop(1);projectorOff(false);$('nextBtn').hidden=true;
   FILMS.forEach(o=>o.btn.setAttribute('aria-pressed','false'));
   document.body.classList.remove('playing');yawT=pitchT=0;
   if(exploreOn)resumeExplore();

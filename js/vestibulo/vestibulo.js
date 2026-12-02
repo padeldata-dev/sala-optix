@@ -47,6 +47,7 @@ function neonSign(text,w,h,color,glowColor){
     tex.needsUpdate=true};
   if(NEON_ZONA){const z=NEON_ZONA;zoneLater(z,draw);neonSigns.push(()=>{if(ZDONE[z])draw()})}else{draw();neonSigns.push(draw)}
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  m.userData.setText=t=>{if(t===text)return;text=t;draw()};/* letreros que cambian (la marquesina con la próxima sesión) */
   const [cr,cg,cb]=hexRgb(color),lum=(.2126*cr+.7152*cg+.0722*cb)/255;m.material.color.setScalar(lum>.55?.8:lum>.4?1.05:1.35);
   /* placa oscura detrás para que se lea sobre cualquier pared */
   const bp=new THREE.Mesh(new THREE.PlaneGeometry(w*1.06,h*1.25),new THREE.MeshBasicMaterial({map:neonPlateTex,color:0x000000,transparent:true,opacity:.62,depthWrite:false}));bp.position.z=-.008;bp.renderOrder=-1;m.add(bp);

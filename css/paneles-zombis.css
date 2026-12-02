@@ -137,6 +137,12 @@ body.playing .hold{display:none}
 .taqnote{font-size:13.5px;font-weight:500;line-height:1.45;color:var(--panel-muted);margin:14px 0 0}
 body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.panel-open #cross,body.panel-open .tip{display:none!important}
 .tablon{transition-duration:.25s}
+.sesBox{display:flex;gap:12px;align-items:flex-start;margin:4px 0 14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,43,61,.45);background:linear-gradient(135deg,rgba(255,43,61,.14),rgba(255,43,61,.04))}
+.sesBox p{margin:0}.sesT{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff5c68}
+.sesF{margin-top:2px!important;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:22px;line-height:1.05;color:var(--panel-ink)}
+.sesS{margin-top:3px!important;font-size:12.5px;opacity:.75}
+.sesDot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:#ff2b3d;box-shadow:0 0 10px #ff2b3d;animation:sesP 1.6s ease-in-out infinite}
+@keyframes sesP{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.sesDot{animation:none}}
 .tbopen{display:flex;align-items:center;gap:10px;width:100%;font:600 15px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:transparent;border:1px solid var(--panel-line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;margin:0 0 6px}
 .tbopen:hover{border-color:var(--panel-ink)}
 .tbopen small{display:block;font-weight:500;font-size:13px;color:var(--panel-muted)}
