@@ -1,12 +1,25 @@
 /* Modo zombis: armas, compras con puntos, almacén, caja misteriosa, recarga animada y ranking. */
 /* ---- zombis 2: armas, compras con puntos, almacén con caja misteriosa y ranking compartido ---- */
+/* Cada arma hace daño a su manera:
+   fall:[desde,hasta,mínimo] → a partir de «desde» metros el daño baja hasta «mínimo» (x1) a «hasta» metros
+   pierce → cuántos zombis más atraviesa la bala (cada uno recibe pierceK del anterior)
+   push → metros que empuja hacia atrás · slow → segundos que frena al zombi · ap → hace daño completo al bruto (blindado) */
 const WEAPONS={
-  pistola:{name:'Pistola',mag:8,dmg:45,head:150,cool:.2,reload:1.35,pellets:1,spread:0,muzzle:-.13,kick:1},
-  subfusil:{name:'Subfusil',mag:30,dmg:30,head:85,cool:.085,reload:1.8,pellets:1,spread:.012,auto:true,muzzle:-.25,kick:.45},
-  escopeta:{name:'Escopeta',mag:6,dmg:34,head:70,cool:.75,reload:2.3,pellets:8,spread:.07,muzzle:-.5,kick:1.6},
-  palomitas:{name:'Palomitas',mag:40,dmg:16,head:42,cool:.07,reload:1.5,pellets:1,spread:.03,auto:true,muzzle:-.2,kick:.25,pop:true},
-  tactica:{name:'Carabina táctica',mag:24,dmg:55,head:160,cool:.13,reload:1.9,pellets:1,spread:.006,auto:true,muzzle:-.36,kick:.5,laser:true,torch:true},
-  rayo:{name:'Rayo Optix',mag:20,dmg:420,head:650,cool:.32,reload:2.0,pellets:1,spread:0,muzzle:-.18,kick:.8,ray:true}};
+  pistola:{name:'Pistola',mag:8,dmg:45,head:150,cool:.2,reload:1.35,pellets:1,spread:0,muzzle:-.13,kick:1,fall:[12,30,.75],
+    desc:'precisa: premia los disparos a la cabeza'},
+  subfusil:{name:'Subfusil',mag:30,dmg:30,head:70,cool:.085,reload:1.8,pellets:1,spread:.012,auto:true,muzzle:-.25,kick:.45,fall:[6,18,.5],
+    desc:'lluvia de balas a media distancia; de lejos pierde fuerza'},
+  escopeta:{name:'Escopeta',mag:6,dmg:34,head:60,cool:.75,reload:2.3,pellets:8,spread:.07,muzzle:-.5,kick:1.6,fall:[3.5,12,.15],push:1.1,ap:true,
+    desc:'devastadora a bocajarro y los empuja hacia atrás; de lejos casi no hace nada'},
+  palomitas:{name:'Palomitas',mag:40,dmg:16,head:42,cool:.07,reload:1.5,pellets:1,spread:.03,auto:true,muzzle:-.2,kick:.25,pop:true,fall:[5,15,.6],slow:1.6,
+    desc:'poco daño, pero el caramelo los deja pegados y van más lentos'},
+  tactica:{name:'Carabina táctica',mag:24,dmg:55,head:160,cool:.13,reload:1.9,pellets:1,spread:.006,auto:true,muzzle:-.36,kick:.5,laser:true,torch:true,fall:[15,35,.8],pierce:1,pierceK:.6,ap:true,
+    desc:'precisa a cualquier distancia y atraviesa a un zombi'},
+  rayo:{name:'Rayo Optix',mag:20,dmg:420,head:500,cool:.32,reload:2.0,pellets:1,spread:0,muzzle:-.18,kick:.8,ray:true,pierce:99,pierceK:.85,ap:true,
+    desc:'el rayo atraviesa a todos los que estén en línea'}};
+/* daño de un impacto según el arma, la distancia, la cabeza y el zombi */
+function zmDamage(W,z,head,dist,nth){const f=W.fall,k=f&&dist>f[0]?Math.max(f[2],1-(1-f[2])*Math.min(1,(dist-f[0])/(f[1]-f[0]))):1;
+  return (head?W.head:W.dmg)*k*Math.pow(W.pierceK||.6,nth)*(z.type==='bruto'&&!W.ap?.7:1)*(ZM.up&&ZM.up[ZM.wpn]?2.2:1)}
 /* modelos en primera persona de las armas nuevas (la pistola ya está en «gun») */
 const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={pistola:gunPistol};
 {const dark=new THREE.MeshStandardMaterial({color:0x141518,metalness:.3,roughness:.5,emissive:0x040405,envMapIntensity:.08}),
@@ -63,11 +76,11 @@ const STATIONS=[{id:'subfusil',w:'subfusil',price:750,x:1.35,z:BZ0+.85,label:'Su
   {id:'door',price:1000,x:-BW/2+.85,z:DZ,label:'Abrir el almacén'},{id:'box',price:950,x:SX0+1.4,z:DZ,label:'Caja misteriosa'}];
 function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;if(s.opens&&BZONES[s.opens])continue;if(s.zone&&!BZONES[s.zone])continue;if(s.id==='elixir'&&ZM.maxHp>100)continue;if(s.id==='laser'&&ZM.laser)continue;if(s.id==='mejora'&&ZM.up&&ZM.up[ZM.wpn])continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
 function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
-  if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmGive(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'!');zBox.ready=null;zBox.lidT=0}return}
+  if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmGive(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'! '+(WEAPONS[zBox.ready].desc||''),4.5);zBox.ready=null;zBox.lidT=0}return}
   if(s.w&&ZM.wpn===s.w){toast('Ya llevas el '+s.label.toLowerCase());return}
   if(ZM.pts<s.price){toast('💀 Te faltan '+(s.price-ZM.pts)+' puntos');zmClick(900);return}
   ZM.pts-=s.price;zmHud();{const hk=s.w==='tactica'?'tactica':s.w?'arma':s.opens?'zone':s.id;if(ZM_HINTS[hk])setTimeout(()=>ctxHint(ZM_HINTS[hk](),6),600)}if(AU.on){noiseHit(3000,'bandpass',.06,.3);setTimeout(()=>noiseHit(4200,'bandpass',.06,.25),90)}
-  if(s.w){zmGive(s.w);toast('🔫 '+s.label+' comprado')}
+  if(s.w){zmGive(s.w);toast('🔫 '+s.label+': '+WEAPONS[s.w].desc,4.5)}
   else if(s.id==='door'){bsStore=true;zPlanks.forEach((p,i)=>p.v=.01+i*.12);toast('🚪 El almacén está abierto… ¿qué guardaba el esqueleto?');if(AU.on){noiseHit(300,'lowpass',.6,.8,80);setTimeout(()=>noiseHit(250,'lowpass',.5,.7,70),300)}}
   else if(s.opens)zOpenZone(s.opens);
   else if(s.id==='laser'){ZM.laser=true;toast('🔴 Mira láser montada: más precisión con todas las armas');if(AU.on){SFX.tone(1200,.15,.05,'square',2400);noiseHit(3000,'bandpass',.05,.3)}}

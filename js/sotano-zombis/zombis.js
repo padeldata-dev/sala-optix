@@ -199,12 +199,16 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   gun.userData.flash.material.rotation=Math.random()*6;
   const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead')hs.push(z.hitH,z.hitB)});
   const ray=new THREE.Raycaster();ray.far=40;const hitBy=new Map();let endPt=null;
-  for(let i=0;i<W.pellets;i++){const SP=W.spread*(ZM.laser?.35:1);ray.setFromCamera({x:(Math.random()-.5)*2*SP,y:(Math.random()-.5)*2*SP*camera.aspect},camera);const hit=ray.intersectObjects(hs,false)[0];
-    if(W.ray)endPt=hit?hit.point:ray.ray.at(18,new THREE.Vector3());
-    if(hit){const z=hit.object.userData.z,head=!!hit.object.userData.head,e=hitBy.get(z)||{d:0,head:false,pt:hit.point};e.d+=(head?W.head:W.dmg)*(ZM.up&&ZM.up[ZM.wpn]?2.2:1);e.head=e.head||head;hitBy.set(z,e)}}
+  for(let i=0;i<W.pellets;i++){const SP=W.spread*(ZM.laser?.35:1);ray.setFromCamera({x:(Math.random()-.5)*2*SP,y:(Math.random()-.5)*2*SP*camera.aspect},camera);
+    if(W.ray)endPt=ray.ray.at(18,new THREE.Vector3());
+    /* la bala puede atravesar zombis (pierce); cada impacto cuenta su distancia */
+    const hits=ray.intersectObjects(hs,false),seen=new Set();let lastPt=null;
+    for(const h of hits){const z=h.object.userData.z;if(seen.has(z))continue;if(seen.size>(W.pierce||0))break;const nth=seen.size;seen.add(z);lastPt=h.point;
+      const head=!!h.object.userData.head,e=hitBy.get(z)||{d:0,head:false,pt:h.point,n:0};e.d+=zmDamage(W,z,head,h.distance,nth);e.head=e.head||head;e.n++;hitBy.set(z,e)}
+    if(W.ray&&lastPt)endPt=lastPt}
   if(endPt)zmBeam(endPt);
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
-  hitBy.forEach((e,z)=>{z.hp-=e.d;z.flinch=Math.min(1.5,.6+W.kick*.4);zmBlood(e.pt,e.head);if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
+  hitBy.forEach((e,z)=>{z.hp-=e.d;z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));zmBlood(e.pt,e.head);if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
     if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
   if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
@@ -264,9 +268,12 @@ function updateZombies(t,dt){
     const dx=px-z.x,dz=pz-z.z,dist=Math.hypot(dx,dz);
     let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;if(Math.hypot(tx,tz)<.2)z.state='chase'}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
     const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
-    const S=z.S||1;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
+    if(z.slowT>0)z.slowT-=dt;
+    const S=z.S||1;if(z.pushV>0)z.atk=0;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
     else if(z.state==='chase'&&dist<.95+(S-1)*.5){z.atk=.9;z.atkHit=false;zmGroan(z,true)}
-    else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*dt;let moved=false;
+    /* empujón (escopeta): retrocede alejándose del jugador */
+    else if(z.pushV>0&&dist>.01){const st=Math.min(z.pushV,dt*6),nx=z.x-dx/dist*st,nz=z.z-dz/dist*st;if(zWalk(nx,nz)){z.x=nx;z.z=nz}z.pushV=Math.max(0,z.pushV-st);z.moving=false}
+    else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*(z.slowT>0?.45:1)*dt;let moved=false;
       for(const a of[0,.45,-.45,.9,-.9,1.4,-1.4,2.1,-2.1]){const ang=base+a*z.side,nx=z.x+Math.sin(ang)*step,nz=z.z+Math.cos(ang)*step;
         if(z.state==='enter'||(zWalk(nx+Math.sin(ang)*.25,nz+Math.cos(ang)*.25)&&zWalk(nx,nz))){let ok=true;
           for(const o of ZM.zs)if(o!==z&&o.state!=='dead'&&Math.hypot(o.x-nx,o.z-nz)<.5&&Math.hypot(o.x-nx,o.z-nz)<Math.hypot(o.x-z.x,o.z-z.z)){ok=false;break}

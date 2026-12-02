@@ -50,7 +50,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | maletín de Paramnesia | `js/salas/modelos-paramnesia.js` |
 | sótano (compuerta, escalera, esqueleto) | `js/sotano-zombis/sotano.js` |
 | zombis, rondas, tipos, jefe | `js/sotano-zombis/zombis.js` |
-| armas, precios, caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
+| armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |
