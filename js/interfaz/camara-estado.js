@@ -72,7 +72,7 @@ let yaw=0,pitch=0,yawT=0,pitchT=0,px=0,py=0,dragging=false,lx=0,ly=0;
 /* los carteles solo se eligen dentro de la sala de cine; fuera no se puede ir a la sala tocándolos */
 const posterOK=(o,cz)=>{const u=o.userData;if(!u.film&&!u.still)return true;return cz<BACK&&posters.some(p=>p.face===o)};
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let hovered=null,hoveredSt=null,dx0=0,dy0=0;
-function pick(cx,cy){if(mode==='game')return null;mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);
+function pick(cx,cy){if(mode==='game'||mode==='tren')return null;mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);
   if(mode==='corridor'){const cp=camera.position,h=ray.intersectObjects(lobbyTargets).find(h=>posterOK(h.object,cp.z)&&seesTo(cp.x,cp.z,h.point.x,h.point.z));if(!h)return null;const u=h.object.userData;if(u.tv&&!u.film)return null;return u.action?{action:u.action}:u.film?{film:u.film,lp:u.lobby?h.object:null}:{st:u.still}}
   const h=ray.intersectObjects(posters.map(p=>p.face).concat(SEAT_MESHES))[0];if(!h)return null;if(h.instanceId!==undefined&&SEAT_MESHES.includes(h.object))return{seat:h.instanceId};return{film:h.object.userData.film}}
 const tip=$('tip');

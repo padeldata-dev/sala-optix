@@ -1,7 +1,7 @@
 /* Ocultar por zonas, bucle de dibujo (frame), reflejos y arranque. Va siempre el último. */
 /* ---- ocultar por zonas: lo que no se puede ver desde donde estás no se dibuja (sótano, oficinas, making of, fondo de la sala). Se hace con capas, sin tocar «visible», para no interferir con nada ---- */
 const ZC={list:[],seen:new WeakSet(),t:-9,key:''};
-function zcScan(){const skip=new Set([bsRoot,ofG,mkG,camera,holder]);const c=new THREE.Vector3();
+function zcScan(){const skip=new Set([bsRoot,ofG,mkG,camera,holder,trG]);const c=new THREE.Vector3();
   const walk=o=>{if(skip.has(o)||o.isLight)return;if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!ZC.seen.has(o)){ZC.seen.add(o);
       if(o.frustumCulled!==false){let r=0;if(o.isSprite){o.getWorldPosition(c);r=Math.max(o.scale.x,o.scale.y)}else if(o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;c.copy(bs.center).applyMatrix4(o.matrixWorld);r=bs.radius*o.matrixWorld.getMaxScaleOnAxis()}
         if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=z<BACK-.2?'sala':Math.abs(x)>CW/2+.25&&Math.abs(x)<14&&z<LZ0+.4&&zcRoom(x,z)!=='corr'?zcRoom(x,z):z<LZ0-.3&&Math.abs(x)<14?'corr':z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null;if(zone)ZC.list.push({o,zone})}}}
@@ -13,7 +13,7 @@ function zcRoomSeen(r,c){const dx=Math.abs(r.s*CW/2-c.x),dz=Math.abs(r.z0+(DOOR_
 function zcUpdate(time){if(time>1.5&&time-ZC.t>4){ZC.t=time;zcScan()}
   const c=camera.position,below=BSM.below||c.y<FY-1.2,inOf=OF_IN(c.x,c.z),inMk=MK_IN(c.x,c.z);
   const hide={};let rooms='';const allRooms=v=>ROOMS.forEach((r,i)=>hide['room'+i]=v);
-  if(inOf||inMk){hide.sala=hide.corr=hide.lobby=1;allRooms(1)}
+  if(inOf||inMk||TREN.dentro){hide.sala=hide.corr=hide.lobby=1;allRooms(1)}
   else if(below){const [,bz]=toB(c.x,c.z);hide.sala=hide.corr=1;hide.lobby=bz<STZ0-1.5?1:0;allRooms(1)}
   else{const inR=Math.abs(c.x)>CW/2+.2&&c.z>BACK&&c.z<LZ0?zcRoom(c.x,c.z):null;
     if(inR&&inR!=='corr'){allRooms(1);hide[inR]=0;hide.sala=hide.lobby=1}
@@ -89,7 +89,7 @@ function frame(){
 
   let pose,rate;
   const before=curPos.clone();let speed=0;
-  if(mode==='explore'){updateExplore(Math.min(rawDt,.25))}else if(mode==='tour'){updateTour(Math.min(rawDt,.1))}else{
+  if(mode==='explore'){updateExplore(Math.min(rawDt,.25))}else if(mode==='tour'){updateTour(Math.min(rawDt,.1))}else if(mode==='tren'){updateTrenCam(dt,time)}else{
   if(mode==='corridor'){
     if(focus){if(focus.via){pose=focus.via;rate=2.4;if(curPos.distanceTo(focus.via.pos)<.7)focus.via=null}else{pose=focus;rate=2}}
     else{const z=ZS+(ZE-ZS)*prog;corrPose.pos.set(0,4.26,z);corrPose.look.set(0,4.12,z-8);pose=corrPose;rate=3}
@@ -112,7 +112,7 @@ function frame(){
   /* pasos: uno cada ~0,7 m recorridos */
   if(AU.on&&(mode==='explore'||mode==='corridor')){const dd=Math.hypot(curPos.x-before.x,curPos.z-before.z);if(dd<1){stepAcc+=dd;if(stepAcc>.68){stepAcc=0;stepAlt=!stepAlt;footstep(stepAlt)}}}
   if(curPos.z>BACK-2&&curPos.z<LZ0+1)updateRooms(time);
-  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updateFichas(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);trackRoom(time);updateOfficeAmb(time);updateLaser();updateLabAmb(time);updateZmAmb(time);updateVend(time,dt);updateTrophies(time);updateSpills(dt);
+  updateLightPool();if(time-mdlTick>.5){mdlTick=time;updateModels()}updateFichas(time,dt);updateTren(time,dt);updatePres(time,dt);updateTV(time,dt);updateHeld(time,dt);updateHold(dt);updateShoot(time,dt);updateFinds(time);updateZombies(time,dt);updateMap(time);trackRoom(time);updateOfficeAmb(time);updateLaser();updateLabAmb(time);updateZmAmb(time);updateVend(time,dt);updateTrophies(time);updateSpills(dt);
   if(curPos.z>LZ0-14){updateLobby(time,dt);lobbyPosters.forEach(p=>{const on=p.f===hovered;p.h+=((on?1:0)-p.h)*(1-Math.exp(-dt*8));p.glow.material.opacity=.85*p.h})}
   frames.forEach(fr=>{const on=fr.st===hoveredSt||fr.st===focusSt;fr.h+=((on?1:0)-fr.h)*(1-Math.exp(-dt*8));fr.glow.material.opacity=.85*fr.h;fr.g.scale.setScalar(1+.02*fr.h)});
   $('prog').style.transform=`scaleX(${prog})`;
@@ -122,6 +122,7 @@ function frame(){
     bokeh.enabled=dofK>.02;if(bokeh.enabled){bokeh.uniforms.focus.value=camera.position.distanceTo(focusSt?focusSt.fr.pos:curLook);bokeh.uniforms.aperture.value=.0045*dofK}}
   zcUpdate(time);
   if(composer){grade.uniforms.uTime.value=time;composer.render(dt)}else renderer.render(scene,camera);
+  if(TREN.snap){const cc=document.createElement('canvas');cc.width=renderer.domElement.width;cc.height=renderer.domElement.height;cc.getContext('2d').drawImage(renderer.domElement,0,0);trFoto(cc)}
   if(PH.pending){PH.pending=false;const cc=document.createElement('canvas');cc.width=renderer.domElement.width;cc.height=renderer.domElement.height;cc.getContext('2d').drawImage(renderer.domElement,0,0);photoTaken(cc)}
   /* resolución adaptativa: si el dispositivo va justo, baja la resolución interna */
   if(time>4&&!fixedRes){fpsAcc+=dt;fpsN++;if(fpsAcc>2){const avg=fpsAcc/fpsN;

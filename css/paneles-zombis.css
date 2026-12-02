@@ -152,3 +152,11 @@ body.panel-open #xhelp,body.panel-open #lockMsg,body.panel-open #crossTip,body.p
 .tbitem p{margin:4px 0 0;font-size:15px;font-weight:500;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .tbdel{font:600 12px/1 "Instrument Sans",system-ui,sans-serif;color:#c0182b;background:none;border:1px solid currentColor;border-radius:999px;padding:5px 10px;cursor:pointer;margin-top:8px}
 .tbempty{color:var(--panel-muted);font-size:14.5px;font-weight:500;padding:14px 0;border-top:1px solid var(--panel-line)}
+
+/* tren de la bruja: durante el viaje solo se ve el túnel */
+body.tren>*:not(canvas):not(#c):not(.mkfade):not(.trflash):not(.trvig):not(#toast){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.trvig{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%)}
+body.tren .trvig{opacity:1}
+.trflash{position:fixed;inset:0;z-index:66;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font:900 clamp(60px,14vw,180px)/1 "Big Shoulders Display",Impact,sans-serif;color:#b8ff3a;text-shadow:0 0 30px #000,0 6px 0 #1a3a0a}
+.trflash.on{animation:trfl .7s ease-out}
+@keyframes trfl{0%{opacity:1}100%{opacity:0}}
