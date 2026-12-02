@@ -125,10 +125,13 @@ function frame(){
   if(TREN.snap){const cc=document.createElement('canvas');cc.width=renderer.domElement.width;cc.height=renderer.domElement.height;cc.getContext('2d').drawImage(renderer.domElement,0,0);trFoto(cc)}
   if(PH.pending){PH.pending=false;const cc=document.createElement('canvas');cc.width=renderer.domElement.width;cc.height=renderer.domElement.height;cc.getContext('2d').drawImage(renderer.domElement,0,0);photoTaken(cc)}
   /* resolución adaptativa: si el dispositivo va justo, baja la resolución interna */
-  if(time>4&&!fixedRes){fpsAcc+=dt;fpsN++;if(fpsAcc>2){const avg=fpsAcc/fpsN;
-    if(avg>1/34&&qPref==='auto'&&Q!=='baja'&&prScale<=.71&&time-lastTier>8){lastTier=lastDrop=time;goodRuns=0;prScale=.85;setQuality(Q==='alta'?'media':'baja',true)}
-    else if(avg>1/34&&prScale>(Q==='baja'?.4:.55)){prScale=Math.max(Q==='baja'?.4:.55,prScale-.15);applyPR();goodRuns=0;lastDrop=time}
-    else if(avg<1/57){if(++goodRuns>=4&&prScale<1&&time-lastDrop>20){prScale=Math.min(1,prScale+.15);applyPR();goodRuns=0}}else goodRuns=0;
+  /* los tirones sueltos (cargar un modelo, preparar un material) no cuentan: solo baja si va lento de forma continuada (dos tandas seguidas),
+     y si tras subir vuelve a ir lento, deja de subir: así la imagen no cambia de nitidez una y otra vez */
+  if(time>4&&!fixedRes){if(dt<.1){fpsAcc+=dt;fpsN++}fpsWall=(fpsWall||0)+dt;if(fpsWall>2){const avg=fpsN?fpsAcc/fpsN:1/60;fpsWall=0;
+    const lento=avg>1/34;badRuns=lento?(badRuns||0)+1:0;
+    if(lento&&badRuns>=2&&qPref==='auto'&&Q!=='baja'&&prScale<=.71&&time-lastTier>8){lastTier=lastDrop=time;goodRuns=0;badRuns=0;prScale=.85;setQuality(Q==='alta'?'media':'baja',true)}
+    else if(lento&&badRuns>=2&&prScale>(Q==='baja'?.4:.55)){if(time-(lastRaise||-99)<40)noRaise=true;prScale=Math.max(Q==='baja'?.4:.55,prScale-.15);applyPR();goodRuns=0;badRuns=0;lastDrop=time}
+    else if(avg<1/57){if(++goodRuns>=4&&prScale<1&&time-lastDrop>20&&!noRaise){prScale=Math.min(1,prScale+.15);applyPR();goodRuns=0;lastRaise=time}}else goodRuns=0;
     fpsAcc=fpsN=0}}
   if(first&&(texPending<=0||time>6)&&(reduceMotion||performance.now()-T0>2900)){first=false;const L=$('loader');$('lbarI').style.width='100%';$('lmsg').textContent='Adelante';
     setTimeout(()=>{L.classList.add('open');noiseHit(600,'bandpass',1.4,.05,180)},350);setTimeout(()=>{L.classList.add('done');showRot();deepLink()},reduceMotion?400:1900)}

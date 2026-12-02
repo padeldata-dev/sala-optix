@@ -88,7 +88,7 @@ const bWinFrame=new THREE.Mesh(new THREE.BoxGeometry(.06,1.12,1.82),brassMat);bW
 const bShelf=new THREE.Mesh(new THREE.BoxGeometry(.35,.05,1.9),brassMat);bShelf.position.set(1.0,1.18,0);ticketBooth.add(bShelf);
 const bSign=neonSign('TAQUILLA',1.9,.5,'#ff3346','rgba(255,40,60,.6)');bSign.rotation.y=Math.PI/2;bSign.position.set(1.0,3.25,0);ticketBooth.add(bSign);
 
-model('media/models/cash-register-01.glb',{x:1.0,y:1.205,z:.6,ry:Math.PI/2,parent:ticketBooth,h:.3,near:16});bWin.userData.action='booth';lobbyTargets.push(bWin);bBody.userData.action='booth';lobbyTargets.push(bBody);
+bWin.userData.action='booth';lobbyTargets.push(bWin);bBody.userData.action='booth';lobbyTargets.push(bBody);
 /* taquilla de cine Optix (modelo de Fran): mueble real de 1,82 × 2,25 m contra la pared; la ventanilla iluminada y el rótulo de neón siguen */
 model('media/models/taquilla-cine-optix.glb',{parent:ticketBooth,x:-.53,y:0,z:0,ry:Math.PI/2,rx:-Math.PI/2,cx:0,cz:0,h:2.25,near:30,onload:g=>{glbFixN(g);
   g.traverse(o=>{if(!o.isMesh)return;if(/^(hueco_ventanilla|fondo_interior)/.test(o.name)){o.visible=false;return}if(/^cristal_ventanilla/.test(o.name)){o.material=bWinMat;/* UV planas sobre sus dos lados más largos, para que se vea el degradado de luz */
@@ -100,7 +100,6 @@ model('media/models/taquilla-cine-optix.glb',{parent:ticketBooth,x:-.53,y:0,z:0,
   pl.material.color.setScalar(.85);pl.position.set(0,2.0,.469);g.add(pl);
   glbMerge(g,'booth',o=>o===w||o===pl);
   bSign.position.set(-.4,2.62,0);
-  const cr=MODELS.find(m=>m.url.includes('cash-register')&&m.o.parent===ticketBooth);if(cr){cr.o.x=-.03;cr.o.y=1.013;cr.o.z=-.3;if(cr.g)cr.g.position.set(-.03,1.013,-.3)}
   const bi=LOBBY_BLOCKS.findIndex(b=>b[0]===-6.95&&b[1]===-4.05);if(bi>=0)LOBBY_BLOCKS[bi]=[-6.5,-4.5,LZ0,LZ0+1.2]}});
 
 /* puesto de palomitas: zona de taquilla y bar, pared izquierda */
@@ -130,7 +129,6 @@ pmGlass.userData.action='popcorn';lobbyTargets.push(pmGlass);cBody.userData.acti
 /* expositores de carteles (modelo de Optix Studio) repartidos por el cine: carteles decorativos, sin acción */
 function expo(o,poster,dim){return model('media/models/expositor-cartelera-optix.glb',Object.assign({h:1.9425,near:30,onload:g=>{
   const pst=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.08),new THREE.MeshBasicMaterial({map:loadTex('media/'+poster+'-poster.webp'),color:dim||0xe8e8e8,toneMapped:false}));pst.position.set(0,1.08,.106);g.children[0].add(pst)}},o))}
-expo({x:4.33,y:FY,z:LZ0+.27,ry:0},'triangulo-azul');setTimeout(()=>LOBBY_BLOCKS.push([3.68,4.98,LZ0,LZ0+.62]),0);
 /* catenarias de terciopelo que guían hacia el pasillo */
 const ropeMat=new THREE.MeshStandardMaterial({color:0x8a0f1c,map:velvetTex,normalMap:velvetN,normalScale:new THREE.Vector2(.3,.3),roughness:.8});
 const POSTS=[];

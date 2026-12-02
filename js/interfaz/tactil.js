@@ -33,4 +33,4 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
-const clock=new THREE.Clock();let goodRuns=0,lastDrop=-99,lastTier=-99,first=true,fpsAcc=0,fpsN=0,oePrev=0,stepAcc=0,stepAlt=false;const fixedRes=/[?&]hq\b/.test(location.search);
+const clock=new THREE.Clock();let goodRuns=0,badRuns=0,lastRaise=-99,noRaise=false,fpsWall=0,lastDrop=-99,lastTier=-99,first=true,fpsAcc=0,fpsN=0,oePrev=0,stepAcc=0,stepAlt=false;const fixedRes=/[?&]hq\b/.test(location.search);
