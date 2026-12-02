@@ -171,6 +171,8 @@ if(THREE.Reflector){
   floorRefl.material.transparent=true;floorRefl.material.blending=THREE.AdditiveBlending;floorRefl.material.depthWrite=false;
   floorRefl.rotation.x=-Math.PI/2;floorRefl.position.set(0,FY+.003,LCZ);floorRefl.renderOrder=2;floorRefl.visible=false;scene.add(floorRefl);
   {const ob=floorRefl.onBeforeRender;let fc=0;floorRefl.onBeforeRender=function(){if((fc++)%(touch?3:2))return;ob.apply(this,arguments)}}
+  /* mismo espacio de color que la imagen principal: así cada material se prepara una sola vez y no dos (antes, un tirón por cada modelo nuevo) */
+  try{floorRefl.getRenderTarget().texture.encoding=THREE.LinearEncoding}catch(e){}floorRefl.material.uniforms.uStr.value=.6;
   floorRefl.material.uniforms.uTex.value.set(1/Math.max(64,innerWidth*rs),1/Math.max(64,innerHeight*rs));
 }
 /* --- alfombra roja con ribete dorado hacia el pasillo (y en el pasillo de las salas) --- */
@@ -242,7 +244,8 @@ const dustLG=new THREE.BufferGeometry();dustLG.setAttribute('position',new THREE
 const dustL=new THREE.Points(dustLG,new THREE.PointsMaterial({color:0xffe6c8,size:.018,map:steamT,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));dustL.frustumCulled=false;if(DUSTN)scene.add(dustL);
 function updateLobbyFX(t,dt){
   const inLobby=camera.position.z>LZ0-6&&!BSM.below&&mode!=='play';
-  if(floorRefl)floorRefl.visible=!!composer&&inLobby&&camera.position.y>FY+.3;
+  /* el reflejo del suelo vuelve a dibujar todo el vestíbulo: solo en calidad alta (en gráficas integradas era la mitad del coste del vestíbulo) */
+  if(floorRefl)floorRefl.visible=!!composer&&Q==='alta'&&inLobby&&camera.position.y>FY+.3;
   chand.rotation.y=Math.sin(t*.25)*.04;
   steam.forEach(o=>{const k=(t*.22+o.ph)%1;o.sp.position.set(Math.sin(k*6+o.ph*9)*.08,1.3+k*1.1,Math.cos(k*5+o.ph*7)*.06);const sc=.25+k*.6;o.sp.scale.set(sc,sc,1);o.sp.material.opacity=.22*Math.sin(k*Math.PI)});
   if(DUSTN&&inLobby){for(let i=0;i<DUSTN;i++){const ph=i*1.37;dustP[i*3]=dustB[i*3]+Math.sin(t*.07+ph)*.6;dustP[i*3+1]=dustB[i*3+1]+Math.sin(t*.05+ph*2)*.35;dustP[i*3+2]=dustB[i*3+2]+Math.cos(t*.06+ph)*.6}dustLG.attributes.position.needsUpdate=true}
