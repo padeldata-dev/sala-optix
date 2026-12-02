@@ -32,10 +32,15 @@ function mkStand(x,z,ry,h,fija){const g=new THREE.Group();g.position.set(x,0,z);
   for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.75,6),mkBlack);const a=i/3*Math.PI*2;l.position.set(Math.cos(a)*.2,.33,Math.sin(a)*.2);l.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);l.userData.fusion=fija;g.add(l)}
   const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,h,8),mkBlack);p.position.y=h/2;p.userData.fusion=fija;g.add(p);return g}
 const mkSoftM=new THREE.MeshBasicMaterial({color:0xfff2dc,toneMapped:false});mkSoftM.color.setRGB(2.2,2.05,1.8);
-[[-3.2,2.2,-.6],[3.2,2.2,.6],[1.7,-.2,.35]].forEach(([x,z,ry],i)=>{const h=i===2?3.6:2.2;const g=mkStand(x,z,ry+Math.PI,h,1);
-  const box=new THREE.Mesh(new THREE.BoxGeometry(.75,.75,.35),mkBlack);box.position.set(0,h+.1,0);box.rotation.x=i===2?.5:-.15;g.add(box);box.userData.fusion=1;
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(.68,.68),mkSoftM);face.position.set(0,0,.18);box.add(face);face.userData.fusion=1;
-  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff0dc,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.45}));gl.scale.set(2.2,2.2,1);gl.position.set(0,0,.4);box.add(gl)});
+[[-3.2,2.2,-.6],[3.2,2.2,.6],[1.7,-.2,.35]].forEach(([x,z,ry],i)=>{const h=i===2?3.6:2.2;const g=mkStand(x,z,ry+Math.PI,h,0);/* sin fusionar: se ocultan al cargar el modelo */
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.75,.75,.35),mkBlack);box.position.set(0,h+.1,0);box.rotation.x=i===2?.5:-.15;g.add(box);
+  const face=new THREE.Mesh(new THREE.PlaneGeometry(.68,.68),mkSoftM);face.position.set(0,0,.18);box.add(face);
+  const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff0dc,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.45}));gl.scale.set(2.2,2.2,1);gl.position.set(0,0,.4);box.add(gl);
+  /* focos de trípode de verdad (Poly Haven, CC0); los de cajas quedan solo mientras cargan */
+  const old=g.children.slice(),dbl=i<2,H=dbl?1.8:2.05;
+  model('media/models/'+(dbl?'foco-obra-doble':'foco-obra')+'.glb',{parent:g,x:0,y:0,z:0,cx:0,cz:0,h:H,near:30,when:()=>mkIn,hide:old,onload:m=>{
+    m.traverse(o=>{if(o.isMesh&&o.material&&o.material.name==='flood_lights'){o.material.emissive=new THREE.Color(1,.95,.85);o.material.emissiveIntensity=4;o.material.toneMapped=false}});
+    for(const dx of dbl?[-.2,.2]:[0]){const s2=new THREE.Sprite(gl.material);s2.scale.set(1.6,1.6,1);s2.position.set(dx*H/1.79,H*.875,.18);g.add(s2)}}})});
 /* luz cenital del set */
 const mkPool=new THREE.Mesh(new THREE.CircleGeometry(2.8,40),new THREE.MeshBasicMaterial({color:0xfff0d8,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));mkPool.rotation.x=-Math.PI/2;mkPool.position.set(0,.01,MD/2-2.2);mkG.add(mkPool);
 /* cámara de cine en trípode */
@@ -79,8 +84,12 @@ for(const sx of[-1,1]){const cork=new THREE.Mesh(new THREE.PlaneGeometry(4.2,2.1
     p.position.set(sx*(MW/2-.05),2.45-row*.95,-1.0+(col-1.5)*1.0*(-sx));p.rotation.set(0,-sx*Math.PI/2,(Math.random()-.5)*.12);mkG.add(p);mkHoles.push(p)}}
 /* monitor para los bloopers */
 const mkScrC=document.createElement('canvas');mkScrC.width=256;mkScrC.height=144;const mkScrT=new THREE.CanvasTexture(mkScrC);mkScrT.encoding=THREE.sRGBEncoding;
-{const g=mkStand(-3.4,-3.6,-.5,1.1,1);const mon=new THREE.Mesh(new THREE.BoxGeometry(1.1,.66,.08),mkBlack);mon.position.y=1.45;mon.userData.fusion=1;g.add(mon);
-  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.56),new THREE.MeshBasicMaterial({map:mkScrT,toneMapped:false}));mkG.userData.scr=scr;scr.position.set(0,1.45,.045);g.add(scr)}
+{const g=mkStand(-3.4,-3.6,.75,1.1,0);const mon=new THREE.Mesh(new THREE.BoxGeometry(1.1,.66,.08),mkBlack);mon.position.y=1.45;g.add(mon);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.56),new THREE.MeshBasicMaterial({map:mkScrT,toneMapped:false}));mkG.userData.scr=scr;scr.position.set(0,1.45,.045);g.add(scr);
+  /* tele de tubo sobre un carrito con ruedas (Poly Haven, CC0) en vez del monitor de cajas: la imagen se pone en su pantalla */
+  const old=g.children.filter(c=>c!==scr);
+  model('media/models/carrito-herramientas.glb',{parent:g,x:0,y:0,z:0,h:.96,near:30,when:()=>mkIn,hide:old,merge:true});
+  model('media/models/television-02.glb',{parent:g,x:0,y:.96,z:-.05,h:.55,near:30,when:()=>mkIn,merge:true,onload:()=>{const k=.55/.411;scr.scale.set(.31*k,.235*k/.56,1);scr.position.set(0,.96+.25*k,-.05+.177*k)}})}
 function drawMkScreen(t){const x=mkScrC.getContext('2d');const im=x.createImageData(256,144);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*70|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);
   x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,48,256,48);x.fillStyle='#ff5c68';x.font='900 30px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('BLOOPERS',128,78);x.fillStyle='#f3ebdc';x.font='600 13px "Instrument Sans",system-ui';x.fillText('próximamente',128,92);mkScrT.needsUpdate=true}
 /* salida de vuelta al vestíbulo */
@@ -90,7 +99,7 @@ for(const sx of[-1,1])expo({parent:mkG,x:sx*2.1,y:0,z:-MD/2+.27,ry:0},sx<0?'anat
 const MK_IN=(x,z)=>x>MX-MW/2&&x<MX+MW/2&&z>MZ-MD/2&&z<MZ+MD/2;
 function mkWalk(x,z){if(x<MX-MW/2+.4||x>MX+MW/2-.4||z<MZ-MD/2+.4||z>MZ+MD/2-.4)return false;const lx=x-MX,lz=z-MZ;
   if(Math.abs(lx-3.9)<.6&&lz<-4.4)return false;if(Math.abs(Math.abs(lx)-2.1)<.72&&lz<-MD/2+.95)return false;if(Math.abs(lx+4.25)<.5&&lz>4.4)return false;
-  if(Math.abs(lx-2.6)<.9&&Math.abs(lz+1.5)<.6)return false;if(Math.hypot(lx,lz-1.4)<.4)return false;if(!MK_SET.on&&Math.hypot(lx+2.3,lz-.6)<.45)return false;
+  if(Math.abs(lx-2.6)<.9&&Math.abs(lz+1.5)<.6)return false;if(Math.hypot(lx+3.4,lz+3.6)<.75)return false;if(Math.hypot(lx+3.2,lz-2.2)<.5||Math.hypot(lx-3.2,lz-2.2)<.5||Math.hypot(lx-1.7,lz+.2)<.45)return false;if(Math.hypot(lx,lz-1.4)<.4)return false;if(!MK_SET.on&&Math.hypot(lx+2.3,lz-.6)<.45)return false;
   if(MK_SET.on){const c=Math.cos(MK_SET.ry),sn=Math.sin(MK_SET.ry),dx=lx-MK_SET.x,dz=lz-MK_SET.z,u=dx*c-dz*sn,w=dx*sn+dz*c;if(u>-1.7&&u<1.75&&w>-.5&&w<.85)return false}return true}
 let mkIn=false;
 MAKING.bloopers='media/making/making-of-triangulo.mp4';const mkScr=loopScreen(MAKING.bloopers);let mkSound=false;
