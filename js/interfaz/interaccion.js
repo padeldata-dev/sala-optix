@@ -74,7 +74,7 @@ function aim(){
   const r=ZM.armed?null:(pickExplore(innerWidth/2,innerHeight/2)||nearTarget());if(r&&!aimTarget&&mode==='explore')SFX.tick();aimTarget=r;
   hovered=r&&r.film||null;hoveredSt=r&&r.st||null;
   const t=$('crossTip');$('cross').classList.toggle('hot',!!r);
-  if(r){t.textContent=(touch?'Toca: ':'Clic: ')+(r.seat!==undefined?'sentarte en esta butaca':r.action?ACTION_LABEL[r.action]:`ver ${(r.film||r.st.f).full}`);t.classList.add('on')}else t.classList.remove('on');
+  if(r){t.textContent=(touch?'Toca: ':'Clic: ')+(r.seat!==undefined?'sentarte en esta butaca':r.action?ACTION_LABEL[r.action]:r.film&&P.z<BACK&&!r.lp?`reproducir «${r.film.full}»`:`ver ${(r.film||r.st.f).full}`);t.classList.add('on')}else t.classList.remove('on');
 }
 function updateExplore(dtIn){
   /* pasos de simulación cortos: misma velocidad aunque el dispositivo vaya a pocos fotogramas */

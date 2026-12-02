@@ -245,7 +245,7 @@ function zmBlood(p,head){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:
 function zmHurt(n){if((P.dash&&P.dash.t>0)||(P.jy||0)>.45)return;/* en pleno dash o en lo alto del salto, el golpe no llega */ZM.hp-=n;ZM.hurtT=0;P.yaw+=(Math.random()-.5)*.08;P.pitch+=.03;if(AU.on){noiseHit(180,'lowpass',.3,.9,60);noiseHit(900,'bandpass',.12,.3)}if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
   if(ZM.hp<=0)zmEnd('dead')}
 function updateZombies(t,dt){
-  updateLab(t,dt);updateZones(t,dt);
+  zmMusica(dt);updateLab(t,dt);updateZones(t,dt);
   const below=BSM.below&&exploreOn,act=mode==='explore'&&!menuOpen&&!document.hidden&&$('cbig').hidden;
   zmBulbL.intensity=below?.7*(BSM.below?Math.max(.15,bulbMat.color.r/2.2):0):0;
   zmRedL.intensity=(ZM.state==='on'&&BSM.below)?(.9+.9*Math.max(0,Math.sin(t*3.2))):0;

@@ -11,3 +11,16 @@ Todos son de dominio público (CC0): se pueden usar sin pedir permiso ni dar cr�
 
 Recortados, pasados a mono, normalizados y guardados en MP3.
 Armas: pistola = Walther PPQ, subfusil = Carl Gustav M45, escopeta = Benelli Nova, carabina = SKS, rifle de asalto = AK-47.
+
+## Con atribución (CC BY)
+
+| Archivo | Origen | Licencia |
+|---|---|---|
+| `lluvia` | «Ambiance heavy rain loop», de DWOBoyle (freesound.org/s/136971) | CC BY 4.0 |
+| `trueno` | «Thunder rolling 2», de svampen (freesound.org/s/334151) | CC BY 3.0 |
+
+## Propios
+
+| Archivo | Origen |
+|---|---|
+| `musica-zombis` | «Los Defensores Cromáticos», de Fran Peralta / Optix Studio (suena una vez al empezar la partida de zombis) |

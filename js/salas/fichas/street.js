@@ -79,10 +79,13 @@ FICHA('street',{
   /* sonido ambiente Hermanos Hellsing: calle de noche — lluvia, viento, perros y algún coche */
   sonido(a){const {c,sr,G,F,loop,lfo,mkIR,noRev,revS,revL,mk,env,noise,tone}=a;
     {const r=mk('street',9000,.25);
-    loop(AU.white).connect(F('highpass',1400,.5)).connect(F('lowpass',8000,.5)).connect(G(.09)).connect(r.inp);
+    /* lluvia: grabada (dwoboyle, CC BY 4.0) en cuanto carga; mientras, la sintetizada, que luego se queda de fondo muy baja */
+    const rainSyn=G(.09);loop(AU.white).connect(F('highpass',1400,.5)).connect(F('lowpass',8000,.5)).connect(rainSyn).connect(r.inp);
+    sndLoop('lluvia',r.inp,.55,()=>rainSyn.gain.setTargetAtTime(.015,c.currentTime,1));
     const wind=G(.04);loop(AU.white).connect(F('bandpass',320,1.4)).connect(wind).connect(r.inp);lfo(.07,.035,wind.gain);
-    r.ev={dog:3,car:12};
+    r.ev={dog:3,car:12,trueno:20+Math.random()*15};
     r.tick=(t0,ah)=>{
+      if(t0>=r.ev.trueno){sndPlay('trueno',{dest:r.inp,g:.5,rate:.9+Math.random()*.2});r.ev.trueno=t0+35+Math.random()*40}
       for(let i=0;i<2;i++)if(Math.random()<.7)noise(t0+Math.random()*.1,.012,'bandpass',2500+Math.random()*4000,3,.03+Math.random()*.04,r.inp);
       if(t0>=r.ev.dog){const dist=F('lowpass',1300,.7);dist.connect(r.inp);let t=t0+.05;const n=2+Math.floor(Math.random()*3),p=.8+Math.random()*.5;
         for(let i=0;i<n;i++){const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(480*p,t);o.frequency.exponentialRampToValueAtTime(240*p,t+.14);

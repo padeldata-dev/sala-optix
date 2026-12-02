@@ -7,6 +7,8 @@ const SND={buf:{},pend:{},on:false,
   zombis:{'tiro-pistola':2,'tiro-subfusil':2,'tiro-escopeta':2,'tiro-carabina':2,'tiro-asalto':2,
     'pist-saca':0,'pist-mete':0,'pist-corredera':0,seco:0,'rifle-saca':0,'rifle-mete':0,'rifle-cerrojo-atras':0,'rifle-cerrojo-suelta':0,
     'smg-saca':0,'smg-mete':0,'smg-cerrojo':0,'esc-cartucho':0,'esc-bomba':0,zombi:24},
+  /* ambientes largos en bucle */
+  amb:{lluvia:0,trueno:0},
   /* voces de zombi por tipo (números de archivo del pack) */
   voz:{gime:[16,18,1,15],gru:[17,21,19,14],grita:[8,10,12,9,2],golpe:[3,4,6,7],duele:[5,11,13,24],muere:[20,23,22]}};
 function sndFiles(group){const out=[];for(const [k,n] of Object.entries(group)){
@@ -33,3 +35,20 @@ const SND_TIRO={pistola:'tiro-pistola',pistolas:'tiro-pistola',subfusil:'tiro-su
 function sndZombi(z,tipo,g){const d=Math.hypot(z.x-P.x,z.z-P.z);if(d>18)return false;
   const rel=((z.x-P.x)*Math.cos(P.yaw)-(z.z-P.z)*Math.sin(P.yaw))/(d||1);
   return sndPlay('zombi',{list:SND.voz[tipo].map(i=>'zombi-'+i),g:(g||.5)/(1+d*.28),pan:rel*.8,rate:(.92+Math.random()*.14)/Math.pow(z.S||1,.5)})}
+/* bucle de ambiente: espera a que la muestra cargue y entonces suena sin fin en «dest»; onStart avisa para bajar el sintetizado */
+function sndLoop(name,dest,g,onStart){let tries=0;const go=()=>{const b=SND.buf[name];if(!b){if(++tries<120)setTimeout(go,500);return}
+  const c=AU.ctx,s=c.createBufferSource(),e=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=b.duration-.06;e.gain.value=g;s.connect(e).connect(dest);
+  s.start(c.currentTime+.05,.06+Math.random()*(b.duration-1));if(onStart)onStart()};go()}
+/* música de la partida de zombis («Los Defensores Cromáticos», de Fran): suena una sola vez al empezar la partida (sin bucle).
+   En pausa (fuera del sótano, vestíbulo o pasillo) baja a cero y sigue donde iba al volver; al morir se apaga y la siguiente partida empieza desde el principio.
+   Va en un <audio> aparte: se descarga a trozos al empezar la primera partida, no antes. */
+const ZMUS={el:null,v:0,fin:false,on:false};
+function zmMusica(dt){
+  if(ZM.state==='on'&&!ZMUS.on){ZMUS.on=true;ZMUS.fin=false;if(ZMUS.el)try{ZMUS.el.currentTime=0}catch(e){}}/* partida nueva: desde el principio */
+  if(ZM.state!=='on')ZMUS.on=false;
+  const want=AU.on&&ZM.state==='on'&&!ZM.pausa&&!document.hidden&&!ZMUS.fin?.3:0;
+  if(!ZMUS.el){if(!want)return;const a=new Audio('media/sonidos/musica-zombis.mp3');a.loop=false;a.preload='auto';a.volume=0;a.addEventListener('ended',()=>{ZMUS.fin=true});ZMUS.el=a}
+  const a=ZMUS.el;ZMUS.v+=(want-ZMUS.v)*Math.min(1,dt*(want?1.2:2.5));if(Math.abs(ZMUS.v-want)<.004)ZMUS.v=want;
+  a.volume=Math.max(0,Math.min(1,ZMUS.v));
+  if(want&&a.paused)a.play().catch(()=>{});
+  if(!want&&ZMUS.v===0&&!a.paused)a.pause()}
