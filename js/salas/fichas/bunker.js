@@ -5,7 +5,7 @@ FICHA('bunker',{
   sala:{lado:1,puesto:3,saga:'Anatolli',neon:'#ff3a2a',glow:'rgba(255,60,40,.6)'},
   tituloDentro:false,  /* sin el título en neón en la pared del fondo */
   /* la tele de tubo con el tráiler */
-  tele:{u:4.5,v:.9,y:.8,noStand:true},
+  tele:{u:5.45,v:1.05,y:.76,noStand:true},  /* encima de la mesa metálica */
   /* objeto escondido del pasaporte */
   objeto:{u:3.1,v:6.95,name:'la chapa del soldado',what:'Chapa militar',
     /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
@@ -65,7 +65,7 @@ FICHA('bunker',{
       for(const k of[-.13,.13]){const kn=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.03,10),std(0x111111,.5));kn.rotation.x=Math.PI/2;kn.position.set(k,-.06,.11);radio.add(kn)}
       const ant=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.5,4),std(0x888888,.3,.8));ant.position.set(.15,.35,0);ant.rotation.z=-.35;radio.add(ant);
       radio.userData.dial=dial}
-    add(radio,5.3,1.05,1.0,-s*Math.PI/2);r.radioG=radio;
+    add(radio,5.5,.89,1.9,-s*Math.PI/2);r.radioG=radio;
     const radioMsgs=['«…Aquí Anatolli. Repito: la operación sigue en marcha…»','«…Cambio. Los víveres se acaban. Cambio y corto…»','«…Si alguien escucha esto, no abráis la puerta del sótano…»'];let rmI=0;
     regAct('bunker-radio','encender la radio',[radio.children[0]],()=>{r.radio=nowT()+4;noiseHit(2500,'bandpass',1.6,.09);
       const m='... --- ...';let tt=300;for(const ch of m){if(ch!==' ')later(tt,()=>beep(760,ch==='.'?.08:.24,.05));tt+=ch==='.'?140:ch==='-'?300:240}
@@ -75,8 +75,6 @@ FICHA('bunker',{
   /* montaje: modelos 3D, fotos y mecánicas propias; se ejecuta cuando ya está todo lo general. Puede devolver {update(t,dt)} */
   montaje(){
     /* búnker: cajas militares, munición, bidón, prismáticos y latas */
-    RM('bunker','wooden-military-crate',5.3,1.0,{ry:Math.PI/2,h:.46,block:[.7,1.4]});
-    RM('bunker','wooden-crate-02',5.3,1.0,{y:.46,ry:Math.PI/2+.1,h:.45});
     RM('bunker','old-military-crate',5.4,6.4,{ry:Math.PI/2,h:.3,block:[.9,1.9]});
     RM('bunker','ammo-box',4.4,.75,{ry:.3,h:.18});
     RM('bunker','ammo-box',4.62,.7,{ry:-.2,h:.18});
@@ -88,10 +86,9 @@ FICHA('bunker',{
     RM('bunker','bolt-action-rifle-7-62',5.68,6.4,{y:.3,ry:Math.PI/2,rx:Math.PI/2,h:.07,tint:.85});
     RM('bunker','old-gas-mask',1.1,ROOM_LEN-.12,{y:.95,ry:Math.PI,h:.95,tint:.8});
     /* búnker: puesto de radio (mesa metálica, radio, flexo y silla), bidones y una lámpara de jaula colgando */
-    RMx('bunker','metal-office-desk',5.5,2.5,{ry:-Math.PI/2,h:.76,block:[.8,1.5]},0.16);
-    RMx('bunker','vintage-radio-transceiver',5.55,2.1,{y:.76,ry:-Math.PI/2,h:.24,tint:.85},0.16);
-    RMx('bunker','desk-lamp-arm-01',5.6,3.0,{y:.76,ry:-Math.PI/2-.5,h:.45},0.16);
-    RMx('bunker','school-chair-01',4.75,2.55,{ry:Math.PI/2+.25,h:.85,block:[.5,.5],tint:.85},0.16);
+    RMx('bunker','metal-office-desk',5.5,1.45,{ry:-Math.PI/2,h:.76,block:[.8,1.5]},0.16);
+    RMx('bunker','desk-lamp-arm-01',5.7,2.12,{y:.76,ry:-Math.PI/2+.6,h:.4},0.16);
+    RMx('bunker','school-chair-01',4.7,1.5,{ry:Math.PI/2+.25,h:.85,block:[.5,.5],tint:.85},0.16);
     RMx('bunker','barrel-01',1.55,7.1,{ry:.4,h:.9,block:[.6,.6],tint:.8},0.16);
     RMx('bunker','barrel-01',2.25,7.05,{ry:2.1,h:.9,block:[.6,.6],tint:.7},0.16);/* lejos de la chapa escondida (u 3,1) */
     RMx('bunker','caged-hanging-light',3.2,3.75,{y:CH-.55,h:.55},0.16);

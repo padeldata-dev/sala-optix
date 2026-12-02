@@ -25,7 +25,7 @@ FICHA('para',{
         const g=new THREE.Mesh(new THREE.PlaneGeometry(1.3,3.2),new THREE.MeshBasicMaterial({map:glowTex,color:new THREE.Color(col[0]/3,col[1]/3,col[2]/3),transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));g.position.set(x,FY+1.55,z);g.rotation.y=ry;paraG.add(g)};
       tube([3,.2,.3],PX0+.06,PZ0+.8,Math.PI/2);tube([.3,.5,3],PX0+.06,PZ1-.8,Math.PI/2);tube([.3,3,.5],-(CW/2+2.6),PZ0+.06,0);tube([3,.2,.3],-(CW/2+5.2),PZ1-.06,Math.PI);
       paraG.userData.pools=[[2.2,.25,.35],[.25,2.2,.5],[.3,.5,2.4]].map(c=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1.5,36),new THREE.MeshBasicMaterial({map:glowTex,color:new THREE.Color(c[0]*.35,c[1]*.35,c[2]*.35),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
-        m.rotation.x=-Math.PI/2;m.position.y=FY+.007;paraG.add(m);return m});
+        m.rotation.x=-Math.PI/2;m.position.y=FY+.007;m.userData.zona='room'+ROOMS.indexOf(PR);paraG.add(m);return m});
       /* fotos */
       wallPhoto({x:PX0+.06,y:FY+1.85,z:PCZ,ry:Math.PI/2,name:'pa-principal',h:1.65,cap:'🌀 Paramnesia',label:'ver la foto de Paramnesia'});
       wallPhoto({x:-(CW/2+4.3),y:FY+1.9,z:PZ0+.06,ry:0,name:'pa-maletin',h:.95,cap:'💼 Paramnesia · el maletín',label:'ver la foto'});

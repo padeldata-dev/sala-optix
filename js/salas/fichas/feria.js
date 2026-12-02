@@ -5,7 +5,7 @@ FICHA('feria',{
   sala:{lado:1,puesto:1,saga:'Manolita en Feria',neon:'#ffd23a',glow:'rgba(255,200,40,.55)'},
   fondoTitulo:true,  /* placa oscura detrás del título del fondo */
   /* la tele de tubo con el tráiler */
-  tele:{u:2.6,v:6.85,y:1.13,noStand:true},
+  tele:{u:2.75,v:6.85,y:1.13,noStand:true},
   /* objeto escondido del pasaporte */
   objeto:{u:.6,v:.6,name:'el abanico',what:'Abanico',
     /* su aspecto (g: grupo donde se coloca, M: material); devuelve la pieza que se pulsa */
@@ -50,17 +50,17 @@ FICHA('feria',{
   /* montaje: modelos 3D, fotos y mecánicas propias; se ejecuta cuando ya está todo lo general. Puede devolver {update(t,dt)} */
   montaje(){
     /* feria: botellas en la barra, cesta y farol */
-    RM('feria','wine-bottles-01',1.9,7.05,{y:1.11,h:.32,onload:g=>{const r=Rf('feria');r.bottles.forEach(b=>b.visible=false);r.bottles.push(g)}});
-    RM('feria','wine-bottles-01',3.4,7.05,{y:1.11,h:.32,onload:g=>Rf('feria').bottles.push(g)});
+    /* una sola fila de botellas, entera sobre la barra (u 1,77…4,23): antes la de la izquierda sobresalía y flotaba */
+    RM('feria','wine-bottles-01',3.72,7.05,{y:1.11,h:.32,onload:g=>{const r=Rf('feria');r.bottles.forEach(b=>b.visible=false);r.bottles.push(g)}});
     RM('feria','wicker-basket-01',3.0,3.2,{y:.9,ry:.5,h:.14});
-    const FERIA_LANT=RM('feria','lantern-01',4.6,7.0,{y:1.11,h:.32});
+    const FERIA_LANT=RM('feria','lantern-01',2.0,7.0,{y:1.11,h:.32});
     RM('feria','round-wooden-table-01',3.0,3.2,{h:.9});
     for(const a of[.3,2.4,4.5])RM('feria','bar-chair-round-01',3.0+Math.cos(a)*.98,3.2+Math.sin(a)*.98,{ry:-a-Math.PI/2,h:.75});
     /* altar de la capilla: se queda el propio de la web (el GLB 'altar-optix' no convencía) */
     RM('feria','barra-feria-optix',3.0,6.95,{ry:Math.PI,h:2.4,onload:g=>{glbFixN(g);const r=Rf('feria');(r.oldBar||[]).forEach(o=>o.visible=false);
       g.traverse(o=>{if(!o.isMesh)return;if(o.name==='barra_apoyapies'){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.geometry.rotateY(Math.PI/2);o.geometry.translate(0,c.y,.5)}
         if(/Luz_calida/.test(o.material.name)){o.material.emissive=o.material.color.clone();o.material.emissiveIntensity=1.6;o.material.toneMapped=false}});
-      glbMerge(g,null);if(FERIA_LANT){FERIA_LANT.o.x=r.s*(CW/2+4.05);if(FERIA_LANT.g)FERIA_LANT.g.position.x=FERIA_LANT.o.x}r.blocks.push([1.7,4.3,6.35,7.5])}});
+      glbMerge(g,null);if(FERIA_LANT){FERIA_LANT.o.x=r.s*(CW/2+2.0);if(FERIA_LANT.g)FERIA_LANT.g.position.x=FERIA_LANT.o.x}r.blocks.push([1.7,4.3,6.35,7.5])}});
     /* sala de Manolita: dos fotos sobre la barra */
     {const r=ROOMS.find(q=>q.theme==='feria'),s=r.s,X=u=>s*(CW/2+u),Z=v=>r.z0+v;
       wallPhoto({x:X(1.75),y:FY+2.55,z:Z(ROOM_LEN-.04),ry:Math.PI,name:'ma-flamenca',h:.8,cap:'💃 Manolita de Cádiz, de flamenca',label:'ver la foto de Manolita'});

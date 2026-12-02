@@ -72,6 +72,8 @@ FICHA('pool',{
     const wave=new THREE.Mesh(new THREE.RingGeometry(.12,.17,40),new THREE.MeshBasicMaterial({color:0xe8ffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));wave.rotation.x=-Math.PI/2;scene.add(wave);
     const ND=36,dp=new Float32Array(ND*3),dv=[...Array(ND)].map(()=>[0,0,0]);const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
     const drops=new THREE.Points(dg,new THREE.PointsMaterial({map:dotTex,color:0xe8ffff,size:.06,transparent:true,opacity:0,depthWrite:false}));drops.frustumCulled=false;scene.add(drops);
+    /* se mueven: la zona se fija a mano (se escanean una vez en su posición inicial, que no es la sala) */
+    {const zn='room'+ROOMS.indexOf(r);[donut,dsh,wave].forEach(o=>o.userData.zona=zn)}
     let splT=-99,splXZ=[0,0],kick=0;
     regAct('pool-water','salpicar en la piscina',[hit(3.1,.06,3.75,3,.14,3.5)],()=>{splT=nowT();kick=1;const [X,Z]=W2(2+Math.random()*2.2,2.6+Math.random()*2.3);splXZ=[X,Z];
       dv.forEach(v=>{const a=Math.random()*Math.PI*2,sp=.4+Math.random()*1.1;v[0]=Math.cos(a)*sp;v[1]=1.6+Math.random()*1.8;v[2]=Math.sin(a)*sp});
