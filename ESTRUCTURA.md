@@ -82,7 +82,8 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
   - las imágenes de los carteles del sótano, que ahora se crean solo al mirarlas.
 - **Medir:** abre la web con `?perf`. `performance.getEntriesByType('measure')` en la consola da los milisegundos de cada bloque.
 - **Sótano:** sus texturas pintadas se generan la primera vez que se ve; paredes, humedad, peldaños y columnas van fusionados; sus muebles 3D se fusionan por material al cargar (`merge:true` en `model`), y cada zombi junta sus piezas por articulación.
-- **Siguiente paso posible:** lo mismo para las oficinas y el plató del making-of.
+- **Oficinas y plató del making-of:** sus texturas pintadas y rótulos de neón se dibujan la primera vez que entras (`zoneTex('of'|'mk',…)` y `NEON_ZONA`, en `js/nucleo/motor.js`); sus piezas fijas se juntan por material (`userData.fusion=1` + `fuseTagged`, en `js/nucleo/cargas.js`) y sus muebles 3D se fusionan al cargar. Las 4 luces de las oficinas solo se encienden estando dentro, así el resto del cine no las calcula.
+- **Para una zona nueva:** usa `zoneTex('zona',…)` en vez de `canvasTex`, pon `NEON_ZONA='zona'` mientras creas sus rótulos, marca las piezas fijas con `userData.fusion=1`, llama a `fuseTagged(grupo)` al final y a `zoneRun('zona')` al entrar.
 
 ## Hacia un ejecutable o un minijuego
 
@@ -103,13 +104,14 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | telón y secuencia de proyección | `js/cine/pantalla-proyector.js`, `js/nucleo/bucle.js` |
 | bienvenida y monedero | `index.html`, `js/interfaz/paneles.js` |
 | sótano (compuerta, escalera, esqueleto) | `js/sotano-zombis/sotano.js` |
-| zombis, rondas, tipos, jefe | `js/sotano-zombis/zombis.js` |
-| sangre, desmembramientos (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
+| zombis, rondas, tipos, jefe, zonas de impacto (cabeza, cuerpo, piernas) | `js/sotano-zombis/zombis.js` |
+| sangre, desmembramientos de brazos, cabeza y piernas (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
 | zombi especial Anatolli (disfraz, cuándo sale) | `js/sotano-zombis/anatolli.js` |
 | piezas fijas del sótano fusionadas para rendir más (`userData.fusion=1`) | `js/sotano-zombis/fusion.js` |
 | armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
+| casetas de feria del vestíbulo (globos, latas, grúa de cápsulas) | `js/vestibulo/casetas-feria.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |
 | tour guiado (planos) | `js/interfaz/tour.js` |
 | guía de inicio | `js/interfaz/guia.js` |

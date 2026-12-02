@@ -45,7 +45,7 @@ function neonSign(text,w,h,color,glowColor){
     x.shadowBlur=c.height*.06;x.lineWidth=fs*.05;x.strokeStyle=color;x.strokeText(text,c.width/2,ty);x.fillStyle=color;x.fillText(text,c.width/2,ty);
     x.shadowBlur=0;x.lineWidth=Math.max(2,fs*.018);x.strokeStyle='rgba(255,250,240,.55)';x.strokeText(text,c.width/2,ty);
     tex.needsUpdate=true};
-  draw();neonSigns.push(draw);
+  if(NEON_ZONA){const z=NEON_ZONA;zoneLater(z,draw);neonSigns.push(()=>{if(ZDONE[z])draw()})}else{draw();neonSigns.push(draw)}
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   const [cr,cg,cb]=hexRgb(color),lum=(.2126*cr+.7152*cg+.0722*cb)/255;m.material.color.setScalar(lum>.55?.8:lum>.4?1.05:1.35);
   /* placa oscura detrás para que se lea sobre cualquier pared */
@@ -127,11 +127,7 @@ model('media/models/maquina-palomitas-optix.glb',{parent:pm,x:0,y:0,z:0,ry:-Math
 const pSign=neonSign('PALOMITAS',2.6,.62,'#ffd23a','rgba(255,200,40,.55)');pSign.rotation.y=-Math.PI/2;pSign.position.set(LW/2-.03-Math.abs(stand.position.x),3.35,0);stand.add(pSign);
 pmGlass.userData.action='popcorn';lobbyTargets.push(pmGlass);cBody.userData.action='popcorn';lobbyTargets.push(cBody);
 
-/* expositor clásico de carteles (modelo de Optix Studio) junto al puesto de palomitas; el cartel es decorativo, no lleva a la sala */
-model('media/models/expositor-cartelera-optix.glb',{x:-(LW/2-.27),y:FY,z:LZ0+1.3,ry:Math.PI/2,h:1.9425,near:30,onload:g=>{
-  const pst=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.08),new THREE.MeshBasicMaterial({map:loadTex('media/paramnesia-poster.webp'),color:0xe8e8e8,toneMapped:false}));pst.position.set(0,1.08,.106);g.children[0].add(pst)}});
-setTimeout(()=>LOBBY_BLOCKS.push([-LW/2,-LW/2+.62,LZ0+.6,LZ0+2.0]),0);
-/* más expositores del mismo modelo repartidos por el cine: carteles decorativos, sin acción */
+/* expositores de carteles (modelo de Optix Studio) repartidos por el cine: carteles decorativos, sin acción */
 function expo(o,poster,dim){return model('media/models/expositor-cartelera-optix.glb',Object.assign({h:1.9425,near:30,onload:g=>{
   const pst=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.08),new THREE.MeshBasicMaterial({map:loadTex('media/'+poster+'-poster.webp'),color:dim||0xe8e8e8,toneMapped:false}));pst.position.set(0,1.08,.106);g.children[0].add(pst)}},o))}
 expo({x:4.33,y:FY,z:LZ0+.27,ry:0},'triangulo-azul');setTimeout(()=>LOBBY_BLOCKS.push([3.68,4.98,LZ0,LZ0+.62]),0);
@@ -208,7 +204,7 @@ const goldCarpet=(()=>{const c=document.createElement('canvas');c.width=128;c.he
 {const blob=aoMat(softRect,.62),wallAO=aoMat(edgeV0,.5);
   const softC=alphaTex(64,64,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return Math.pow(Math.max(0,1-d),1.6)});const ring=aoMat(softC,.7);
   [[-5.5,LZ0+1.05,3.3,2.5],[-(LW/2-.45),LZ0+3.9,1.3,3.1],[-(LW/2-.5),LZ0+6.0,1.1,1.2],[LW/2-.85,LZ0+6.4,2.1,3.1],[-6.35,LZ1-.75,1.9,1.9],[8.4,LZ1-.7,3.0,1.8],[6.55,LZ0+.75,3.4,1.6]].forEach(([x,z,w,d])=>decal(w,d,blob,[x,FY+.0042,z],[-D90,0,0]));
-  decal(2.9,2.9,ring,[LW/2-1.4,FY+.0042,LZ0+10.2],[-D90,0,0]);
+  decal(1.5,1.3,blob,[LW/2-.72,FY+.0042,LZ0+10.2],[-D90,0,0]);
   POSTS.forEach(([x,z])=>decal(.6,.6,ring,[x,FY+.0043,z],[-D90,0,0]));
   /* encuentro suelo-pared alrededor del vestíbulo */
   decal(LW,.7,wallAO,[0,FY+.004,LZ1-.35],[-D90,0,0]);
@@ -344,7 +340,7 @@ function doAction(a){
   if(a==='booth'){openMenu('taq');renderWallet();$('taqMsg').textContent=''}
   if(a==='slot')slotPull();
   if(a==='board')openTablon();
-  if(a==='darts'||a==='cans'||a==='ducks'||a==='shoot')gameStart(a);
+  if(a==='darts'||a==='cans'||a==='grua'||a==='shoot')gameStart(a);
   if(a==='photo')photoStart();
   if(a.startsWith('find:'))findItem(a.slice(5));
   if(a==='mkexit'){exitMaking();return}
@@ -357,7 +353,7 @@ function doAction(a){
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
-const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',photo:'fotomatón: foto de lo que ves (3, 2, 1…)',shoot:'Tiro al vaso: gana tickets',logo:'Optix Studio',basement:'bajar al sótano…',a3:'¿Qué es esto?',mkexit:'salida al vestíbulo',cans:'Tumba latas: 3 bolas, gana dólares',ducks:'Pesca el patito: elige 3 y gana dólares',darts:'Globos Optix: lanza dardos y gana dólares'};
+const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',photo:'fotomatón: foto de lo que ves (3, 2, 1…)',shoot:'Tiro al vaso: gana tickets',logo:'Optix Studio',basement:'bajar al sótano…',a3:'¿Qué es esto?',mkexit:'salida al vestíbulo',cans:'Tumba latas: 3 bolas, gana dólares',grua:'Grúa Optix: atrapa cápsulas y gana dólares',darts:'Globos Optix: lanza dardos y gana dólares'};
 /* ---- cubo de palomitas en la mano: va con el cuerpo (no con la mirada), así aparece al mirar hacia abajo ---- */
 const holder=new THREE.Group();holder.visible=false;scene.add(holder);
 const held=new THREE.Group();holder.add(held);
@@ -390,7 +386,7 @@ function updateHeld(t,dt){
 
 
 function updateLobby(t,dt){
-  updateLobbyFX(t,dt);updateMaking(t);updateOffice(t);updateBasement(t,dt);updateSlot(t,dt);updateSoon(t);updateGame(t,dt);updateCans(t,dt);updateDucks(t,dt);
+  updateLobbyFX(t,dt);updateMaking(t);updateOffice(t);updateBasement(t,dt);updateSlot(t,dt);updateSoon(t);updateGame(t,dt);updateCans(t,dt);updateGrua(t,dt);
   /* bombillas de la marquesina en cadena */
   for(let i=0;i<bulbPts.length;i++){const on=((i+Math.floor(t*7))%4)!==0;bulbs.setColorAt(i,on?bulbCol.setRGB(2.2,1.7,1.05):bulbCol.setRGB(.25,.18,.12))}
   bulbs.instanceColor.needsUpdate=true;

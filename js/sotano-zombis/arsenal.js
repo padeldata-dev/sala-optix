@@ -67,15 +67,17 @@ wallSign(chalk(['ASALTO','2500'],(x,w,h)=>{x.lineWidth=5;x.beginPath();[[.03,.34
 STATIONS.push({id:'laser',price:500,x:BW/2-.85,z:BMID+.1,label:'Mira láser'});
 wallSign(chalk(['MIRA LÁSER','500'],(x,w,h)=>{x.lineWidth=6;x.strokeRect(w*.25,h*.25,w*.32,h*.12);x.beginPath();x.moveTo(w*.57,h*.31);x.lineTo(w*.92,h*.31);x.setLineDash([8,8]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(w*.92,h*.31,10,0,7);x.fill()},1,.8),BW/2,BMID+.1,-Math.PI/2,.8,.64);
 /* linterna de la carabina táctica: luz que va delante y un haz en pantalla; F la enciende y apaga */
-const zmTorchL=new THREE.PointLight(0xfff0d8,0,10,1.1);scene.add(zmTorchL);
+/* foco de verdad que sale del arma (cono con borde suave), no una bombilla flotando delante: así no da saltos al girar */
+const zmTorchL=new THREE.SpotLight(0xfff0d8,0,16,.42,.65,1.2);scene.add(zmTorchL,zmTorchL.target);
 STATIONS.push({id:'tactica',w:'tactica',price:2000,x:LX0+.9,z:DZL+1.4,label:'Carabina táctica',zone:'lab'});
 wallSign(chalk(['CARABINA','2000'],(x,w,h)=>{x.lineWidth=5;x.beginPath();[[.05,.3],[.7,.3],[.7,.27],[.95,.27],[.95,.33],[.7,.36],[.5,.38],[.45,.55],[.38,.55],[.4,.4],[.25,.4],[.2,.5],[.05,.45]].forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));x.closePath();x.stroke();
   x.beginPath();x.moveTo(w*.62,h*.4);x.lineTo(w*.98,h*.12);x.lineTo(w*.98,h*.58);x.closePath();x.globalAlpha=.25;x.fill();x.globalAlpha=1},1,.8),LX0,DZL+1.4,Math.PI/2,.85,.68);
 function updateTorch(){const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&ZM.state==='on'&&mode==='explore'&&W.torch&&ZM.torch!==false;document.body.classList.toggle('torch',on);
-  if(!on){zmTorchL.intensity=0;return}camera.getWorldDirection(LZR.d);zmTorchL.position.copy(camera.position).addScaledVector(LZR.d,2.4);zmTorchL.intensity=2.4}
+  if(!on){zmTorchL.intensity=0;return}camera.getWorldDirection(LZR.d);zmTorchL.position.copy(camera.position).addScaledVector(LZR.d,.2);zmTorchL.position.y-=.12;
+  zmTorchL.target.position.copy(camera.position).addScaledVector(LZR.d,8);zmTorchL.target.updateMatrixWorld();zmTorchL.intensity=3.2}
 function updateLaser(){updateTorch();const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&(ZM.laser||W.laser)&&ZM.state==='on'&&mode==='explore';LZR.dev.visible=on&&!W.laser;LZR.beam.visible=on&&ZM.reload<=0&&ZM.draw<=0;LZR.dot.visible=false;if(!on)return;
   const p=LZR_POS[ZM.wpn]||LZR_POS.pistola;LZR.dev.position.set(p[0],p[1],p[2]);if(!LZR.beam.visible)return;
   gun.updateMatrixWorld();LZR.dev.localToWorld(LZR.o.set(0,0,-.032));camera.getWorldDirection(LZR.d);
-  LZR.ray.set(camera.position,LZR.d);LZR.ray.far=30;const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead')hs.push(z.hitH,z.hitB)});const h=LZR.ray.intersectObjects(hs,false)[0];
+  LZR.ray.set(camera.position,LZR.d);LZR.ray.far=30;const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});const h=LZR.ray.intersectObjects(hs,false)[0];
   const end=h?h.point:LZR.e.copy(camera.position).addScaledVector(LZR.d,30);LZR.beam.position.copy(LZR.o);LZR.beam.lookAt(end);LZR.beam.scale.set(1,1,LZR.o.distanceTo(end));
   if(h){LZR.dot.position.copy(h.point);LZR.dot.visible=true}}

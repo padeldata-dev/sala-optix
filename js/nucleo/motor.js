@@ -41,6 +41,13 @@ const ROWS=9,PER=8,RISE=0.32,RD=1.15;
 const rowZ=r=>-5+r*RD;
 
 function canvasTex(size,draw,rep){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+/* texturas pintadas «de zona»: no se dibujan al arrancar, sino la primera vez que se entra en su zona (oficinas, plató…).
+   zoneTex(zona,…) se usa igual que canvasTex; zoneRun(zona) las pinta todas. Los rótulos de neón creados con NEON_ZONA puesta también esperan. */
+const ZLAZY={},ZDONE={};let NEON_ZONA=null;
+function zoneLater(z,f){if(ZDONE[z])f();else(ZLAZY[z]||(ZLAZY[z]=[])).push(f)}
+function zoneRun(z){if(ZDONE[z])return;ZDONE[z]=true;for(const f of(ZLAZY[z]||[]).splice(0)){try{f()}catch(e){console.error(z,e)}}}
+function zoneTex(z,size,draw,rep){const c=document.createElement('canvas');c.width=c.height=size;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}zoneLater(z,()=>{draw(c.getContext('2d'),size);t.needsUpdate=true});return t}
 function noiseFill(x,s,base,amp){const img=x.createImageData(s,s);for(let i=0;i<s*s;i++){const n=(Math.random()-.5)*amp;img.data[i*4]=base[0]+n;img.data[i*4+1]=base[1]+n;img.data[i*4+2]=base[2]+n;img.data[i*4+3]=255}x.putImageData(img,0,0)}
 
 /* texturas de materiales (generadas aparte, en media/tex) */

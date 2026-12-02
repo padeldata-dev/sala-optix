@@ -39,7 +39,7 @@ ZDOORS.forEach(d=>{const nx=Math.sin(d.ry),nz=Math.cos(d.ry);d.out=[d.x-nx*.55,d
 const zGeo={limb:new THREE.CylinderGeometry(.065,.055,1,8),limbT:new THREE.CylinderGeometry(.085,.07,1,8),joint:new THREE.SphereGeometry(1,8,6),
   torso:new THREE.CylinderGeometry(.19,.16,.62,10),hips:new THREE.CylinderGeometry(.165,.17,.2,10),head:new THREE.SphereGeometry(.125,14,10),
   eye:new THREE.SphereGeometry(.018,6,5),foot:new THREE.BoxGeometry(.11,.07,.25),hand:new THREE.BoxGeometry(.08,.11,.04),jaw:new THREE.BoxGeometry(.13,.05,.1),
-  hair:new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI*.42),hitHead:new THREE.SphereGeometry(touch?.2:.16,8,6),hitBody:new THREE.BoxGeometry(touch?.62:.5,1.15,touch?.45:.36),shadow:new THREE.PlaneGeometry(1,1)};
+  hair:new THREE.SphereGeometry(.125,12,8,0,Math.PI*2,0,Math.PI*.42),hitHead:new THREE.SphereGeometry(touch?.2:.16,8,6),hitBody:new THREE.BoxGeometry(touch?.62:.5,1.15,touch?.45:.36),hitLeg:new THREE.BoxGeometry(touch?.24:.19,.5,touch?.28:.22),shadow:new THREE.PlaneGeometry(1,1)};
 const zSkinT=bsTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<90;i++){c.fillStyle=Math.random()<.6?`rgba(60,70,40,${.15+Math.random()*.3})`:`rgba(110,10,10,${.2+Math.random()*.4})`;c.beginPath();c.arc(Math.random()*w,Math.random()*w,2+Math.random()*9,0,7);c.fill()}});
 const zClothT=bsTex(128,(c,w)=>{c.fillStyle='#fff';c.fillRect(0,0,w,w);for(let i=0;i<120;i++){c.fillStyle=Math.random()<.7?`rgba(0,0,0,${Math.random()*.35})`:`rgba(120,0,0,${.3+Math.random()*.4})`;c.fillRect(Math.random()*w,Math.random()*w,2+Math.random()*10,2+Math.random()*14)}
   c.globalCompositeOperation='destination-out';for(let i=0;i<7;i++){c.beginPath();c.arc(Math.random()*w,w*(.75+Math.random()*.3),5+Math.random()*10,0,7);c.fill()}});
@@ -81,10 +81,12 @@ function makeZombie(runner){const root=new THREE.Group(),k=.93+Math.random()*.15
   for(const a of[L.aL,L.aR]){zMergeKids(a.sh,shirt);zMergeKids(a.el,skin)}zMergeKids(head,zEyeM);
   const hitH=new THREE.Mesh(zGeo.hitHead,new THREE.MeshBasicMaterial({visible:false}));hitH.position.y=.2;neck.add(hitH);
   const hitB=new THREE.Mesh(zGeo.hitBody,new THREE.MeshBasicMaterial({visible:false}));hitB.position.y=.45;hips.add(hitB);
+  /* las piernas también reciben: muslo y espinilla de cada una */
+  const hitL=[];for(const k of['lL','lR'])for(const [j,y] of[['th',-.22],['kn',-.24]]){const m=new THREE.Mesh(zGeo.hitLeg,hitB.material);m.position.y=y;L[k][j].add(m);m.userData.leg=k;m.userData.low=j==='kn';hitL.push(m)}
   const sh=new THREE.Mesh(zGeo.shadow,new THREE.MeshBasicMaterial({map:zShadowT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.scale.setScalar(.9);root.add(sh);
-  const z={root,body,L,mats:[skin,shirt,pants,face],hitH,hitB,shadow:sh,k,runner,ph:Math.random()*6,limp:Math.random()<.35?.5+Math.random()*.5:0,
+  const z={root,body,L,mats:[skin,shirt,pants,face],hitH,hitB,hitL,shadow:sh,k,runner,ph:Math.random()*6,limp:Math.random()<.35?.5+Math.random()*.5:0,
     armOff:Math.random()<.25?1:0,tilt:(Math.random()-.5)*.5,x:0,z:0,dir:0,hp:100,state:'enter',st:0,atk:0,atkHit:false,flinch:0,side:Math.random()<.5?1:-1,groan:2+Math.random()*5};
-  hitH.userData.z=z;hitB.userData.z=z;hitH.userData.head=true;return z}
+  hitH.userData.z=z;hitB.userData.z=z;hitL.forEach(m=>m.userData.z=z);hitH.userData.head=true;return z}
 function zPose(z,dt){const L=z.L,run=z.runner,sp=z.moving?(run?2.6:1.0):0;z.ph+=dt*(run?7:4.2)*(z.moving?1:.25);const p=z.ph,s=Math.sin(p),c=Math.cos(p);
   const sw=z.moving?(run?.85:.45):.06;
   L.lL.th.rotation.x=s*sw;L.lR.th.rotation.x=-s*sw*(1-z.limp*.6);
@@ -111,7 +113,7 @@ function zgLoad(){if(!ZG_ON||ZG.state||!gltfL||!THREE.SkeletonUtils)return;ZG.st
     const L=LAB.zomb;if(L&&!L.mix){zgSkin(L);L.mats.forEach(m=>{m.emissive.setHex(0x2aff60);m.emissiveIntensity=.15;m.userData.em0=.15});if(L.act.walk)L.act.walk.timeScale=.12}},undefined,()=>{ZG.state=3})}
 function zgSkin(z){if(ZG.state!==2)return;const m=THREE.SkeletonUtils.clone(ZG.scene);const s=1.8/ZG.h*z.k;m.scale.setScalar(s);
   const mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.vertexColors=true;o.material.color.setScalar(1.7);o.material.emissive=new THREE.Color(0x6a0c0c);o.material.emissiveIntensity=.1;mats.push(o.material)}});
-  z.root.add(m);z.body.traverse(o=>{if(o.isMesh&&o!==z.hitH&&o!==z.hitB)o.visible=false});
+  z.root.add(m);z.body.traverse(o=>{if(o.isMesh&&!o.userData.z)o.visible=false});
   z.mats=mats;if(z.tint)zTint(z);z.glb=m;z.mix=new THREE.AnimationMixer(m);z.act={};for(const k in ZG.clips)z.act[k]=z.mix.clipAction(ZG.clips[k]);
   if(z.act.walk){z.act.walk.time=Math.random()*ZG.clips.walk.duration;z.act.walk.play()}
   if(z.act.run&&z.runner){z.act.walk&&z.act.walk.stop();z.act.run.play();z.cur='run'}else z.cur='walk';
@@ -210,14 +212,14 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   if(ZM.mag<=0){zmClick(1800);zmReload();return}
   ZM.mag--;ZM.cool=W.cool;ZM.kick=W.kick;ZM.flash=.05;zmShot(W);P.pitch=Math.min(1.3,P.pitch+.012*W.kick);
   gun.userData.flash.material.rotation=Math.random()*6;
-  const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead')hs.push(z.hitH,z.hitB)});
+  const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});
   const ray=new THREE.Raycaster();ray.far=40;const hitBy=new Map();let endPt=null;
   for(let i=0;i<W.pellets;i++){const SP=W.spread*(ZM.laser?.35:1);ray.setFromCamera({x:(Math.random()-.5)*2*SP,y:(Math.random()-.5)*2*SP*camera.aspect},camera);
     if(W.ray)endPt=ray.ray.at(18,new THREE.Vector3());
     /* la bala puede atravesar zombis (pierce); cada impacto cuenta su distancia */
     const hits=ray.intersectObjects(hs,false),seen=new Set();let lastPt=null;
     for(const h of hits){const z=h.object.userData.z;if(seen.has(z))continue;if(seen.size>(W.pierce||0))break;const nth=seen.size;seen.add(z);lastPt=h.point;
-      const head=!!h.object.userData.head,e=hitBy.get(z)||{d:0,head:false,pt:h.point,n:0};e.d+=zmDamage(W,z,head,h.distance,nth);e.head=e.head||head;e.n++;hitBy.set(z,e)}
+      const head=!!h.object.userData.head,leg=h.object.userData.leg,e=hitBy.get(z)||{d:0,head:false,pt:h.point,n:0};e.d+=zmDamage(W,z,head,h.distance,nth)*(leg?.75:1);e.head=e.head||head;if(leg&&!e.leg){e.leg=leg;e.pt=h.point}e.n++;hitBy.set(z,e)}
     if(W.ray&&lastPt)endPt=lastPt}
   if(endPt)zmBeam(endPt);
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
@@ -277,7 +279,7 @@ function updateZombies(t,dt){
   const px=P.x,pz=P.z;
   for(let i=ZM.zs.length-1;i>=0;i--){const z=ZM.zs[i];z.flinch=Math.max(0,z.flinch-dt*6);
     for(const m of z.mats)m.emissiveIntensity=(m.userData.em0||.1)+z.flinch*.9;if(z.glow)z.glow.material.opacity=.16+.08*Math.sin(t*4);
-    if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35;
+    if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);if(z.crawl){z.body.rotation.x=1.3+e*.25;z.body.position.y=-.06*e-(z.st>3?(z.st-3)*.3:0)}else{z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35}
       z.shadow.material.opacity=Math.max(0,1-z.st/3);if(z.st>4.5){scene.remove(z.root);ZM.zs.splice(i,1)}continue}
     const dx=px-z.x,dz=pz-z.z,dist=Math.hypot(dx,dz);
     let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;if(Math.hypot(tx,tz)<.2)z.state='chase'}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
@@ -287,7 +289,7 @@ function updateZombies(t,dt){
     else if(z.state==='chase'&&dist<.95+(S-1)*.5){z.atk=.9;z.atkHit=false;zmGroan(z,true)}
     /* empujón (escopeta): retrocede alejándose del jugador */
     else if(z.pushV>0&&dist>.01){const st=Math.min(z.pushV,dt*6),nx=z.x-dx/dist*st,nz=z.z-dz/dist*st;if(zWalk(nx,nz)){z.x=nx;z.z=nz}z.pushV=Math.max(0,z.pushV-st);z.moving=false}
-    else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*(z.slowT>0?.45:1)*dt;let moved=false;
+    else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*(z.slowT>0?.45:1)*(z.crawl?.35:z.cojo?.6:1)*dt;let moved=false;
       for(const a of[0,.45,-.45,.9,-.9,1.4,-1.4,2.1,-2.1]){const ang=base+a*z.side,nx=z.x+Math.sin(ang)*step,nz=z.z+Math.cos(ang)*step;
         if(z.state==='enter'||(zWalk(nx+Math.sin(ang)*.25,nz+Math.cos(ang)*.25)&&zWalk(nx,nz))){let ok=true;
           for(const o of ZM.zs)if(o!==z&&o.state!=='dead'&&Math.hypot(o.x-nx,o.z-nz)<.5&&Math.hypot(o.x-nx,o.z-nz)<Math.hypot(o.x-z.x,o.z-z.z)){ok=false;break}

@@ -13,7 +13,7 @@ function requestLock(){
 document.addEventListener('pointerlockerror',()=>{lockFail++});
 const SEAT_DEFAULT={pos:POSE.seat.pos.clone(),look:POSE.seat.look.clone()};
 const tmpV=new THREE.Vector3();
-const LOBBY_BLOCKS=[[-3.6,-2.7,LZ0,LZ0+1.0],[2.7,3.6,LZ0,LZ0+1.0],[-LW/2+.55,-LW/2+1.75,LZ0+8.5,LZ0+9.5],[-LW/2+.55,-LW/2+1.75,LZ0+12.3,LZ0+13.3],[3.1+LDX,5.7+LDX,LZ1-1.3,LZ1],[LW/2-2.6,LW/2,LZ0+9.0,LZ0+11.45],[-5.05-LDX,-3.65-LDX,LZ1-1.45,LZ1],[LW/2-1.6,LW/2,LZ0+5.0,LZ0+7.8],[3.05+LDX,6.05+LDX,LZ0,LZ0+1.05],[-LW/2,-LW/2+1.15,LZ0+5.45,LZ0+6.55],[-6.95,-4.05,LZ0,LZ0+2.1],[-LW/2,-LW/2+.95,LZ0+2.5,LZ0+5.3]];
+const LOBBY_BLOCKS=[[-3.6,-2.7,LZ0,LZ0+1.0],[2.7,3.6,LZ0,LZ0+1.0],[-LW/2+.55,-LW/2+1.75,LZ0+8.5,LZ0+9.5],[-LW/2+.55,-LW/2+1.75,LZ0+12.3,LZ0+13.3],[3.1+LDX,5.7+LDX,LZ1-1.3,LZ1],[LW/2-1.35,LW/2,LZ0+9.6,LZ0+10.8],[-5.05-LDX,-3.65-LDX,LZ1-1.45,LZ1],[LW/2-1.6,LW/2,LZ0+5.0,LZ0+7.8],[3.05+LDX,6.05+LDX,LZ0,LZ0+1.05],[-LW/2,-LW/2+1.15,LZ0+5.45,LZ0+6.55],[-6.95,-4.05,LZ0,LZ0+2.1],[-LW/2,-LW/2+.95,LZ0+2.5,LZ0+5.3]];
 function walkable(x,z){
   if(BSM.below)return baseWalk(x,z);
   if(MK_IN(x,z))return mkWalk(x,z);

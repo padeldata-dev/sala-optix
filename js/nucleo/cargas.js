@@ -46,3 +46,19 @@ function loadModel(m){m.state=1;const src=mdlCache[m.url]||(mdlCache[m.url]=new 
 function updateModels(){if(!gltfL)return;const c=camera.position;for(const m of MODELS){if(m.state)continue;const o=m.o;const p=o.parent?o.parent.localToWorld(new THREE.Vector3(o.x,o.y,o.z)):new THREE.Vector3(o.x,o.y,o.z);if(c.distanceTo(p)<(o.near||16)&&(!o.when||o.when()))loadModel(m)}}
 function showImg(url,cap){SFX.photo();$('cbig').className='cbig';if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();$('cbigImg').src=url;$('cbig').hidden=false;if(cap)toast(cap)}
 function loadTex(url){texPending++;const t=texLoader.load(url,tx=>{capTex(tx);texPending--},undefined,()=>{texPending--});t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t}
+
+/* junta en una sola malla, por material, las piezas fijas marcadas con userData.fusion=1 dentro de «root» (aunque estén en subgrupos girados).
+   Menos llamadas de dibujo. Lo que se anima, se oculta o se puede pulsar no se marca. */
+function fuseTagged(root,nombre){root.updateMatrixWorld(true);
+  /* lo que cuelga de una pieza marcada (un brillo, una pantalla) se queda donde estaba */
+  const tag=[];root.traverse(o=>{if(o.isMesh&&o.userData.fusion)tag.push(o)});tag.forEach(o=>o.children.slice().forEach(c=>o.parent.attach(c)));root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),m4=new THREE.Matrix4(),groups=new Map();
+  root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.userData.fusion&&!Array.isArray(o.material)){const k=o.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}});
+  let antes=0,despues=0;
+  groups.forEach(list=>{antes+=list.length;despues++;if(list.length<2)return;let n=0;
+    const geos=list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));n+=g.attributes.position.count;return g});
+    const hasN=geos.every(g=>g.attributes.normal),hasU=geos.every(g=>g.attributes.uv);
+    const P=new Float32Array(n*3),N=hasN?new Float32Array(n*3):null,U=hasU?new Float32Array(n*2):null;let k=0;
+    geos.forEach(g=>{P.set(g.attributes.position.array,k*3);if(N)N.set(g.attributes.normal.array,k*3);if(U)U.set(g.attributes.uv.array,k*2);k+=g.attributes.position.count});
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));if(N)G.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)G.setAttribute('uv',new THREE.BufferAttribute(U,2));G.computeBoundingSphere();
+    const m=new THREE.Mesh(G,list[0].material);m.renderOrder=list[0].renderOrder;root.add(m);list.forEach(o=>o.parent.remove(o))});
+  if(/[?&]debug\b/.test(location.search))console.log((nombre||'fusión')+': '+antes+' piezas fijas → '+despues)}

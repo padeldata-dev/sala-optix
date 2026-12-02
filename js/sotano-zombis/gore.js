@@ -2,7 +2,8 @@
    brazos que saltan y cabezas que vuelan. Todo con piezas reutilizadas (sin crear materiales en cada disparo). */
 const GORE={
   /* cuánto daño acumulado en un brazo hace falta para arrancarlo (los brutos aguantan el doble y el jefe no pierde la cabeza hasta morir) */
-  brazo:70,cabeza:120,
+  brazo:70,cabeza:120,pierna:90,/* la pierna se arranca por la rodilla: cojea; sin las dos, se arrastra */
+  
   N:(lowTier||touch)?260:520,      /* gotas de sangre a la vez */
   manchas:(lowTier||touch)?40:70,  /* manchas en el suelo a la vez */
   trozos:12                        /* brazos y cabezas por el suelo a la vez */
@@ -39,13 +40,18 @@ function goreHit(z,e,W,muere){if(!z||!z.L)return;camera.getWorldDirection(_gv2);
   /* la ropa se va manchando */
   const shirt=z.mats&&z.mats[1];if(shirt&&!z.boss){shirt.color.lerp(_goreRed,Math.min(.35,d/400));shirt.emissive.copy(shirt.color)}
   if(W.ray)return;/* el rayo calcina: sin trozos */
-  const L=z.L,blind=z.type==='bruto'?2:1;z.gd=z.gd||{aL:0,aR:0};
+  const L=z.L,blind=z.type==='bruto'?2:1;z.gd=z.gd||{aL:0,aR:0,lL:0,lR:0};
   /* qué parte ha recibido: la cabeza o el brazo más cercano al impacto */
-  let parte=null;if(!e.head){let best=.38;for(const k of['aL','aR']){if(z.gd[k]<0)continue;L[k].el.getWorldPosition(_gv);const dd=_gv.distanceTo(p);L[k].sh.getWorldPosition(_gv);const dd2=_gv.distanceTo(p);const m=Math.min(dd,dd2);if(m<best){best=m;parte=k}}}
+  let parte=null;if(!e.head&&!e.leg){let best=.38;for(const k of['aL','aR']){if(z.gd[k]<0)continue;L[k].el.getWorldPosition(_gv);const dd=_gv.distanceTo(p);L[k].sh.getWorldPosition(_gv);const dd2=_gv.distanceTo(p);const m=Math.min(dd,dd2);if(m<best){best=m;parte=k}}}
   const imp=_gv2.clone().multiplyScalar(1.2+d/90);
   if(parte){z.gd[parte]+=d;if(z.gd[parte]>=GORE.brazo*blind&&(muere||Math.random()<.75)){const a=L[parte];
       if(goreDetach(z,a.sh,imp)){z.gd[parte]=-1;z[parte==='aL'?'sinBrazoL':'sinBrazoR']=true;L[parte]={sh:new THREE.Object3D(),el:new THREE.Object3D()};/* la animación sigue moviendo un brazo «fantasma» */
         const munon=new THREE.Object3D();munon.position.copy(a.sh.position);L.spine.add(munon);goreStump(z,munon,1.4);goreSpray(p,_gv2,30,2.8);if(AU.on)noiseHit(420,'lowpass',.18,.5,120)}}}
+  /* piernas: se arranca la espinilla por la rodilla */
+  if(e.leg&&z.gd[e.leg]!==-1){const k=e.leg;z.gd[k]=(z.gd[k]||0)+d;if(z.gd[k]>=GORE.pierna*blind&&(muere||Math.random()<.7)&&!z.boss){const lg=L[k],kn=lg.kn;
+      for(let i=z.hitL.length-1;i>=0;i--){const m=z.hitL[i];if(m.parent===kn){kn.remove(m);z.hitL.splice(i,1)}}
+      if(goreDetach(z,kn,imp)){z.gd[k]=-1;lg.kn=new THREE.Object3D();const munon=new THREE.Object3D();munon.position.copy(kn.position);lg.th.add(munon);goreStump(z,munon,1.2);goreSpray(p,_gv2,30,2.4);
+        if(z.cojo){z.crawl=true;z.body.rotation.x=1.3;z.body.position.z=-.85;z.body.position.y=0}else{z.cojo=true;z.limp=1}if(AU.on)noiseHit(380,'lowpass',.2,.5,110)}}}
   /* cabezas: disparo muy fuerte a la cabeza que mata (escopeta de cerca, carabina, rifle…); al jefe solo al morir */
   /* con armas ligeras (pistola, subfusil, palomitas) solo a veces */
   if(e.head&&muere&&d>=GORE.cabeza*(z.boss?3:1)&&!z.sinCabeza&&(W.ap||W.pellets>1||Math.random()<.35)){const hd=L.head;

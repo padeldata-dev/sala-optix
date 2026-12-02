@@ -146,7 +146,10 @@ function updateBasement(t,dt){
   if(!BSM.below&&TOUR.zone!=='base'&&!(BSM.open&&camera.position.z>LZ1-6))return;
   /* bombilla que parpadea */
   const r=Math.random();flick+=(((r<.04)?.15:(r<.08)?.55:1)-flick)*.5;const k=.75+.25*Math.sin(t*9)*Math.sin(t*2.3);const L=flick*k;
-  bulbMat.color.setRGB(2.2*L,1.6*L,.9*L);bulbGlow.material.opacity=.6*L;bulbPool.material.opacity=.22*L;BMATS.forEach(m=>m.color.copy(m.userData.base).multiplyScalar(.45+.55*L));
+  bulbMat.color.setRGB(2.2*L,1.6*L,.9*L);bulbGlow.material.opacity=.6*L;bulbPool.material.opacity=.22*L;
+  /* con la linterna encendida las paredes no siguen el parpadeo de la bombilla (la linterna las ilumina de forma constante) */
+  const tc=document.body.classList.contains('torch');BSM.tk=(BSM.tk||0)+((tc?1:0)-(BSM.tk||0))*Math.min(1,dt*4);const Lw=L+(1-L)*.8*BSM.tk;
+  BMATS.forEach(m=>m.color.copy(m.userData.base).multiplyScalar(.45+.55*Lw));
   bulbB.position.x=Math.sin(t*.7)*.04;bulbGlow.position.x=bulbB.position.x;
   /* gota que cae del tubo */
   const dp=(t*.55)%1;drop.position.y=FY-.42-dp*dp*(FY-.42-BASE_Y);drop.visible=dp<.97;

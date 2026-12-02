@@ -1,4 +1,4 @@
-/* Vestíbulo: casetas de feria (globos con dardos, tumba latas, pesca el patito). */
+/* Vestíbulo: casetas de feria (globos con dardos, tumba latas, grúa de cápsulas). */
 /* ---- caseta «Globos Optix»: dardos a globos con personajes; cada globo da dólares ---- */
 const gG=new THREE.Group();gG.position.set(LW/2-.08,FY,LZ0+6.4);gG.rotation.y=-Math.PI/2;scene.add(gG);
 const gRed=new THREE.MeshStandardMaterial({color:0xa8101f,roughness:.45});
@@ -46,7 +46,7 @@ function makeDart(){const g=new THREE.Group();g.add(new THREE.Mesh(dartGeo,dartM
   const fz=new THREE.Group();fz.add(f1,f2);f1.rotation.set(0,Math.PI/2,0);f2.rotation.set(Math.PI/2,Math.PI/2,0);g.add(fz);g.visible=false;scene.add(g);return g}
 const darts=[makeDart(),makeDart(),makeDart()];
 /* estado de la partida */
-const GKEYS={darts:'optix-globos-t',cans:'optix-latas-t',ducks:'optix-patos-t',shoot:'optix-tiro-t'},GWAIT=120;
+const GKEYS={darts:'optix-globos-t',cans:'optix-latas-t',grua:'optix-grua-t',shoot:'optix-tiro-t'},GWAIT=120;
 const GPOSE={pos:new THREE.Vector3(),look:new THREE.Vector3()};{const a=new THREE.Vector3(0,1.8,3.75),b=new THREE.Vector3(0,1.9,0);gG.updateMatrixWorld();GPOSE.pos.copy(gG.localToWorld(a));GPOSE.look.copy(gG.localToWorld(b))}
 const GPOSES={darts:GPOSE};
 const GM={on:false,kind:'darts',left:3,won:0,flying:[],prev:null,endT:0};
@@ -54,8 +54,8 @@ function gWaitLeft(k){let t=0;try{t=+localStorage.getItem(GKEYS[k||GM.kind])||0}
 function gResetBalloons(){const gold=Math.floor(Math.random()*9);const pick=FILMS.map((_,i)=>i).sort(()=>Math.random()-.5);
   balloons.forEach((B,i)=>{B.alive=true;B.g.visible=true;B.g.scale.setScalar(1);B.gold=i===gold;B.m.color.setHex(B.gold?0xffc83a:GCOL[i]);B.m.emissive.setHex(B.gold?0xffaa00:GCOL[i]);B.m.metalness=B.gold?.7:.05;B.m.emissiveIntensity=B.gold?.35:.12;
     B.dc.material.map=gFaces[pick[i%pick.length]]})}
-function gHud(){const sy={darts:'➶',cans:'●',ducks:'🎣',shoot:'•'}[GM.kind];$('gDarts').textContent=sy.repeat(GM.left)+'·'.repeat((GM.max||3)-GM.left);$('gWon').textContent=GM.kind==='shoot'?GM.won+'/'+GM.max+' vasos':'+'+GM.won+' $'}
-const GWAITMSG={shoot:'🔫 Están colocando los vasos otra vez',darts:'🎯 La caseta está recargando globos',cans:'🥫 Están volviendo a montar las latas',ducks:'🦆 Los patitos están volviendo al agua'};
+function gHud(){const sy={darts:'➶',cans:'●',grua:'🕹️',shoot:'•'}[GM.kind];$('gDarts').textContent=sy.repeat(GM.left)+'·'.repeat((GM.max||3)-GM.left);$('gWon').textContent=GM.kind==='shoot'?GM.won+'/'+GM.max+' vasos':'+'+GM.won+' $'}
+const GWAITMSG={shoot:'🔫 Están colocando los vasos otra vez',darts:'🎯 La caseta está recargando globos',cans:'🥫 Están volviendo a montar las latas',grua:'🕹️ Están rellenando la grúa de cápsulas'};
 function gameStart(kind){kind=kind||'darts';
   if(mode==='play')return;
   if(GM.on){if(GM.kind===kind&&!GM.left)gameRound();return}
@@ -70,7 +70,7 @@ function gameRound(){const w=gWaitLeft();if(w>0){toast(`🎯 Nueva ronda en ${w}
   if(GM.kind==='darts'){gResetBalloons();darts.forEach(d2=>d2.visible=false);$('gTxt').textContent='🎯 Apunta y lanza'}
   else if(GM.kind==='cans'){cansReset();$('gTxt').textContent='🥫 ¡Tumba todas las latas!'}
   else if(GM.kind==='shoot'){shootReset();$('gTxt').textContent='🔫 Derriba 5 de 5 y ganas 1 🎟️'}
-  else{ducksReset();$('gTxt').textContent='🦆 Pesca 3 patitos'}
+  else{gruaReset();$('gTxt').textContent='🕹️ Toca una cápsula: la grúa irá a por ella'}
   gHud()}
 function gEnd(t,msg){GM.endT=t;$('gTxt').textContent=msg;$('gAgain').hidden=false}
 function gameExit(){if(!GM.on)return;GM.on=false;GM.flying.length=0;document.body.classList.remove('gaming');darts.forEach(d2=>d2.visible=false);cBalls.forEach(b=>b.m.visible=false);if(window.rifle)rifle.visible=false;
@@ -78,7 +78,7 @@ function gameExit(){if(!GM.on)return;GM.on=false;GM.flying.length=0;document.bod
   yawT=pitchT=0}
 const gRay=new THREE.Raycaster(),gV=new THREE.Vector2(),gTmp=new THREE.Vector3();
 function gameThrow(cx,cy){
-  if(!GM.on||GM.left<=0)return;if(GM.kind==='cans')return cansThrow(cx,cy);if(GM.kind==='shoot')return shootFire(cx,cy);if(GM.kind==='ducks')return ducksPick(cx,cy);gV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);gRay.setFromCamera(gV,camera);
+  if(!GM.on||GM.left<=0)return;if(GM.kind==='cans')return cansThrow(cx,cy);if(GM.kind==='shoot')return shootFire(cx,cy);if(GM.kind==='grua')return gruaPick(cx,cy);gV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);gRay.setFromCamera(gV,camera);
   const targets=[];balloons.forEach(B=>{if(B.alive)targets.push(B.b,B.dc)});
   const hit=gRay.intersectObjects(targets)[0];const bh=gRay.intersectObject(gBoard)[0];
   let end;if(hit)end=hit.point.clone();else if(bh)end=bh.point.clone();else end=gRay.ray.at(4,new THREE.Vector3());
@@ -156,37 +156,100 @@ function updateCans(t,dt){
     const k=cans.filter(c=>c.down).length,pr=k===6?3:k>=4?1:0;GM.won=pr;if(pr)addDollars(pr);gHud();
     if(pr)confetti(cnG.localToWorld(new THREE.Vector3(0,1.3,.2)),0x7dff6a);
     gEnd(t,k===6?'🏆 ¡PLENO! Todas las latas: +3 $':pr?`🥫 ${k} latas al suelo: +${pr} $`:`Solo ${k} lata${k===1?'':'s'}… ¡otra vez será!`)}}
-/* ---- «Pesca el patito»: elige 3 patitos y mira qué premio llevan debajo ---- */
-const dkG=new THREE.Group();dkG.position.set(LW/2-1.4,FY,LZ0+10.2);dkG.rotation.y=Math.PI;scene.add(dkG);
-const dkTub=new THREE.Mesh(new THREE.CylinderGeometry(.98,1.04,.55,44,1,true),new THREE.MeshStandardMaterial({map:canvasTex(256,(x,w)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#f4ede0':'#2f7bff';x.fillRect(i*w/16,0,w/16+1,w)}}),roughness:.5,side:THREE.DoubleSide}));
-dkTub.material.map.wrapS=THREE.RepeatWrapping;dkTub.position.y=.275;dkG.add(dkTub);
-const dkRim=new THREE.Mesh(new THREE.TorusGeometry(.99,.05,10,48),new THREE.MeshStandardMaterial({color:0xf4ede0,roughness:.4}));dkRim.rotation.x=Math.PI/2;dkRim.position.y=.55;dkG.add(dkRim);
-const dkWaterT=canvasTex(256,(x,w)=>{x.fillStyle='#1d66c4';x.fillRect(0,0,w,w);for(let i=0;i<120;i++){x.strokeStyle=`rgba(180,225,255,${.1+Math.random()*.25})`;x.lineWidth=2;x.beginPath();const y=Math.random()*w,x0=Math.random()*w;x.moveTo(x0,y);x.quadraticCurveTo(x0+15,y-6,x0+30,y);x.stroke()}});dkWaterT.wrapS=dkWaterT.wrapT=THREE.RepeatWrapping;
-const dkWater=new THREE.Mesh(new THREE.CircleGeometry(.97,44),new THREE.MeshStandardMaterial({map:dkWaterT,roughness:.15,metalness:.1,emissive:0x0a2a55}));dkWater.rotation.x=-Math.PI/2;dkWater.position.y=.46;dkG.add(dkWater);
-const dkPole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,10),brassMat);dkPole.position.set(-.95,1.3,.35);dkG.add(dkPole);
-const dkSign=neonSign('PESCA EL PATITO',1.7,.34,'#ffe04a','rgba(255,220,60,.5)');dkSign.position.set(-.35,2.55,.35);dkSign.rotation.y=Math.PI/2;dkSign.position.set(-.85,2.5,0);dkG.add(dkSign);
-const dkSignB=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.42),new THREE.MeshBasicMaterial({color:0x140708}));dkSignB.position.set(-.35,2.55,.33);dkSignB.rotation.y=Math.PI/2;dkSignB.position.set(-.87,2.5,0);dkG.add(dkSignB);
-const ducks=[];const duckM=new THREE.MeshStandardMaterial({color:0xffd21a,roughness:.35,emissive:0x553300}),beakM=new THREE.MeshStandardMaterial({color:0xff6a10,roughness:.4});
-for(let i=0;i<10;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),duckM);b.scale.set(1.25,.8,1);b.position.y=.04;
-  const h=new THREE.Mesh(new THREE.SphereGeometry(.05,14,10),duckM);h.position.set(.07,.12,0);const k=new THREE.Mesh(new THREE.ConeGeometry(.022,.055,8),beakM);k.rotation.z=-Math.PI/2;k.position.set(.125,.115,0);
-  const e1=new THREE.Mesh(new THREE.SphereGeometry(.009,6,6),new THREE.MeshBasicMaterial({color:0x111111}));e1.position.set(.105,.14,.03);const e2=e1.clone();e2.position.z=-.03;
-  g.add(b,h,k,e1,e2);dkG.add(g);b.userData.duck=i;h.userData.duck=i;const lab=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,toneMapped:false}));lab.scale.set(.45,.22,1);lab.position.y=.42;lab.visible=false;g.add(lab);
-  ducks.push({g,hit:[b,h],lab,a:i/10*Math.PI*2,r:.62+(i%2)*.14,picked:false,lift:0,prize:0,ph:Math.random()*6})}
-[dkTub,dkRim,dkWater,dkSign,dkSignB].forEach(o=>{o.userData.action='ducks';lobbyTargets.push(o)});
-{const C=dkG.position;GPOSES.ducks={pos:new THREE.Vector3(C.x-2.05,C.y+2.15,C.z+.4),look:new THREE.Vector3(C.x,C.y+.45,C.z)}}
+/* ---- «Grúa Optix»: máquina de gancho con cápsulas sorpresa; 3 intentos ---- */
+const grG=new THREE.Group();grG.position.set(LW/2-.72,FY,LZ0+10.2);grG.rotation.y=-Math.PI/2;scene.add(grG);/* el frente mira al centro del vestíbulo */
+const GR={W:1.12,D:.96,B:.86,T:1.98,FL:.9,HOME:new THREE.Vector3(.36,0,.27),CR:.072};
+const grRed=new THREE.MeshStandardMaterial({color:0xb3121f,roughness:.38,metalness:.15}),grDark=new THREE.MeshStandardMaterial({color:0x14090b,roughness:.6});
+const grBody=new THREE.Mesh(new THREE.BoxGeometry(GR.W,GR.B,GR.D),grRed);grBody.position.y=GR.B/2;grG.add(grBody);
+const grTop=new THREE.Mesh(new THREE.BoxGeometry(GR.W,.3,GR.D),grRed);grTop.position.y=GR.T+.15;grG.add(grTop);
+for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.05,GR.T-GR.B,.05),brassMat);p.position.set(x*(GR.W/2-.025),(GR.B+GR.T)/2,z*(GR.D/2-.025));grG.add(p)}
+for(const y of[GR.B,GR.T]){const r=new THREE.Mesh(new THREE.BoxGeometry(GR.W+.02,.035,GR.D+.02),brassMat);r.position.y=y;grG.add(r)}
+/* cristal: frente y laterales; el fondo es un panel oscuro con estrellas */
+const grGlassM=new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.1,roughness:.05,metalness:.3,depthWrite:false});
+const grGlass=new THREE.Mesh(new THREE.PlaneGeometry(GR.W-.05,GR.T-GR.B-.04),grGlassM);grGlass.position.set(0,(GR.B+GR.T)/2,GR.D/2-.02);grG.add(grGlass);
+for(const sx of[-1,1]){const g=new THREE.Mesh(new THREE.PlaneGeometry(GR.D-.05,GR.T-GR.B-.04),grGlassM);g.rotation.y=sx*Math.PI/2;g.position.set(sx*(GR.W/2-.02),(GR.B+GR.T)/2,0);grG.add(g)}
+const grBack=new THREE.Mesh(new THREE.PlaneGeometry(GR.W-.05,GR.T-GR.B),new THREE.MeshBasicMaterial({map:canvasTex(256,(x,w)=>{const gr=x.createLinearGradient(0,0,0,w);gr.addColorStop(0,'#2a0d40');gr.addColorStop(1,'#0c0418');x.fillStyle=gr;x.fillRect(0,0,w,w);
+  for(let i=0;i<70;i++){x.fillStyle=`rgba(255,${200+Math.random()*55|0},255,${.3+Math.random()*.6})`;const r=Math.random()*1.8+.4;x.beginPath();x.arc(Math.random()*w,Math.random()*w,r,0,7);x.fill()}})}));
+grBack.position.set(0,(GR.B+GR.T)/2,-GR.D/2+.02);grG.add(grBack);
+const grFloor=new THREE.Mesh(new THREE.PlaneGeometry(GR.W-.05,GR.D-.05),grDark);grFloor.rotation.x=-Math.PI/2;grFloor.position.y=GR.B+.005;grG.add(grFloor);
+/* luz interior y tira de bombillas en el frontal */
+const grLamp=new THREE.Mesh(new THREE.BoxGeometry(GR.W-.12,.02,.06),lampMat);grLamp.position.set(0,GR.T-.02,GR.D/2-.1);grG.add(grLamp);
+const grBulbs=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),new THREE.MeshBasicMaterial({color:0xffe9a0,toneMapped:false}));m.position.set(-GR.W/2+.08+i*(GR.W-.16)/8,GR.T+.15,GR.D/2+.005);grG.add(m);grBulbs.push(m)}
+/* panel delantero: rótulo, palanca, botón y la trampilla de premios */
+const grPanel=new THREE.Mesh(new THREE.PlaneGeometry(GR.W-.06,.5),new THREE.MeshBasicMaterial({map:canvasTex(512,(x,w)=>{x.fillStyle='#1a0709';x.fillRect(0,0,w,w);x.fillStyle='#ffd23a';x.font='900 64px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('CÁPSULAS',w*.36,w*.42);x.fillStyle='#f4ede0';x.font='700 34px "Big Shoulders Display",Impact,sans-serif';x.fillText('PREMIOS EN DÓLARES',w*.36,w*.6);x.fillStyle='#000';x.fillRect(w*.72,w*.3,w*.24,w*.4);x.strokeStyle='#b08a4a';x.lineWidth=8;x.strokeRect(w*.72,w*.3,w*.24,w*.4)})}));
+grPanel.material.map.repeat.set(1,.5);grPanel.material.map.offset.set(0,.25);grPanel.material.color.setScalar(.9);grPanel.position.set(0,.5,GR.D/2+.004);grG.add(grPanel);
+const grDesk=new THREE.Mesh(new THREE.BoxGeometry(GR.W,.06,.2),grDark);grDesk.position.set(0,GR.B-.03,GR.D/2+.1);grG.add(grDesk);
+const grStick=new THREE.Group();grStick.position.set(-.22,GR.B,GR.D/2+.1);grG.add(grStick);
+{const r=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.12,8),brassMat);r.position.y=.06;grStick.add(r);const k=new THREE.Mesh(new THREE.SphereGeometry(.028,12,10),new THREE.MeshStandardMaterial({color:0xe8213a,roughness:.3}));k.position.y=.13;grStick.add(k)}
+const grBtn=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.02,16),new THREE.MeshBasicMaterial({color:0x3cff7a,toneMapped:false}));grBtn.position.set(.05,GR.B+.01,GR.D/2+.1);grG.add(grBtn);
+/* rampa de premios (rincón delantero derecho) */
+const grChuteM=new THREE.MeshStandardMaterial({color:0xcfefff,transparent:true,opacity:.22,roughness:.1,depthWrite:false,side:THREE.DoubleSide});
+for(const [w,x,z,ry] of[[.24,GR.HOME.x-.12,GR.HOME.z,Math.PI/2],[.24,GR.HOME.x,GR.HOME.z-.12,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.16),grChuteM);m.position.set(x,GR.B+.08,z);m.rotation.y=ry;grG.add(m)}
+const grSign=neonSign('GRÚA OPTIX',1.25,.3,'#4fd8ff','rgba(60,200,255,.55)');grSign.position.set(0,GR.T+.55,0);grG.add(grSign);
+/* gancho: carro en el techo, cable y tres uñas */
+const grCar=new THREE.Group();grCar.position.set(GR.HOME.x,GR.T-.08,GR.HOME.z);grG.add(grCar);
+for(const sx of[-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.025,.025,GR.D-.08),brassMat);r.position.set(sx*(GR.W/2-.08),GR.T-.05,0);grG.add(r)}
+grCar.add(new THREE.Mesh(new THREE.BoxGeometry(.1,.04,.1),grDark));
+const grCable=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,1,6),new THREE.MeshStandardMaterial({color:0x999999,metalness:.8,roughness:.3}));grCable.geometry.translate(0,-.5,0);grCar.add(grCable);
+const grHead=new THREE.Group();grCar.add(grHead);
+grHead.add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.06,14),brassMat));
+const grProngs=[];for(let i=0;i<3;i++){const piv=new THREE.Group();piv.rotation.y=i*Math.PI*2/3;grHead.add(piv);const h=new THREE.Group();h.position.set(.035,-.025,0);piv.add(h);
+  const a=new THREE.Mesh(new THREE.BoxGeometry(.012,.09,.014),brassMat);a.position.y=-.045;h.add(a);const b2=new THREE.Mesh(new THREE.BoxGeometry(.012,.05,.014),brassMat);b2.position.set(-.014,-.1,0);b2.rotation.z=.6;h.add(b2);grProngs.push(h)}
+function grOpen(k){grProngs.forEach(h=>h.rotation.z=.15+k*.55)}grOpen(.3);
+/* cápsulas: dos medias esferas (tapa de color translúcida y base blanca) */
+const grTopGeo=new THREE.SphereGeometry(GR.CR,16,8,0,Math.PI*2,0,Math.PI/2),grBotGeo=new THREE.SphereGeometry(GR.CR,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2);
+const grWhite=new THREE.MeshStandardMaterial({color:0xf4ede0,roughness:.35});
+const GRCOL=[0xe8213a,0x2f7bff,0x22b35a,0xb44dff,0xff6a1a,0x18b8c8,0xff4fa0];
+const grCapM=GRCOL.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.15,metalness:.1,emissive:c,emissiveIntensity:.15}));
+const grGold=new THREE.MeshStandardMaterial({color:0xffc23a,roughness:.2,metalness:.7,emissive:0x664400});
+const caps=[];{let k=0;for(let ly=0;ly<2;ly++)for(let ix=0;ix<4;ix++)for(let iz=0;iz<3;iz++){if(ly&&(ix+iz)%2)continue;
+  const x=-.4+ix*.17+(ly?.08:0)+(Math.random()-.5)*.03,z=-.3+iz*.18+(ly?.09:0)+(Math.random()-.5)*.03;if(x>GR.HOME.x-.2&&z>GR.HOME.z-.2)continue;
+  const g=new THREE.Group();const top=new THREE.Mesh(grTopGeo,grCapM[k%GRCOL.length]),bot=new THREE.Mesh(grBotGeo,grWhite);g.add(top,bot);
+  const home=new THREE.Vector3(x,GR.B+GR.CR+ly*GR.CR*1.5,z),rot=new THREE.Euler((Math.random()-.5)*1.2,Math.random()*6,(Math.random()-.5)*1.2);
+  g.position.copy(home);g.rotation.copy(rot);grG.add(g);top.userData.cap=bot.userData.cap=caps.length;
+  const lab=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,toneMapped:false}));lab.scale.set(.36,.18,1);lab.visible=false;grG.add(lab);
+  caps.push({g,top,hit:[top,bot],home,rot,lab,taken:false,prize:0,vy:0,fall:0});k++}}
+[grBody,grGlass,grPanel,grSign,grTop].forEach(o=>{o.userData.action='grua';lobbyTargets.push(o)});
+{grG.updateMatrixWorld();GPOSES.grua={pos:grG.localToWorld(new THREE.Vector3(0,1.85,2.25)),look:grG.localToWorld(new THREE.Vector3(0,1.3,0))}}
 {const a=new THREE.Vector3(0,1.42,2.25),b=new THREE.Vector3(0,1.08,0);cnG.updateMatrixWorld();GPOSES.cans={pos:cnG.localToWorld(a),look:cnG.localToWorld(b)}}
-function ducksReset(){const pz=[0,0,0,0,0,0,1,1,1,2].sort(()=>Math.random()-.5);ducks.forEach((D,i)=>{D.picked=false;D.lift=0;D.prize=pz[i];D.lab.visible=false;D.g.visible=true})}
-ducksReset();
 function prizeTex(p){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=p?'#ffd23a':'#f4ede0';x.beginPath();x.roundRect?x.roundRect(8,8,240,112,30):x.rect(8,8,240,112);x.fill();
   x.fillStyle=p?'#c4122c':'#6a5a50';x.font='900 72px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(p?`+${p} $`:'NADA',128,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
-function ducksPick(cx,cy){gV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);gRay.setFromCamera(gV,camera);
-  const h=gRay.intersectObjects(ducks.filter(D=>!D.picked).flatMap(D=>D.hit))[0];if(!h){if(AU.on)noiseHit(600,'lowpass',.15,.25);$('gTxt').textContent='¡Al agua! Apunta a un patito';return}
-  const D=ducks[h.object.userData.duck];D.picked=true;D.pickT=clock.elapsedTime;GM.left--;gHud();if(AU.on)noiseHit(1400,'bandpass',.12,.3,500)}
-function updateDucks(t,dt){
-  dkWaterT.offset.set(t*.02,t*.013);
-  ducks.forEach((D,i)=>{if(!D.picked){D.a+=dt*(.32+(i%2)*.1)*(i%2?-1:1)}
-    const x=Math.cos(D.a)*D.r,z=Math.sin(D.a)*D.r;D.g.position.set(x,.46+Math.sin(t*2+D.ph)*.012,z);D.g.rotation.y=-D.a+(i%2?Math.PI:0);
-    if(D.picked){const e=t-D.pickT;D.lift=Math.min(1,e/.5);D.g.position.y+=D.lift*.5;D.g.rotation.x=Math.min(Math.PI,e*6)*(e<.5?1:1);
-      if(e>.5&&!D.lab.visible){D.lab.material.map=prizeTex(D.prize);D.lab.material.needsUpdate=true;D.lab.visible=true;D.lab.position.y=-.25;
-        if(D.prize){GM.won+=D.prize;addDollars(D.prize);gHud();confetti(D.g.getWorldPosition(new THREE.Vector3()),0xffd21a);$('gTxt').textContent=`🦆 ¡Premio! +${D.prize} $`}else $('gTxt').textContent='🦆 Este no llevaba nada…'}}});
-  if(GM.on&&GM.kind==='ducks'&&!GM.endT&&GM.left===0&&ducks.every(D=>!D.picked||t-D.pickT>1.4))gEnd(t,GM.won?`🏆 ¡Has pescado ${GM.won} $!`:'Hoy los patitos no traían premio');}
+/* premios: la mayoría da 1 $, algunas 2 $ y las doradas 3 $; unas pocas vienen vacías */
+function gruaReset(){const pz=caps.map((_,i)=>i<2?3:i<5?2:i<11?1:0).sort(()=>Math.random()-.5);
+  caps.forEach((C,i)=>{C.taken=false;C.fall=0;C.prize=pz[i];C.g.visible=true;C.g.position.copy(C.home);C.g.rotation.copy(C.rot);C.top.material=C.prize===3?grGold:grCapM[i%GRCOL.length];C.lab.visible=false});
+  GRU.st='idle';GRU.cap=null;grCar.position.set(GR.HOME.x,grCar.position.y,GR.HOME.z);GRU.len=.12;grOpen(.3)}
+const GRU={st:'idle',t:0,cap:null,ok:false,slip:-1,len:.12,from:new THREE.Vector3(),to:new THREE.Vector3(),endT:0};
+const _grV=new THREE.Vector3();
+function gruaPick(cx,cy){if(GRU.st!=='idle'){$('gTxt').textContent='⏳ La grúa está trabajando…';return}
+  gV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);gRay.setFromCamera(gV,camera);
+  const h=gRay.intersectObjects(caps.filter(C=>!C.taken&&!C.fall).flatMap(C=>C.hit))[0];
+  if(!h){if(AU.on)noiseHit(600,'lowpass',.15,.25);$('gTxt').textContent='Toca una cápsula de dentro de la máquina';return}
+  const C=caps[h.object.userData.cap];GM.left--;gHud();GRU.cap=C;GRU.st='move';GRU.t=0;GRU.from.copy(grCar.position);
+  GRU.to.set(C.g.position.x+(Math.random()-.5)*.05,grCar.position.y,C.g.position.z+(Math.random()-.5)*.05);
+  /* agarra 2 de cada 3 veces y, aun así, a veces se le escapa por el camino */
+  GRU.ok=Math.random()<.66;GRU.slip=GRU.ok&&Math.random()<.3?.3+Math.random()*.6:-1;
+  $('gTxt').textContent='🕹️ Allá va…';if(AU.on)noiseHit(220,'lowpass',.5,.18,90)}
+function grSay(C){C.lab.material.map=prizeTex(C.prize);C.lab.material.needsUpdate=true;C.lab.visible=true;C.lab.position.set(GR.HOME.x-.1,GR.B+.45,GR.D/2-.05);
+  if(C.prize){GM.won+=C.prize;addDollars(C.prize);gHud();confetti(grG.localToWorld(_grV.set(GR.HOME.x,GR.B+.3,GR.HOME.z)),C.prize===3?0xffc23a:0x4fd8ff);$('gTxt').textContent=`🎁 ¡Premio! +${C.prize} $`}
+  else $('gTxt').textContent='🎁 Esta venía vacía…';if(AU.on)noiseHit(1400,'bandpass',.12,.3,500)}
+function updateGrua(t,dt){
+  if(GM.on&&GM.kind==='grua'||GRU.st!=='idle')grBulbs.forEach((b,i)=>b.material.color.setHex(((t*6+i)|0)%2?0xffe9a0:0xff4a6a));
+  const C=GRU.cap;GRU.t+=dt;const S=GRU.st,carY=grCar.position.y;
+  if(S==='move'||S==='carry'){const d=Math.max(.2,GRU.from.distanceTo(GRU.to)/.45),k=Math.min(1,GRU.t/d),e=k*k*(3-2*k);grCar.position.lerpVectors(GRU.from,GRU.to,e);grOpen(S==='move'?.3+.4*k:0);
+    if(S==='carry'&&C&&GRU.ok&&GRU.slip>=0&&k>GRU.slip){GRU.ok=false;C.fall=1;C.vy=0;$('gTxt').textContent='😬 ¡Se le ha escapado!';if(AU.on)noiseHit(500,'lowpass',.12,.3)}
+    if(k>=1){GRU.t=0;GRU.st=S==='move'?'down':'drop'}}
+  else if(S==='down'){const goal=carY-(C.g.position.y+GR.CR+.06);GRU.len=Math.min(goal,GRU.len+dt*.7);grOpen(.7);if(GRU.len>=goal){GRU.st='grab';GRU.t=0}}
+  else if(S==='grab'){const k=Math.min(1,GRU.t/.4);grOpen(.7-k*(GRU.ok?.62:.4));if(k>=1){GRU.st='up';GRU.t=0;if(GRU.ok){C.taken=true}}}
+  else if(S==='up'){GRU.len=Math.max(.12,GRU.len-dt*.6);if(!GRU.ok&&C&&GRU.t<.25)C.g.position.y+=dt*.15;if(GRU.len<=.12){GRU.st='carry';GRU.t=0;GRU.from.copy(grCar.position);GRU.to.set(GR.HOME.x,carY,GR.HOME.z)}}
+  else if(S==='drop'){grOpen(Math.min(1,GRU.t/.3)*.8);if(GRU.t>.3&&C&&GRU.ok){GRU.ok=false;C.fall=2;C.vy=0}
+    if(GRU.t>.8){GRU.st='idle';GRU.endT=t;if(C&&!C.taken)$('gTxt').textContent=GM.left?'Casi… prueba otra':'Casi…'}}
+  grCable.scale.y=GRU.len;grHead.position.y=-GRU.len;
+  /* la cápsula agarrada sigue al gancho; las que caen, con gravedad */
+  if(C&&GRU.ok&&C.taken&&!C.fall){C.g.position.set(grCar.position.x,carY-GRU.len-.06-GR.CR,grCar.position.z)}
+  for(const D of caps){if(!D.fall)continue;D.vy-=9.8*dt;D.g.position.y+=D.vy*dt;D.g.rotation.x+=dt*4;
+    if(D.fall===1){const fl=GR.B+GR.CR;if(D.g.position.y<fl){D.g.position.y=fl;D.fall=0;D.taken=false;D.vy=0;if(AU.on)noiseHit(900,'bandpass',.08,.2)}}
+    else if(D.g.position.y<GR.B-.3){D.fall=0;D.g.visible=false;grSay(D)}}
+  if(!GM.on||GM.kind!=='grua')return;
+  if(GRU.st==='idle'&&C&&!C.taken&&!C.fall&&C.g.position.y>C.home.y+.001){C.g.position.y=Math.max(C.home.y,C.g.position.y-dt*.4)}
+  if(!GM.endT&&GM.left===0&&GRU.st==='idle'&&caps.every(D=>!D.fall)&&t-GRU.endT>1.3)gEnd(t,GM.won?`🏆 ¡Has sacado ${GM.won} $!`:'Hoy la grúa no ha querido soltar nada');}
