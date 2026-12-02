@@ -132,17 +132,31 @@ function updateShoot(t,dt){
 [shBack,shCounter,shSign,shTop].forEach(o=>{o.userData.action='shoot';lobbyTargets.push(o)});
 {const a=new THREE.Vector3(0,1.55,2.9),b=new THREE.Vector3(0,1.3,0);shG.updateMatrixWorld();GPOSES.shoot={pos:shG.localToWorld(a),look:shG.localToWorld(b)}}
 let tvRoom=null,tvToken=0;
+/* En PC cada tele tiene su propio vídeo, creado durante la pantalla de carga: crear un reproductor nuevo
+   cuesta ~100 ms y daba un tirón al entrar en cada sala. Luego solo se pausa y se reanuda.
+   En móvil se sigue usando un único vídeo compartido (menos decodificadores abiertos). */
+const TV_KEEP=!matchMedia('(pointer:coarse)').matches;const TVP=new Map();
+function tvMk(tv){let e=TVP.get(tv);if(e)return e;const pool=FILMS.filter(f=>f.saga===tv.room.saga);if(!pool.length)return null;
+  const f=pool[Math.floor(Math.random()*pool.length)],v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.crossOrigin='anonymous';v.preload='metadata';
+  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=Math.random()*Math.max(0,(v.duration||f.dur||60)-12)}catch(_){}},{once:true});v.src=f.video;
+  e={v,f};TVP.set(tv,e);return e}
+function tvPrep(){if(!TV_KEEP||lowTier||Q==='baja')return;tvs.forEach((tv,i)=>setTimeout(()=>tvMk(tv),i*120))}
 function tvStart(tv){
-  const pool=FILMS.filter(f=>f.saga===tv.room.saga);/* sala sin tráilers todavía (recién creada): la tele se queda con nieve */if(!pool.length)return;const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
+  const pool=FILMS.filter(f=>f.saga===tv.room.saga);/* sala sin tráilers todavía (recién creada): la tele se queda con nieve */if(!pool.length)return;
   const my=++tvToken;tv.target=1;tv.mat.uniforms.uVid.value=0;
-  if(lowTier||Q==='baja'){const t=loadTex(f.still);tv.mat.uniforms.map.value=t;tv.mat.uniforms.uLin.value=0;tv.mat.uniforms.uVid.value=.75;return}
+  if(lowTier||Q==='baja'){const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;const t=loadTex(f.still);tv.mat.uniforms.map.value=t;tv.mat.uniforms.uLin.value=0;tv.mat.uniforms.uVid.value=.75;return}
   tv.mat.uniforms.map.value=tvTex;tv.mat.uniforms.uLin.value=1;
+  if(TV_KEEP){const e=tvMk(tv);tv.film=e.f;tv.screen.userData.film=e.f;tvTex.image=e.v;
+    const ok=()=>{if(my===tvToken)tv.mat.uniforms.uVid.value=1};if(e.v.readyState>=2&&!e.v.seeking)ok();else e.v.addEventListener('playing',ok,{once:true});
+    const p=e.v.play();if(p&&p.catch)p.catch(()=>{});return}
+  const f=pool[Math.floor(Math.random()*pool.length)];tv.film=f;tv.screen.userData.film=f;
   tvVid.src=f.video;tvVid.load();
   tvVid.onloadedmetadata=()=>{if(my!==tvToken)return;try{tvVid.currentTime=Math.random()*Math.max(0,(tvVid.duration||f.dur||60)-12)}catch(e){}};
   tvVid.onplaying=()=>{if(my===tvToken)tv.mat.uniforms.uVid.value=1};
   const p=tvVid.play();if(p&&p.catch)p.catch(()=>{});
 }
-function tvStop(tv){tv.target=0;tvToken++;try{tvVid.pause()}catch(e){}tvVid.removeAttribute('src');try{tvVid.load()}catch(e){}tvVid.onplaying=tvVid.onloadedmetadata=null}
+function tvStop(tv){tv.target=0;tvToken++;if(TV_KEEP){const e=TVP.get(tv);if(e)try{e.v.pause()}catch(_){}return}
+  try{tvVid.pause()}catch(e){}tvVid.removeAttribute('src');try{tvVid.load()}catch(e){}tvVid.onplaying=tvVid.onloadedmetadata=null}
 function updateTV(time,dt){
   const x=curPos.x,z=curPos.z,ax=Math.abs(x),sd=x<0?-1:1;
   const cur=(mode!=='play'&&ax>CW/2&&z>BACK&&z<LZ0)?tvs.find(t=>t.room.s===sd&&z>=t.room.z0&&z<=t.room.z1)||null:null;

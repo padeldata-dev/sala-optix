@@ -167,7 +167,7 @@ function setupEnv(){
         m.envMapIntensity=m.metalness>.5?1.25:m.roughness<.4?.55:.16;m.needsUpdate=true})});
   }catch(e){}
 }
-let started=false;const start=()=>{if(started)return;started=true;loadTB();worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}setupLightPool();warmShaders();requestAnimationFrame(frame);setTimeout(runLazy,2500);setTimeout(presConnect,1500)};
+let started=false;const start=()=>{if(started)return;started=true;loadTB();worldUVs();setupEnv();if(Q==='baja'){liteMaps(true);prScale=.8;applyPR()}setupLightPool();warmShaders();requestAnimationFrame(frame);tvPrep();setTimeout(runLazy,2500);setTimeout(presConnect,1500)};
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
   STILLS.forEach(st=>{if(!st.fr)return;drawPlaque(st);st.fr.ptex.needsUpdate=true});neonSigns.forEach(fn=>fn());
   start()});
