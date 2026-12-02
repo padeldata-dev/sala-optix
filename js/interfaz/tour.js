@@ -29,8 +29,9 @@ function tourShots(){const R=t=>Rf(t),bz=zl=>HZ1+LZ1+CL2-zl,fl=z=>floorAt(z),mk=
   {d:6,zone:'base',p:[lb(LAB.x+2.6,1.9,LAB.z+2.4),lb(LAB.x+1.5,1.55,LAB.z+1.6)],l:[lb(LAB.x,1.7,LAB.z),lb(LAB.x,1.6,LAB.z)],k:'Experimento Nº 67',ti:''},
   {d:6,p:[tv3(0,FY+2.0,LZ1-4.5),tv3(0,FY+3.4,LZ1-1.2)],l:[tv3(0,FY+1.7,LZ0),tv3(0,FY+2.2,LZ0)],k:'',ti:'Universo Optix',end:true}]}
 const sstep=x=>x<=0?0:x>=1?1:x*x*x*(x*(x*6-15)+10);
+const TOUR_K=.76;
 function tourStart(){track('tour');if(TOUR.on||mode==='play')return;closeMenu();if(exploreOn)stopExplore();
-  TOUR.shots=tourShots();TOUR.on=true;TOUR.t=0;TOUR.i=-1;TOUR.prevMode=mode;setMode('tour');document.body.classList.add('touring');$('tourUI').hidden=false;
+  TOUR.shots=tourShots().map(s=>(s.d=Math.max(4,s.d*TOUR_K),s));/* tour breve: unos 80 s */TOUR.on=true;TOUR.t=0;TOUR.i=-1;TOUR.prevMode=mode;setMode('tour');document.body.classList.add('touring');$('tourUI').hidden=false;
   requestAnimationFrame(()=>$('tourUI').classList.add('on'));
   MODELS.forEach(m=>{if(!m.state&&gltfL)loadModel(m)});                    /* que todo esté cargado cuando pase la cámara */
   if(!AU.on)setSound(true);tourMusic()}

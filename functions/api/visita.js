@@ -1,7 +1,7 @@
 // Estadísticas de visitas sin cookies: solo se cuentan eventos por día (nada personal).
 // POST {ev} suma uno al contador del día. GET ?key=… (clave de Fran) devuelve los totales.
 const ADMIN_HASH = '7a86805e941f45799d681013a48074bc18cf2b4d11b52a82c2c65550def34a5e';
-const OK = /^(visita|tour|explorar|sala|oficinas|rodaje|sotano|zombis|mapa|cromos|tablon|fotomaton|trailer:[a-z0-9-]{2,40}|fin:[a-z0-9-]{2,40}|room:[a-z]{2,10}|disp:(movil|escritorio)|dur:[a-z0-9-]{2,10}|sale:[a-z-]{2,16}|guia:(inicio|fin|salta)|zmr:[0-9+-]{1,6})$/;
+const OK = /^(visita|tour|explorar|sala|oficinas|rodaje|sotano|zombis|mapa|cromos|tablon|fotomaton|monedero|trailer:[a-z0-9-]{2,40}|fin:[a-z0-9-]{2,40}|room:[a-z]{2,10}|disp:(movil|escritorio)|dur:[a-z0-9-]{2,10}|sale:[a-z-]{2,16}|guia:(inicio|fin|salta)|zmr:[0-9+-]{1,6})$/;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });

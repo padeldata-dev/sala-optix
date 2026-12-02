@@ -21,6 +21,7 @@ function zcUpdate(time){if(time>1.5&&time-ZC.t>4){ZC.t=time;zcScan()}
     else{ROOMS.forEach((r,i)=>hide['room'+i]=(c.z>LZ0+7||!zcRoomSeen(r,c))?1:0);if(c.z>LZ0+1.5)hide.sala=1}}
   let key=ZC.list.length+'';for(const k of['sala','corr','lobby'])key+=hide[k]?1:0;ROOMS.forEach((r,i)=>key+=hide['room'+i]?1:0);if(key===ZC.key)return;ZC.key=key;
   for(const e of ZC.list)e.o.layers.set(hide[e.zone]?31:0)}
+const TEL_LEAD=1.1;/* segundos de telón antes de la cuenta atrás */
 function frame(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05),now=performance.now()/1000,time=clock.elapsedTime;
 
@@ -28,12 +29,14 @@ function frame(){
   let screenDirty=true;
   if(mode==='play'&&film){
     const pt=now-phaseT;
-    if(phase==='count'&&pt>=3)setPhase('film',now);
+    if(phase==='count'&&pt>=3+TEL_LEAD)setPhase('film',now);
     else if(phase==='film'&&(videoEnded||(videoFailed&&pt>4)))setPhase(creditsFor(film).length?'credits':'outro',now);
     else if(phase==='credits'&&pt>=CRED)setPhase('outro',now);
     else if(phase==='outro'&&pt>=FINL)setPhase('ended',now);
     const t=now-phaseT;
-    if(phase==='count'){const n=Math.floor(t);if(n!==lastBeep){lastBeep=n;beep(1000,.09,.12)}lum=drawCountdown(t);target=tmpCol.setRGB(.8,.78,.72)}
+    if(phase==='count'){/* primero se cierra y se abre el telón; la cuenta atrás empieza mientras se abre */
+      if(t<TEL_LEAD){lum=drawBlack()||.03;target=tmpCol.setRGB(.8,.78,.72)}
+      else{const tc=t-TEL_LEAD,n=Math.floor(tc);if(n!==lastBeep){lastBeep=n;beep(1000,.09,.12)}lum=drawCountdown(tc);target=tmpCol.setRGB(.8,.78,.72)}}
     else if(phase==='film'){
       if(videoFailed){lum=drawMsg('No se pudo cargar el tráiler','Prueba de nuevo en unos segundos');target=tmpCol.setRGB(1,1,1)}
       else{
@@ -49,6 +52,7 @@ function frame(){
     else{lum=drawEnded(film,t);target=tmpCol.setRGB(1,.72,.5)}
   }else{if(curPos.z<BACK+1.5||time<1){lum=drawIdle(time)}else{lum=.35;screenDirty=false}target=tmpCol.setRGB(1,.17,.24)}
   const dark=mode==='play'&&phase!=='ended';
+  updateTelon(dt,mode==='play'&&film?(phase==='count'?(now-phaseT<.85?0:1):phase==='ended'?0:1):1);
   if(screenDirty)screenTex.needsUpdate=true;
   lightCol.lerp(target,1-Math.exp(-dt*(phase==='film'?3:6)));
 

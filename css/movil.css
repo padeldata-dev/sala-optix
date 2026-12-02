@@ -25,3 +25,7 @@
   #xhelp{font-size:12.5px;padding:8px 12px}
   #joy{width:90px;height:90px;margin:-45px 0 0 -45px}
 }
+@media (orientation:landscape) and (max-height:520px){
+  .ghost.primary{font-size:14px;padding:10px 16px}
+  .corrMore{margin-top:6px;font-size:12px}
+}

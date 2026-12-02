@@ -9,7 +9,7 @@ let neonWant=true,neonFlickUntil=0,neonLevel=1;
 const corrPose={pos:new V(),look:new V()};
 function setMode(m){mode=m;document.body.classList.toggle('in-corridor',m==='corridor');
   const h=$('hint');h.classList.remove('gone');
-  h.textContent=m==='explore'?'':m==='corridor'?(touch?'':'Desplázate para avanzar'):(touch?'':'Haz clic en un cartel o usa la cartelera')}
+  h.textContent=m==='explore'||m==='play'?'':m==='corridor'?(touch?'':'Desplázate para avanzar'):(touch?'':'Haz clic en un cartel o usa la cartelera')}
 function advance(d){if(!d)return;focus=null;focusSt=null;prog=Math.max(0,Math.min(1,prog+d));document.body.classList.toggle('moved',prog>.04);$('hint').classList.add('gone');if(prog>=1)enterSala()}
 function enterSala(){if(mode!=='corridor')return;closeMenu();focus=null;focusSt=null;prog=1;yawT=pitchT=0;setMode('idle')}
 function backToCorridor(){seatPick=null;POSE.idle.pos.copy(IDLE0.pos);POSE.idle.look.copy(IDLE0.look);if(exploreOn)stopExplore();closeMenu();stopVideo();if(film){padStop(1);projectorOff(false)}film=null;phase=null;document.body.classList.remove('ended');$('nextBtn').hidden=true;FILMS.forEach(o=>o.btn.setAttribute('aria-pressed','false'));document.body.classList.remove('playing');prog=.9;focus=null;focusSt=null;yawT=pitchT=0;setMode('corridor')}

@@ -48,8 +48,9 @@ window.OPTIX_SRC=Promise.all(OPTIX_BLOQUES.map(function(f){return fetch('js/'+f,
 <section class="corr" id="corr">
   <p class="kick">Optix Studio presenta</p>
   <h1>El universo<br>Optix</h1>
-  <p class="lead" id="corrLead">Desplázate para avanzar hasta la sala, explora a tu aire o mira el tour. Los tráileres se eligen dentro de la sala o en la Cartelera.</p>
-  <div class="corrBtns"><button class="ghost" id="corrSound" type="button">♪ Activar música</button><button class="ghost tourBtn" id="tourBtn" type="button">🎬 Tour cinematográfico</button><button class="ghost" id="skipBtn" type="button">Ir directo a la sala</button><button class="ghost" id="exploreBtn2" type="button">Explorar libremente</button><button class="ghost" id="fsBtn" type="button" hidden>⤢ Pantalla completa</button></div>
+  <p class="lead" id="corrLead">Doce tráileres de Optix Studio te esperan en la sala. Entra directamente, recorre el cine a tu aire o déjate llevar por el tour.</p>
+  <div class="corrBtns"><button class="ghost primary" id="skipBtn" type="button">▶ Entrar a la sala</button><button class="ghost" id="exploreBtn2" type="button">Explorar libremente</button><button class="ghost tourBtn" id="tourBtn" type="button">🎬 Tour · 1 min</button><button class="ghost" id="corrSound" type="button" hidden>♪ Activar música</button><button class="ghost" id="fsBtn" type="button" hidden>⤢ Pantalla completa</button></div>
+  <p class="corrMore" id="corrMore">o desplázate para avanzar por el pasillo</p>
 </section>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 
@@ -102,6 +103,11 @@ window.OPTIX_SRC=Promise.all(OPTIX_BLOQUES.map(function(f){return fetch('js/'+f,
   <button type="button" class="tbopen" id="taqCart" style="margin-top:14px"><span aria-hidden="true">🎬</span><span>Ver la cartelera<small>Elige un tráiler para la sala</small></span></button>
 </aside>
 <div class="ghud" id="ghud" role="status" aria-live="polite"><span id="gTxt">🎯 Globos Optix</span><span class="gd" id="gDarts" aria-label="Dardos">➶➶➶</span><span id="gWon">+0 $</span><button type="button" class="go" id="gAgain" hidden>Otra ronda</button><button type="button" id="gExit">Salir</button></div>
+<div class="walletCard" id="walletCard" hidden role="dialog" aria-label="Cómo funciona el monedero">
+  <p><b>💵 Dólares Optix</b>Se ganan en las casetas de feria del vestíbulo, en la tragaperras, encontrando los 6 objetos del pasaporte (+2 $ cada uno y +5 $ al completarlo), sobreviviendo en el sótano y vendiendo cromos repetidos.</p>
+  <p><b>🎟️ Tickets</b>Se cambian por dólares en la taquilla (1 por 3 $ · 3 por 8 $ · 6 por 15 $). La caseta de tiro de la feria también regala uno. Sirven para la tragaperras, los sobres de cromos y el cubo de palomitas.</p>
+  <p class="free">🎬 Los tráileres son siempre gratis.</p>
+</div>
 <button type="button" class="wallet" id="wallet" aria-label="Monedero"><span id="wDs">💵 <b id="wD">0</b></span><span id="wTs">🎟️ <b id="wT">0</b></span></button>
 <div class="gente" id="gente" hidden aria-live="polite"><i></i><b id="genteN">0</b> <span id="genteT">espectadores más en el cine</span></div>
 <aside class="menu tablon" id="zmrank" aria-label="Ranking del sótano">

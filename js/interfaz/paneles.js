@@ -74,7 +74,9 @@ $('cbig').addEventListener('pointermove',e=>{if(!$('cbig').classList.contains('i
 $('cbig').addEventListener('pointerleave',()=>$('cbigW').style.transform='')
 /* ---------- Taquilla ---------- */
 $('taqClose').addEventListener('click',closeMenu);$('taqCart').addEventListener('click',()=>openMenu('menu'));
-$('wallet').addEventListener('click',()=>toast('💵 Gana dólares en las casetas de feria · 🎟️ los tickets se cambian en la taquilla'));
+/* monedero: al pulsarlo se abre una ficha que explica dólares y tickets */
+$('wallet').addEventListener('click',e=>{e.stopPropagation();const c=$('walletCard');c.hidden=!c.hidden;if(!c.hidden)track('monedero')});
+addEventListener('pointerdown',e=>{const c=$('walletCard');if(!c.hidden&&!c.contains(e.target)&&!$('wallet').contains(e.target))c.hidden=true});
 document.querySelectorAll('.taqbuy button').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n,c=+b.dataset.c;
   if(wallet.d<c){$('taqMsg').className='tbmsg err';$('taqMsg').textContent='No tienes dólares suficientes. Gánalos en Globos Optix.';return}
   wallet.d-=c;wallet.t+=n;saveWallet('t');$('taqMsg').className='tbmsg';$('taqMsg').textContent=`¡Hecho! +${n} ticket${n>1?'s':''} 🎟️`;SFX.ticket(n);

@@ -13,7 +13,7 @@ FILMS.forEach(f=>{
   f.btn=b;cart.appendChild(b);
 });
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touchdev');
-if(touch)$('corrLead').textContent='Desliza hacia arriba para avanzar hasta la sala, explora a tu aire o mira el tour. Los tráileres se eligen dentro de la sala o en la Cartelera.';
+if(touch)$('corrMore').textContent='o desliza hacia arriba para avanzar por el pasillo';
 let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(!menuOpen&&typeof SFX!=='undefined')SFX.ui(true);if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');

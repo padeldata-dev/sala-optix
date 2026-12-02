@@ -41,6 +41,22 @@ const wash=new THREE.PointLight(0xff3344,.5,14,2);wash.position.set(0,1.6,FRONT+
 const curtainSpots=[];
 for(const s of[-1,1]){const L=new THREE.SpotLight(0xff3a48,1.2,12,.5,.8,1.4);L.position.set(s*(SW/2-1.0),.2,FRONT+3.4);L.target.position.set(s*(SW/2+1.6),5.5,FRONT+.5);scene.add(L,L.target);curtainSpots.push(L)}
 
+/* Telón de proyección: dos paños de terciopelo delante de la pantalla. Al empezar una sesión se cierran,
+   se apagan las luces y se abren despacio dejando ver la cuenta atrás; al terminar se vuelven a cerrar. */
+const TELON={o:1,want:1,moving:0,panels:[]};
+{const pw=SW/2+.45,ph=SH+1.1,top=SY+SH/2+.55;
+  const mat=new THREE.MeshStandardMaterial({color:0x7a0d18,map:velvetTex,roughness:.82,side:THREE.DoubleSide}),
+    fringeM=new THREE.MeshStandardMaterial({color:0xc8963a,roughness:.4,metalness:.7,emissive:0x3a2408,side:THREE.DoubleSide});/* flecos dorados abajo */
+  for(const s of[-1,1]){const g=new THREE.PlaneGeometry(pw,ph,48,1);g.translate(-s*pw/2,0,0);/* borde exterior en x=0 */
+    const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i);P.setZ(i,Math.sin(x/pw*9*Math.PI*2)*.09)}g.computeVertexNormals();
+    const m=new THREE.Mesh(g,mat);m.position.set(s*(SW/2+.45),top-ph/2,SZ+.42);
+    const fr=new THREE.Mesh(new THREE.PlaneGeometry(pw,.14).translate(-s*pw/2,0,.1),fringeM);fr.position.y=-ph/2+.07;m.add(fr);m.visible=false;scene.add(m);TELON.panels.push(m)}}
+function updateTelon(dt,want){
+  if(want!==TELON.want){TELON.want=want;if(AU.on)noiseHit(want?420:560,'lowpass',want?1.6:.8,.22,want?160:240)}
+  const sp=want>TELON.o?1/1.7:1/.8;TELON.o+=Math.sign(want-TELON.o)*Math.min(Math.abs(want-TELON.o),dt*sp);
+  const e=TELON.o*TELON.o*(3-2*TELON.o),k=1-e*.9;/* abierto: cada paño queda recogido a un 10 % en su lado */
+  TELON.panels.forEach(m=>{m.visible=TELON.o<.995;m.scale.set(k,1,1+e*1.6)})}
+
 /* Proyector: cabina, haz y polvo */
 const booth=plane(1.4,.5,new THREE.MeshBasicMaterial({color:0xfff1d6,toneMapped:false}));booth.rotation.y=Math.PI;booth.position.set(0,6.8,BACK-.01);scene.add(booth);
 const A=new THREE.Vector3(0,6.8,BACK-.15);
