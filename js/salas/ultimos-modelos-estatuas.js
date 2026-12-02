@@ -1,15 +1,6 @@
 /* Salas temáticas: barra de la feria, fotos de Manolita, animación de salas y estatuas/premios de mármol. */
 /* ---- últimos modelos de Fran: altar de la capilla, barra de la feria, set del making of y máquina de mejora ---- */
 const dropRec=rec=>{if(!rec)return;rec.o.when=()=>false;if(rec.g)rec.g.visible=false};
-/* altar de la capilla: se queda el propio de la web (el GLB 'altar-optix' no convencía) */
-RM('feria','barra-feria-optix',3.0,6.95,{ry:Math.PI,h:2.4,onload:g=>{glbFixN(g);const r=Rf('feria');(r.oldBar||[]).forEach(o=>o.visible=false);
-  g.traverse(o=>{if(!o.isMesh)return;if(o.name==='barra_apoyapies'){o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.geometry.rotateY(Math.PI/2);o.geometry.translate(0,c.y,.5)}
-    if(/Luz_calida/.test(o.material.name)){o.material.emissive=o.material.color.clone();o.material.emissiveIntensity=1.6;o.material.toneMapped=false}});
-  glbMerge(g,null);if(FERIA_LANT){FERIA_LANT.o.x=r.s*(CW/2+4.05);if(FERIA_LANT.g)FERIA_LANT.g.position.x=FERIA_LANT.o.x}r.blocks.push([1.7,4.3,6.35,7.5])}});
-/* sala de Manolita: dos fotos sobre la barra */
-{const r=ROOMS.find(q=>q.theme==='feria'),s=r.s,X=u=>s*(CW/2+u),Z=v=>r.z0+v;
-  wallPhoto({x:X(1.75),y:FY+2.55,z:Z(ROOM_LEN-.04),ry:Math.PI,name:'ma-flamenca',h:.8,cap:'💃 Manolita de Cádiz, de flamenca',label:'ver la foto de Manolita'});
-  wallPhoto({x:X(4.25),y:FY+2.55,z:Z(ROOM_LEN-.04),ry:Math.PI,name:'ma-mesa',h:.8,cap:'🍷 Manolita, en plena tertulia',label:'ver la foto de Manolita'})}
 function updateRooms(t){const x=curPos.x,z=curPos.z,inR=Math.abs(x)>CW/2,sd=x<0?-1:1;
   /* sólo se animan la sala en la que estás o las que tienes cerca desde el pasillo */
   roomFX.forEach(e=>{const r=e.r;if(r&&!(inR?(sd===r.s&&z>=r.z0-.5&&z<=r.z1+.5):(z>r.z0-9&&z<r.z1+9)))return;e.fn(t)})}
@@ -17,7 +8,8 @@ function updateRooms(t){const x=curPos.x,z=curPos.z,inR=Math.abs(x)>CW/2,sd=x<0?
 /* Premios Optix: trofeos dorados con la cabeza de alambre del logo sobre un pedestal de mármol */
 const TROPHIES={triangulo:['Mejor tráiler','El Triángulo Azul','2025'],agente:['Mejor saga','Anatolli','2020 · 2023'],pool:['Premio del público','Comitiva Real','2018'],
   ofL:['Mejor cortometraje','Paramnesia','2025'],ofR:['Mejor teaser','Manolita en Feria','2025']};
-let stMats=null;const TROPHY_HEADS=[];
+let stMats=null;
+const TROPHY_HEADS=[];
 function statue(kind,o){const A=TROPHIES[o.award||kind],par=o.parent||scene,H=o.ph||1.0;
   if(!stMats){const vein=canvasTex(256,(x,w)=>{x.fillStyle='#17171b';x.fillRect(0,0,w,w);for(let i=0;i<14;i++){x.strokeStyle=`rgba(${150+Math.random()*60|0},${150+Math.random()*60|0},${170+Math.random()*60|0},${.08+Math.random()*.16})`;x.lineWidth=.6+Math.random()*1.6;x.beginPath();let px=Math.random()*w,py=0;x.moveTo(px,py);while(py<w){px+=(Math.random()-.5)*30;py+=10+Math.random()*16;x.lineTo(px,py)}x.stroke()}});
     stMats={stone:new THREE.MeshStandardMaterial({map:vein,roughness:.28,metalness:.05}),gold:new THREE.MeshStandardMaterial({color:0xe0b54a,roughness:.22,metalness:1,emissive:0x2a1a00,envMapIntensity:1.4}),
@@ -44,4 +36,3 @@ function statue(kind,o){const A=TROPHIES[o.award||kind],par=o.parent||scene,H=o.
 function updateTrophies(t){for(const h of TROPHY_HEADS)h.rotation.y=t*.6}
 statue('triangulo',{x:-3.15,y:FY,z:LZ0+.55,look:[0,LZ0+7],ph:1.1,id:'lobby',near:30});
 statue('agente',{x:3.15,y:FY,z:LZ0+.55,look:[0,LZ0+7],ph:1.1,id:'lobby',near:30});
-{const r=Rf('pool'),s=r.s,X=u=>s*(CW/2+u);statue('triangulo',{award:'pool',x:X(.6),y:FY,z:r.z0+.6,look:[X(3),r.z0+3.75],ph:.9,pw:.5,id:'poolA',near:14});r.blocks.push([.25,.95,.25,.95])}

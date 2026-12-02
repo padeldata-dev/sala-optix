@@ -2,7 +2,7 @@
 /* ---------- Televisores de tubo: uno por sala, sin sonido, con un tráiler al azar de su saga ---------- */
 const tvVid=document.createElement('video');tvVid.muted=true;tvVid.defaultMuted=true;tvVid.loop=true;tvVid.playsInline=true;tvVid.setAttribute('playsinline','');tvVid.setAttribute('muted','');tvVid.preload='none';tvVid.crossOrigin='anonymous';
 const tvTex=new THREE.VideoTexture(tvVid);tvTex.minFilter=THREE.LinearFilter;tvTex.magFilter=THREE.LinearFilter;
-const TV_POS={para:{u:1.0,v:6.6},pool:{u:.95,v:6.55},bunker:{u:4.5,v:.9,y:.8,noStand:true},chapel:{u:5.3,v:1.0},street:{u:1.0,v:6.6},crime:{u:1.0,v:6.6},feria:{u:2.6,v:6.85,y:1.13,noStand:true}};
+const TV_POS=Object.fromEntries(FICHAS.filter(f=>f.tele).map(f=>[f.tema,f.tele]));
 const CRT_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 const CRT_FS=`uniform sampler2D map;uniform float uOn,uTime,uVid,uLin;varying vec2 vUv;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -51,8 +51,7 @@ ROOMS.forEach(r=>{const P=TV_POS[r.theme];if(!P)return;const s=r.s;
 });
 /* ---- objetos escondidos: uno por sala; sellan el pasaporte ---- */
 const PASS_K='optix-pasaporte';let pass={};try{pass=JSON.parse(localStorage.getItem(PASS_K)||'{}')||{}}catch(e){pass={}}
-const FINDS={pool:{u:5.35,v:3.75,name:'el patito de goma',what:'Patito de goma'},bunker:{u:3.1,v:6.95,name:'la chapa del soldado',what:'Chapa militar'},chapel:{u:5.45,v:6.85,name:'el rosario',what:'Rosario'},
-  street:{u:3.2,v:.55,name:'la estaca',what:'Estaca'},crime:{u:5.4,v:6.85,name:'la placa de policía',what:'Placa'},feria:{u:.6,v:.6,name:'el abanico',what:'Abanico'}};
+const FINDS=Object.fromEntries(FICHAS.filter(f=>f.objeto).map(f=>[f.tema,f.objeto]));
 const finds=[];const sparkT=glowTex;
 ROOMS.forEach(r=>{const F=FINDS[r.theme];if(!F)return;const s=r.s;const g=new THREE.Group();g.position.set(s*(CW/2+F.u),FY,r.z0+F.v);scene.add(g);
   const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45},o));let hit;

@@ -10,15 +10,8 @@ const cf=plane(CW,CL,runnerMat);cf.rotation.x=-Math.PI/2;cf.position.set(0,FY,BA
 const cc=plane(CW,CL,blackMat);cc.rotation.x=Math.PI/2;cc.position.set(0,FY+CH,BACK+CL/2);scene.add(cc);
 /* ---------- Salas temáticas: tres a cada lado del pasillo ---------- */
 const ROOM_D=6,ROOM_LEN=7.5,DOOR_W=2.6,DOOR_H=3.0,DOOR_V0=(ROOM_LEN-DOOR_W)/2,DOOR_V1=DOOR_V0+DOOR_W;
-const ROOMS=[
-  {s:-1,z0:BACK+.5,saga:'Paramnesia',theme:'para',neon:'#5ab4ff',glow:'rgba(90,170,255,.6)'},
-  {s:-1,z0:BACK+24.5,saga:'Comitiva Real',theme:'pool',neon:'#ff4fd8',glow:'rgba(255,80,220,.6)'},
-  {s:1,z0:BACK+24.5,saga:'Anatolli',theme:'bunker',neon:'#ff3a2a',glow:'rgba(255,60,40,.6)'},
-  {s:-1,z0:BACK+16.5,saga:'Eucaristía Fatal',theme:'chapel',neon:'#ffb347',glow:'rgba(255,170,70,.55)'},
-  {s:1,z0:BACK+16.5,saga:'Hermanos Hellsing',theme:'street',neon:'#b46bff',glow:'rgba(170,100,255,.6)'},
-  {s:-1,z0:BACK+8.5,saga:'El Triángulo Azul',theme:'crime',neon:'#3d8bff',glow:'rgba(60,130,255,.6)'},
-  {s:1,z0:BACK+8.5,saga:'Manolita en Feria',theme:'feria',neon:'#ffd23a',glow:'rgba(255,200,40,.55)'},
-];
+/* las salas temáticas salen de sus fichas (js/salas/fichas/); puesto 0 = junto a la sala de cine … 3 = junto al vestíbulo */
+const ROOMS=FICHAS.map(f=>({s:f.sala.lado,z0:BACK+.5+8*f.sala.puesto,saga:f.sala.saga,theme:f.tema,neon:f.sala.neon,glow:f.sala.glow}));
 ROOMS.forEach(r=>{r.z1=r.z0+ROOM_LEN;r.dz0=r.z0+DOOR_V0;r.dz1=r.z0+DOOR_V1;r.dzc=r.z0+ROOM_LEN/2});
 const SOON_DOOR={s:1,z0:BACK+.5};SOON_DOOR.dz0=SOON_DOOR.z0+DOOR_V0;SOON_DOOR.dz1=SOON_DOOR.z0+DOOR_V1;SOON_DOOR.dzc=SOON_DOOR.z0+ROOM_LEN/2;
 const roomAt=(sd,z)=>ROOMS.find(r=>r.s===sd&&z>=r.z0-.05&&z<=r.z1+.05);
