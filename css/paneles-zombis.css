@@ -173,3 +173,7 @@ body.touchdev .cbig .cbHint{font-size:13px}
 body.touchdev.zmode #zmAim{display:block;right:36px;bottom:258px;width:64px;height:64px}
 #zmAim.on{background:rgba(200,30,30,.7);border-color:#fff}
 body.zmode.ads #cross{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#ff2a2a;box-shadow:0 0 6px #ff2a2a;transition:none}
+/* salto y dash en móvil */
+#zmJump,#zmDashB{display:none;position:fixed;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:26px;font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none}
+body.touchdev.zmode #zmJump{display:block;right:120px;bottom:258px;width:60px;height:60px}
+body.touchdev.zmode #zmDashB{display:block;right:200px;bottom:236px;width:56px;height:56px}

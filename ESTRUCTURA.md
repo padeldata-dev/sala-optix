@@ -105,7 +105,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | telón y secuencia de proyección | `js/cine/pantalla-proyector.js`, `js/nucleo/bucle.js` |
 | bienvenida y monedero | `index.html`, `js/interfaz/paneles.js` |
 | sótano (compuerta, escalera, esqueleto) | `js/sotano-zombis/sotano.js` |
-| zombis, rondas, tipos, jefe, zonas de impacto (cabeza, cuerpo, piernas), los que te siguen al vestíbulo (`ZM.sube`, máx. 3) y apuntar con la mira (`ZM.ads`) | `js/sotano-zombis/zombis.js` |
+| zombis, rondas, tipos, jefe, zonas de impacto (cabeza, cuerpo, piernas), los que te siguen al vestíbulo y al pasillo (`ZM.sube`, máx. 3), pausa fuera de esas zonas, apuntar con la mira (`ZM.ads`), humo del rayo (`HUMO`) | `js/sotano-zombis/zombis.js` |
 | sangre, desmembramientos de brazos, cabeza y piernas (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
 | zombis especiales: personajes de los vídeos (Anatolli, Manolita, la pitonisa, el cura, el policía), su disfraz, habilidad y desde qué ronda salen. Para añadir uno: una entrada en `PERSONAJES` y su función de disfraz | `js/sotano-zombis/personajes.js` |
 | piezas fijas del sótano fusionadas para rendir más (`userData.fusion=1`) | `js/sotano-zombis/fusion.js` |
@@ -118,6 +118,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | tour guiado (planos) | `js/interfaz/tour.js` |
 | guía de inicio | `js/interfaz/guia.js` |
 | ocultar por zonas y bucle de dibujo | `js/nucleo/bucle.js` |
+| moverse en modo explorar, salto y dash de la partida de zombis (`zmSalto`, `zmDash`) | `js/interfaz/interaccion.js` |
 
 ## Probar en local
 

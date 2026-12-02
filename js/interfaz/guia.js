@@ -26,7 +26,7 @@ function guiaTick(){if(!GUIA.on)return;const wait=!$('rotCard').hidden||BSM.belo
   if(p>=1){$('guia').classList.add('ok');if(AU.on)SFX.tone(880,.12,.04,'triangle',1320);GUIA.okT=performance.now()+(st===3?900:700)}}
 $('guiaSkip').addEventListener('click',()=>guiaEnd(false));$('guiaNext').addEventListener('click',()=>{GUIA.used=true;GUIA.map=true});
 $('guiaAgain').addEventListener('click',e=>{e.preventDefault();mapToggle(false);if(!exploreOn)startExplore();setTimeout(()=>guiaStart(true),300)});
-function startExplore(){track('explorar');
+function startExplore(){track('explorar');try{const ae=document.activeElement;if(ae&&ae!==document.body&&!ae.closest('input,textarea'))ae.blur()}catch(e){}/* que Espacio no vuelva a pulsar el botón */
   closeMenu();if(mode==='play')return;
   exploreOn=true;focus=null;focusSt=null;
   let x=curPos.x,z=curPos.z;

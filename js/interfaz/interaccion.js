@@ -84,7 +84,7 @@ function updateExplore(dtIn){
   const sk=sens*(1-.45*(ZM.ads||0));P.yaw-=ax*sk;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-ay*sk));
   const spd=Math.hypot(P.vx,P.vz);
   const bob=reduceMotion?0:Math.sin(P.bob*2)*.03*Math.min(1,spd/2.5);
-  camera.position.set(P.x,P.y+1.62+bob,P.z);camera.rotation.order='YXZ';camera.rotation.set(P.pitch,P.yaw,0);
+  camera.position.set(P.x,P.y+(P.jy||0)+1.62+bob,P.z);camera.rotation.order='YXZ';camera.rotation.set(P.pitch,P.yaw,0);
   curPos.copy(camera.position);camera.getWorldDirection(tmpV);curLook.copy(curPos).addScaledVector(tmpV,8);
   if(++aimTick%3===0)aim();
 }
@@ -96,12 +96,15 @@ function stepExplore(dt){
   const sp=((keys.ShiftLeft||keys.ShiftRight)&&!ZM.ads?4.6:2.5)*(1-.45*(ZM.ads||0));/* apuntando se anda más despacio */
   const fX=-Math.sin(P.yaw),fZ=-Math.cos(P.yaw),rX=Math.cos(P.yaw),rZ=-Math.sin(P.yaw);
   const tvx=(fX*fx+rX*sx_)*sp,tvz=(fZ*fx+rZ*sx_)*sp,a=1-Math.exp(-dt*9);
-  P.vx+=(tvx-P.vx)*a;P.vz+=(tvz-P.vz)*a;
+  if(P.dash&&P.dash.t>0){P.dash.t-=dt;P.vx=P.dash.vx;P.vz=P.dash.vz}else{P.vx+=(tvx-P.vx)*a;P.vz+=(tvz-P.vz)*a}
+  P.dashDir=[fX*fx+rX*sx_,fZ*fx+rZ*sx_,fX,fZ];
   const nx=P.x+P.vx*dt;if(canStand(nx,P.z))P.x=nx;else P.vx*=.3;
   const nz=P.z+P.vz*dt;if(canStand(P.x,nz))P.z=nz;else P.vz*=.3;
   basementStep();
   P.y+=((BSM.below?stairY(P.x,P.z):floorAt(P.z))-P.y)*(1-Math.exp(-dt*10));
   P.bob+=dt*Math.hypot(P.vx,P.vz)*2.4;
+  /* salto (solo en la partida de zombis) */
+  if(P.jv||P.jy>0){P.jv-=13*dt;P.jy=(P.jy||0)+P.jv*dt;if(P.jy<=0){P.jy=0;if(P.jv<-2&&AU.on){noiseHit(150,'lowpass',.14,.4);noiseHit(900,'bandpass',.05,.12)}P.jv=0}}
 }
 if(/[?&]debug\b/.test(location.search))window.__sala={K:{MX,MZ,MD,BW,BMID,CX1,CZ0,BZ0,LX0,LX1,DZL},get ZC(){return ZC},tourShots,TOUR,tourStart,zmSpawn,zType,LAB,ROOMS,zmHurt,zmGive,ARS,gun,gunModels,RL,BZONES,ZDOORS,window_zmSpawn:()=>zmSpawn(),get hasPop(){return hasPop},dropPop,vendBuy,wallet,zmSwap,get POPS(){return POPS},WEAPONS,STATIONS,zmBuy,zmSetWeapon,zBox,get bsStore(){return bsStore},bsLocal,TOUR,tourStart,tourStop,ZM,zmStart,zmFire,zmReload,ZDOORS,get zmCount(){return ZM.zs.length},ofG,enterOffice,exitOffice,get ofIn(){return ofIn},OX,OZ,cups,BSM,P,walkable,canStand,floorAt,ROOMS,frames,renderer,focusOn,camera,doAction,held,LZ0,finds,cans,caps,GRU,HOLD,balloons,gameThrow,get wallet(){return wallet},get grade(){return grade},scene,AU,RA,get mode(){return mode},get PRES(){return PRES},get MODELS(){return MODELS},updateModels:()=>updateModels(),get mdlTick(){return mdlTick},get mkIn(){return mkIn}};
 const MOVE_KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
@@ -111,6 +114,8 @@ addEventListener('keydown',e=>{
   if(exploreOn&&mode==='play'&&MOVE_KEYS.includes(e.code)){exitSala();return}   /* levantarse de la butaca */
   if(mode!=='explore')return;
   if(MOVE_KEYS.includes(e.code)||e.code==='Space')e.preventDefault();
+  if(e.code==='Space'&&!e.repeat)zmSalto();
+  if(e.code==='KeyC'&&!e.repeat)zmDash();
   if(e.code==='KeyR'&&ZM.armed)zmReload();
   if(e.code==='KeyE'&&ZM.armed)zmBuy();
   if(e.code==='KeyG')dropPop();
@@ -145,3 +150,11 @@ document.addEventListener('mousedown',e=>{if(e.button===2&&mode==='explore'&&ZM.
 document.addEventListener('mouseup',e=>{if(e.button===2)ZM.adsWant=false});
 addEventListener('blur',()=>{ZM.adsWant=false});
 {const b=$('zmAim');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ZM.adsWant=!ZM.adsWant;b.classList.toggle('on',ZM.adsWant)})}
+
+/* salto y dash: solo cuando ha empezado la partida de zombis. El dash es un acelerón corto (te hace intocable un instante) */
+function zmAgil(){return ZM.state==='on'&&!ZM.pausa&&mode==='explore'&&exploreOn}
+function zmSalto(){if(!zmAgil()||(P.jy||0)>0)return;P.jv=4.4;P.jy=.001;if(AU.on){noiseHit(420,'lowpass',.12,.22);noiseHit(1600,'bandpass',.06,.08)}}
+function zmDash(){if(!zmAgil())return;const t=performance.now();if(t-(ZM.dashT||0)<1100)return;ZM.dashT=t;
+  const d=P.dashDir||[0,0,-Math.sin(P.yaw),-Math.cos(P.yaw)];let dx=d[0],dz=d[1],l=Math.hypot(dx,dz);if(l<.1){dx=d[2];dz=d[3];l=1}
+  P.dash={t:.2,vx:dx/l*10,vz:dz/l*10};ZM.dashFx=1;if(AU.on){noiseHit(380,'bandpass',.3,.32,2200);noiseHit(120,'lowpass',.15,.2)}}
+{const j=$('zmJump'),d=$('zmDashB');if(j)j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();zmSalto()});if(d)d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();zmDash()})}

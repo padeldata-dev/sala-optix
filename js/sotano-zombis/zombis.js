@@ -5,11 +5,14 @@ const ZM={state:'idle',t:0,round:0,pts:0,left:0,spawnT:0,pauseT:0,armed:false,ma
 try{ZM.best=+localStorage.getItem('optix-zm-best')||0}catch(e){}
 const ZM_MAG=8,ZM_DELAY=35;
 const bsLocal=(x,z)=>[-x,HZ1+LZ1+CL2-z];                    /* sótano local → mundo (es su propia inversa) */
-function zWalk(x,z){if(z<LZ0+.6)return false;if(z>LZ1-.05)return baseWalk(x,z);const b=BSM.below;BSM.below=false;const r=walkable(x,z);BSM.below=b;return r}
+function zWalk(x,z){if(z<LZ0+.2){/* el pasillo: solo por el centro, sin meterse en las salas */return z>BACK+.6&&Math.abs(x)<CW/2-.35}if(z>LZ1-.05)return baseWalk(x,z);const b=BSM.below;BSM.below=false;const r=walkable(x,z);BSM.below=b;return r}
 function zFloor(x,z){return z>LZ1?stairY(x,z):FY}
 /* zonas: sótano, escalera/túnel o vestíbulo; para cambiar de zona se pasa por la escalera */
 function zZone(x,z){if(z<LZ1-.05)return'lobby';return bsLocal(x,z)[1]>STZ0-.3?'stairs':'base'}
-function zTarget(z){const pz=BSM.below?zZone(P.x,P.z):'lobby',zz=zZone(z.x,z.z);if(pz===zz)return[P.x,P.z];
+function zTarget(z){const pz=BSM.below?zZone(P.x,P.z):'lobby',zz=zZone(z.x,z.z);
+  /* si estás en el pasillo, primero van a la entrada del pasillo y luego a por ti */
+  if(pz==='lobby'&&zz==='lobby'&&P.z<LZ0+.2&&z.z>LZ0+.2&&Math.abs(z.x)>CW/2-.6)return[Math.max(-.6,Math.min(.6,z.x*.1)),LZ0-.4];
+  if(pz===zz)return[P.x,P.z];
   /* si subes al vestíbulo solo te siguen unos pocos (ZM.sube); el resto se queda rondando al pie de la escalera */
   if(pz==='lobby'&&ZM.sube&&!ZM.sube.has(z)&&zz!=='lobby')return bsLocal(z.side*1.8,STZ0-1.8);
   if(zz==='base'){const b=bsLocal(0,STZ0+.5);return b}
@@ -188,7 +191,7 @@ function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
 function zmStart(){track('zombis');goreClear();arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.ammo={};ZM.wpn=null;ZM.pausa=false;ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
-  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
+  zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma · '+K('Espacio')+' saltar · '+K('C')+' dash',9);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;if(ZM.round%10===0){ZM.bossDue=true;ZM.left++}
   setTimeout(()=>{if(ZM.state!=='on')return;zmChord([55,82.4,110],2.6,.12);$('zmRound').classList.remove('flip');void $('zmRound').offsetWidth;$('zmRound').classList.add('flip');zmHud()},Math.max(0,delay-1.2)*1000)}
@@ -226,7 +229,7 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.pausa||ZM.draw>0)return;
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
   hitBy.forEach((e,z)=>{const PJ=PERSONAJES[z.type];if(PJ&&PJ.esquiva&&z.hp-e.d>0&&Math.random()<PJ.esquiva){e.d=0;toast('🔮 ¡Lo vio venir!',1200)}z.hp-=e.d;goreHit(z,e,W,z.hp<=0);z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
-    if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(PERSONAJES[z.type])toast(PERSONAJES[z.type].cae);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
+    if(z.hp<=0){z.state='dead';z.st=0;if(W.ray){z.humo=true;zHumoMuerte(z)}z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(PERSONAJES[z.type])toast(PERSONAJES[z.type].cae);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
   if(ZM.mag===0)setTimeout(()=>{if(zmAmmo(ZM.wpn).res>0)zmReload();else zmSinBalas()},250);zmHud()}
 function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;if(zmAmmo(ZM.wpn).res<=0){zmClick(1800);zmSinBalas();return}ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */
@@ -235,7 +238,7 @@ const zBlood=[];
 function zmBlood(p,head){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:zBloodT,color:0xb01010,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.setScalar(head?.35:.25);scene.add(s);zBlood.push({o:s,t:.35,spr:true});
   const ds=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({map:zBloodT,color:0x6a0808,transparent:true,depthWrite:false,opacity:.85}));ds.rotation.set(-Math.PI/2,0,Math.random()*6);
   ds.position.set(p.x+(Math.random()-.5)*.3,BASE_Y+.012+Math.random()*.003,p.z+(Math.random()-.5)*.3);ds.scale.setScalar(.6+Math.random()*.7);scene.add(ds);zBlood.push({o:ds,t:25});if(zBlood.length>60){const b=zBlood.shift();scene.remove(b.o)}}
-function zmHurt(n){ZM.hp-=n;ZM.hurtT=0;P.yaw+=(Math.random()-.5)*.08;P.pitch+=.03;if(AU.on){noiseHit(180,'lowpass',.3,.9,60);noiseHit(900,'bandpass',.12,.3)}if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
+function zmHurt(n){if((P.dash&&P.dash.t>0)||(P.jy||0)>.45)return;/* en pleno dash o en lo alto del salto, el golpe no llega */ZM.hp-=n;ZM.hurtT=0;P.yaw+=(Math.random()-.5)*.08;P.pitch+=.03;if(AU.on){noiseHit(180,'lowpass',.3,.9,60);noiseHit(900,'bandpass',.12,.3)}if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
   if(ZM.hp<=0)zmEnd('dead')}
 function updateZombies(t,dt){
   updateLab(t,dt);updateZones(t,dt);
@@ -244,16 +247,16 @@ function updateZombies(t,dt){
   zmRedL.intensity=(ZM.state==='on'&&BSM.below)?(.9+.9*Math.max(0,Math.sin(t*3.2))):0;
   ZDOORS.forEach(d=>{d.open+=(d.want-d.open)*(1-Math.exp(-dt*(d.want?5:2)));d.shake=Math.max(0,d.shake-dt);d.hinge.rotation.y=-d.open*1.55+(d.shake>0?Math.sin(t*55)*.035*Math.min(1,d.shake*2):0);d.glow.material.opacity=d.open*.5});
   if(ZM.flash>0){ZM.flash-=dt;const v=ZM.flash>0;gun.userData.flash.visible=v;zmFlashL.intensity=v?2.2:0;if(v)camera.localToWorld(zmFlashL.position.set(.16,-.1,-.6))}else{gun.userData.flash.visible=false;zmFlashL.intensity=0}
-  updateGore(dt);
+  updateGore(dt);updateHumo(dt);
   for(let i=zBlood.length-1;i>=0;i--){const b=zBlood[i];b.t-=dt;if(b.spr){b.o.scale.multiplyScalar(1+dt*2);b.o.material.opacity=Math.max(0,b.t/.35)}else if(b.t<3)b.o.material.opacity=.85*Math.max(0,b.t/3);if(b.t<=0){scene.remove(b.o);zBlood.splice(i,1)}}
   if(ZM.msgT>0){ZM.msgT-=dt;if(ZM.msgT<=0)$('zmMsg').classList.remove('on')}
   if(ZM.state==='dead'){ZM.deadT-=dt;$('zmHurt').style.opacity=Math.min(1,.6+(3.2-ZM.deadT)*.3);if(ZM.deadT<=0){ZM.state='idle';$('zmHud').hidden=true;$('zmHurt').style.opacity=0;
       P.x=0;P.z=LZ1-1.4;P.y=FY;P.yaw=0;P.pitch=0;P.vx=P.vz=0;BSM.below=false;basementMood(false);toast('😵 Despiertas en el vestíbulo… ¿Ha sido una pesadilla?');if(ZM.result)setTimeout(()=>zmRankOpen(ZM.result),1600)}return}
-  /* la partida solo acaba si te matan: si te vas más allá del vestíbulo (pasillo, salas, cine, oficinas…) se queda en pausa
+  /* la partida solo acaba si te matan: sigue en el sótano, el vestíbulo y el pasillo; si entras en una sala, el cine, las oficinas… se queda en pausa
      y sigue donde la dejaste al volver; mientras tanto no salen zombis ni se ve el arma */
-  if(ZM.state==='on'){const fuera=mode!=='explore'||!exploreOn||ofIn||mkIn||(!BSM.below&&(P.z<LZ0+.3||Math.abs(P.x)>LW/2));
+  if(ZM.state==='on'){const fuera=mode!=='explore'||!exploreOn||ofIn||mkIn||(!BSM.below&&(P.z<BACK+.3||Math.abs(P.x)>(P.z<LZ0?CW/2:LW/2)));
     if(fuera!==!!ZM.pausa){ZM.pausa=fuera;gun.visible=!fuera;document.body.classList.toggle('zmode',!fuera);$('zmHud').hidden=fuera;ZM.trig=false;ZM.adsWant=false;
-      toast(fuera?'⏸ Partida de zombis en pausa: vuelve al vestíbulo o al sótano para seguir':'▶ ¡Sigue la partida! Ronda '+ZM.round)}
+      toast(fuera?'⏸ Partida de zombis en pausa: vuelve al pasillo, al vestíbulo o al sótano para seguir':'▶ ¡Sigue la partida! Ronda '+ZM.round)}
     if(fuera)return}
   if(!act)return;
   /* la cuenta atrás: un minuto en el sótano */
@@ -274,7 +277,7 @@ function updateZombies(t,dt){
   const A=rlAnim(ZM.reload>0?1-ZM.reload/ZM.reloadDur:-1);
   /* apuntar: el arma sube al centro, se cierra el plano y el retroceso y el balanceo se reducen */
   {const want=ZM.adsWant&&ZM.state==='on'&&ZM.reload<=0&&ZM.draw<=0&&exploreOn&&!menuOpen?1:0;ZM.ads=(ZM.ads||0)+(want-(ZM.ads||0))*(1-Math.exp(-dt*12));if(ZM.ads<.002)ZM.ads=0;
-    const f0=camera.userData.fov0||55,fov=f0*(1-.36*ZM.ads);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}document.body.classList.toggle('ads',ZM.ads>.6)}
+    ZM.dashFx=Math.max(0,(ZM.dashFx||0)-dt*3.5);const f0=camera.userData.fov0||55,fov=f0*(1-.36*ZM.ads)*(1+.1*ZM.dashFx);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}document.body.classList.toggle('ads',ZM.ads>.6)}
   const ad=ZM.ads,hx=.15+bob*.006*mv-A.roll*.03,hy=-.135-ZM.draw*.25-rl*.03+A.lift+Math.abs(bob)*.005*mv,hz=-.34+ZM.kick*.035+rl*.03;
   gun.position.set(hx*(1-ad)+(bob*.0015*mv)*ad,hy*(1-ad)+(-.038+ZM.kick*.006)*ad,hz*(1-ad)+(-.27+ZM.kick*.02)*ad);gun.rotation.set((ZM.kick*.22+A.tilt-ZM.draw*.8)*(1-ad*.6),A.roll*.25*(1-ad),A.roll*(1-ad));
   if(ZM.shake>0){ZM.shake=Math.max(0,ZM.shake-dt);P.yaw+=(Math.random()-.5)*ZM.shake*.02;P.pitch+=(Math.random()-.5)*ZM.shake*.015}
@@ -294,10 +297,11 @@ function updateZombies(t,dt){
   else ZM.sube=null;
   for(let i=ZM.zs.length-1;i>=0;i--){const z=ZM.zs[i];z.flinch=Math.max(0,z.flinch-dt*6);
     for(const m of z.mats)m.emissiveIntensity=(m.userData.em0||.1)+z.flinch*.9;if(z.glow)z.glow.material.opacity=.16+.08*Math.sin(t*4);
+    if(z.state==='dead'&&z.humo){z.st+=dt;zHumoPaso(z,dt);if(z.st>1.7){scene.remove(z.root);ZM.zs.splice(i,1)}continue}
     if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);if(z.crawl){z.body.rotation.x=1.3+e*.25;z.body.position.y=-.06*e-(z.st>3?(z.st-3)*.3:0)}else{z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35}
       z.shadow.material.opacity=Math.max(0,1-z.st/3);if(z.st>4.5){scene.remove(z.root);ZM.zs.splice(i,1)}continue}
     const dx=px-z.x,dz=pz-z.z,dist=Math.hypot(dx,dz);
-    let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;if(Math.hypot(tx,tz)<.2)z.state='chase'}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
+    let tx,tz;if(z.state==='enter'){tx=z.inW[0]-z.x;tz=z.inW[1]-z.z;z.enterT=(z.enterT||0)+dt;if(Math.hypot(tx,tz)<.2||(z.enterT>8&&zWalk(z.x,z.z)))z.state='chase';else if(z.enterT>10){z.x=z.inW[0];z.z=z.inW[1];z.state='chase'}}else{const g=zTarget(z);tx=g[0]-z.x;tz=g[1]-z.z}
     const tl=Math.hypot(tx,tz)||1;tx/=tl;tz/=tl;
     if(z.slowT>0)z.slowT-=dt;
     const S=z.S||1;if(z.pushV>0)z.atk=0;if(z.atk>0){z.atk-=dt;z.moving=false;if(!z.atkHit&&z.atk<.45){z.atkHit=true;if(dist<1.3+(S-1)*.6){zmHurt(z.dmg||40);if(S>1.2)ZM.shake=.35}}}
@@ -306,7 +310,7 @@ function updateZombies(t,dt){
     else if(z.pushV>0&&dist>.01){const st=Math.min(z.pushV,dt*6),nx=z.x-dx/dist*st,nz=z.z-dz/dist*st;if(zWalk(nx,nz)){z.x=nx;z.z=nz}z.pushV=Math.max(0,z.pushV-st);z.moving=false}
     else{const base=Math.atan2(tx,tz),step=z.speed*(1-z.flinch*.7)*(z.slowT>0?.45:1)*(z.crawl?.35:z.cojo?.6:1)*dt;let moved=false;
       for(const a of[0,.45,-.45,.9,-.9,1.4,-1.4,2.1,-2.1]){const ang=base+a*z.side,nx=z.x+Math.sin(ang)*step,nz=z.z+Math.cos(ang)*step;
-        if(z.state==='enter'||(zWalk(nx+Math.sin(ang)*.25,nz+Math.cos(ang)*.25)&&zWalk(nx,nz))){let ok=true;
+        if((z.state==='enter'&&zPuerta(z,nx,nz))||(zWalk(nx+Math.sin(ang)*.25,nz+Math.cos(ang)*.25)&&zWalk(nx,nz))){let ok=true;
           for(const o of ZM.zs)if(o!==z&&o.state!=='dead'&&Math.hypot(o.x-nx,o.z-nz)<.5&&Math.hypot(o.x-nx,o.z-nz)<Math.hypot(o.x-z.x,o.z-z.z)){ok=false;break}
           if(ok){z.x=nx;z.z=nz;moved=true;if(a!==0&&Math.random()<.02)z.side=-z.side;break}}}
       z.moving=moved;if(!moved&&Math.random()<.05)z.side=-z.side}
@@ -316,3 +320,20 @@ function updateZombies(t,dt){
     /* no se atraviesan: empujan al jugador */
     if(dist<.6*S&&dist>.001){const wx=z.x,wz=z.z,ax=P.x-wx,az=P.z-wz,al=Math.hypot(ax,az)||1,nx=wx+ax/al*.6*S,nz=wz+az/al*.6*S;if(canStand(nx,nz)){P.x=nx;P.z=nz}}}
 }
+
+/* el Rayo Optix no deja cadáver: el zombi se carboniza con un brillo verde y se deshace en humo */
+const HUMO=(()=>{const t=bsTex(64,(c,w)=>{const g=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.5,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w)});
+  const L=[];for(let i=0;i<(lowTier||touch?28:48);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,color:0x5a5a58,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);L.push({s,t:0,v:new THREE.Vector3(),g:0})}return {L,n:0}})();
+function zHumo(p,n,col,tam){for(let i=0;i<n;i++){const e=HUMO.L[HUMO.n];HUMO.n=(HUMO.n+1)%HUMO.L.length;e.s.position.copy(p).add(new THREE.Vector3((Math.random()-.5)*.5,Math.random()*.6,(Math.random()-.5)*.5));
+  e.v.set((Math.random()-.5)*.4,.5+Math.random()*.7,(Math.random()-.5)*.4);e.t=1.6+Math.random()*.8;e.t0=e.t;e.g=(tam||.5)*(.7+Math.random()*.6);e.s.scale.setScalar(e.g);e.s.material.color.setHex(col||0x5a5a58);e.s.visible=true}}
+function updateHumo(dt){for(const e of HUMO.L){if(!e.s.visible)continue;e.t-=dt;if(e.t<=0){e.s.visible=false;continue}const k=e.t/e.t0;e.s.position.addScaledVector(e.v,dt);e.v.multiplyScalar(1-dt*.6);e.s.scale.setScalar(e.g*(1+(1-k)*2.2));e.s.material.opacity=.7*Math.min(1,k*1.5)*Math.min(1,(1-k)*8)}}
+function zHumoMuerte(z){z.mats.forEach(m=>{m.userData.humo0=m.color.clone()});const p=z.root.position.clone();p.y+=1;zHumo(p,6,0x8dff7a,.35);if(AU.on){noiseHit(700,'bandpass',.9,.35,180);noiseHit(3000,'highpass',.4,.15)}}
+function zHumoPaso(z,dt){const k=Math.min(1,z.st/1.2);
+  /* primero brilla en verde, luego se queda negro y se hunde mientras echa humo */
+  z.mats.forEach(m=>{if(m.userData.humo0)m.color.copy(m.userData.humo0).multiplyScalar(Math.max(0,1-k*1.6));m.emissive.setHex(0x40ff30);m.emissiveIntensity=Math.max(0,.9-k*2)});
+  z.body.scale.set(1+k*.15,Math.max(.02,1-k*.95),1+k*.15);z.body.position.y=0;z.shadow.material.opacity=Math.max(0,1-k);
+  z.hAcc=(z.hAcc||0)+dt;if(z.hAcc>.08&&z.st<1.3){z.hAcc=0;const p=z.root.position.clone();p.y+=.2+(1-k)*1.2;zHumo(p,2,k<.3?0x8aa880:0x8a8a86,.45*z.root.scale.x)}}
+
+/* al entrar por su puerta, el zombi solo puede ir por el hueco de la puerta (una franja estrecha de la salida a la entrada), nunca a través de la pared */
+function zPuerta(z,x,zz){const d=z.door;if(!d)return false;const a=bsLocal(d.out[0],d.out[1]),b=bsLocal(d.in[0],d.in[1]),vx=b[0]-a[0],vz=b[1]-a[1],L2=vx*vx+vz*vz||1;
+  const t=Math.max(0,Math.min(1,((x-a[0])*vx+(zz-a[1])*vz)/L2)),px=a[0]+vx*t,pz=a[1]+vz*t;return Math.hypot(x-px,zz-pz)<.28}

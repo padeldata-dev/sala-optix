@@ -34,6 +34,7 @@ function goreDetach(z,obj,impulso){if(!obj||!obj.parent)return null;obj.updateMa
 function goreStump(z,anchor,t){goreStumps.push({z,a:anchor,t:t||1.2,acc:0})}
 /* cada impacto: e = {d: daño, head, pt: punto, n: perdigones}; W = arma; muere = si este disparo lo ha matado */
 function goreHit(z,e,W,muere){if(!z||!z.L||e.d<=0)return;camera.getWorldDirection(_gv2);const p=e.pt,d=e.d;
+  if(W.ray){zHumo(p,3,0x9dff8a,.22);return}/* el rayo quema: humo en vez de sangre */
   /* chorro: más gotas cuanto más daño; la escopeta a bocajarro lo llena todo */
   goreSpray(p,_gv2,Math.min(60,Math.round(6+d/6)),e.head?3.2:2.4);
   if(Math.random()<.7)goreSplat(p.x+_gv2.x*.4+(Math.random()-.5)*.3,zFloorAt(p.x,p.z),p.z+_gv2.z*.4+(Math.random()-.5)*.3,.35+Math.random()*.4);
