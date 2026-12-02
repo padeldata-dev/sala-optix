@@ -1,0 +1,8 @@
+Modelos de las armas del sótano
+
+- arma-pistola, arma-subfusil, arma-escopeta, arma-carabina, arma-rifle-asalto:
+  "Guns Pack" de Quaternius (quaternius.com). Licencia CC0 (dominio público).
+- arma-rayo: "Sci-Fi Essentials" de Quaternius. Licencia CC0 (dominio público).
+- arma-palomitas: lanzapalomitas de Optix Studio.
+
+Comprimidos con meshopt y texturas WebP para la web.

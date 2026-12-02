@@ -1,8 +1,10 @@
 /* Arsenal Optix v2: modelos GLB de las armas en primera persona y linterna. */
 /* ---- ARSENAL OPTIX v2: modelos GLB de las armas (Fran). Sustituyen a las de cajas manteniendo guante, fogonazo y recarga (cargador, corredera y bombeo son piezas del modelo); si el GLB no carga se quedan las de siempre ---- */
-const ARS={state:0,map:{pistola:'pistola',subfusil:'subfusil',escopeta:'escopeta',tactica:'carabina',rayo:'energia',asalto:'rifle_asalto'},
+const ARS={state:0,map:{pistola:'pistola',subfusil:'subfusil',escopeta:'escopeta',tactica:'carabina',rayo:'energia',asalto:'rifle_asalto',palomitas:'palomitas'},
+  /* un archivo por arma (media/models/armas, ver CREDITOS.txt); flip: el modelo apunta al revés */
+  files:{pistola:'arma-pistola',subfusil:'arma-subfusil',escopeta:'arma-escopeta',carabina:'arma-carabina',rifle_asalto:'arma-rifle-asalto',energia:'arma-rayo',palomitas:'arma-palomitas'},flip:{energia:true},
   /* ajuste fino: escala sobre el largo del arma de cajas y desplazamiento [x,y,z] */
-  fit:{pistola:[1,0,-.005,0],subfusil:[.9,0,-.01,-.02],escopeta:[.85,0,-.01,-.04],tactica:[.92,0,-.01,-.02],rayo:[1.05,0,-.005,-.01],asalto:[1.08,0,-.012,-.05]},
+  fit:{pistola:[1.2,.01,.025,0],subfusil:[.58,0,-.02,-.03],escopeta:[.85,0,-.01,-.04],tactica:[.92,0,-.01,-.02],rayo:[1.05,0,-.005,-.01],asalto:[1.08,0,-.012,-.05],palomitas:[.62,0,-.01,-.02]},
   /* piezas que se animan en la recarga: inicio del nombre → pieza de la recarga */
   anim:{pistola:{slide:'slide',magazine:'pistolaMag'},subfusil:{magazine:'subfusilMag'},escopeta:{pump_foregrip:'escopetaPump'},tactica:{magazine:'tacticaMag'},asalto:{magazine:'asaltoMag'},rayo:{power_cell:'rayoCell'}},
   keep:{tactica:[8,9]}};
@@ -15,7 +17,18 @@ const NOVIS=new THREE.MeshBasicMaterial({visible:false});
 function arsMat(src){const m=src.clone();m.metalness=Math.min(.45,m.metalness);m.envMapIntensity=.2;const glass=/glass/i.test(src.name);
   m.emissive=m.color.clone().multiplyScalar(glass?.45:.25);if(src.map&&!glass)m.emissiveMap=src.map;if(glass)m.toneMapped=false;return m}
 function arsLoad(){if(ARS.state||!gltfL)return;ARS.state=1;
-  gltfL.load('media/models/arsenal-shooter-optix-v2.glb',gl=>{try{arsBuild(gl.scene);ARS.state=2}catch(e){console.error('arsenal',e);ARS.state=3;arsFail()}},undefined,()=>{ARS.state=3;arsFail()})}
+  /* se cargan las siete armas y se juntan en una escena con nombres «arma_pieza», que es lo que espera arsBuild */
+  const sc=new THREE.Group(),keys=Object.keys(ARS.files);let left=keys.length,ok=0;
+  const done=()=>{if(--left)return;if(!ok){ARS.state=3;arsFail();return}try{arsBuild(sc);ARS.state=2}catch(e){console.error('arsenal',e);ARS.state=3;arsFail()}};
+  keys.forEach(pre=>gltfL.load('media/models/armas/'+ARS.files[pre]+'.glb',gl=>{const r=gl.scene,h=new THREE.Group();if(ARS.flip[pre])h.rotation.y=Math.PI;h.add(r);
+    const mm=new Map();let i=0;r.traverse(o=>{if(!o.isMesh)return;o.name=pre+'_'+(o.name||'pieza')+'_'+(i++);
+      /* los modelos comprimidos guardan posiciones en enteros: se pasan a decimales para poder transformarlos */
+      const G=o.geometry;for(const k of['position','normal','uv']){const a=G.attributes[k];if(!a||a.array instanceof Float32Array)continue;
+        const A=a.isInterleavedBufferAttribute?null:a.array,n=a.normalized?({Int8Array:127,Uint8Array:255,Int16Array:32767,Uint16Array:65535}[a.array.constructor.name]||1):1,f=new Float32Array(a.count*a.itemSize);
+        for(let j=0;j<a.count;j++)for(let c=0;c<a.itemSize;c++){const v=A?A[j*a.itemSize+c]:[a.getX(j),a.getY(j),a.getZ(j),a.getW(j)][c];f[j*a.itemSize+c]=n>1?Math.max(-1,v/n):v}
+        G.setAttribute(k,new THREE.BufferAttribute(f,a.itemSize))}
+      if(!mm.has(o.material)){const m=o.material.clone();m.name=pre+'_mat'+mm.size;mm.set(o.material,m)}o.material=mm.get(o.material)});
+    sc.add(h);ok++;done()},undefined,done))}
 function arsFail(){/* sin modelo no hay rifle de asalto: se retira de la pared */const i=STATIONS.findIndex(s=>s.id==='asalto');if(i>=0)STATIONS.splice(i,1)}
 function arsBuild(sc){sc.updateMatrixWorld(true);const bake={},mats={};
   sc.traverse(o=>{if(!o.isMesh)return;const pre=Object.values(ARS.map).sort((a,b)=>b.length-a.length).find(p=>o.name.startsWith(p+'_'));if(!pre)return;
@@ -38,10 +51,11 @@ function arsBuild(sc){sc.updateMatrixWorld(true);const bake={},mats={};
     const moving=[];
     parts.forEach(p=>{p.g.translate(-gc.x,-gc.y,-gc.z);const m=new THREE.Mesh(p.g,p.mat);sk.add(m);const key=Object.keys(A).find(a=>p.name.startsWith(a));if(key)moving.push([m,host(A[key])])});
     /* fuera las cajas (menos guante, linterna de la carabina y piezas que anima la recarga) */
-    const keepIdx=ARS.keep[w]||[];const nl=list.filter((m,i)=>{if(isGlove(m)||keepIdx.includes(i)||hosts.has(m)||m===RL.parts.pistolaMag)return true;m.visible=false;return false});
+    const keepIdx=ARS.keep[w]||[];/* con modelo de verdad, los guantes de cajas sobran */
+    const nl=list.filter((m,i)=>{if(isGlove(m)){m.visible=false;return false}if(keepIdx.includes(i)||hosts.has(m)||m===RL.parts.pistolaMag)return true;m.visible=false;return false});
     hosts.forEach(m=>{m.material=NOVIS});
     gun.updateMatrixWorld(true);
-    if(w==='asalto'){const h=RL.parts.asaltoMag,mb=new THREE.Box3();moving.forEach(([m])=>mb.expandByObject(m));const c=gun.worldToLocal(mb.getCenter(new THREE.Vector3()));h.position.copy(c);
+    if(w==='asalto'){const h=RL.parts.asaltoMag,mb=new THREE.Box3();moving.forEach(([m])=>mb.expandByObject(m));const c=moving.length?gun.worldToLocal(mb.getCenter(new THREE.Vector3())):sk.position.clone();h.position.copy(c);
       h.userData.p0=h.position.clone();h.userData.r0=h.rotation.clone();h.userData.s0=h.scale.clone();h.updateMatrixWorld(true)}
     moving.forEach(([m,h])=>{if(h)h.attach(m)});
     sk.visible=ZM.wpn===w&&gun.visible;nl.push(sk);gunModels[w]=nl;if(w==='pistola'){gunPistol.length=0;gunPistol.push(...nl)}
