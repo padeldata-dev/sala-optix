@@ -63,7 +63,8 @@ const mkPool=new THREE.Mesh(new THREE.CircleGeometry(2.8,40),new THREE.MeshBasic
   const st=zoneTex('mk',128,(x,w)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#111':'#f3ebdc';x.beginPath();x.moveTo(i*16,0);x.lineTo(i*16+16,0);x.lineTo(i*16+8,w);x.lineTo(i*16-8,w);x.fill()}});
   const bar=new THREE.Mesh(new THREE.BoxGeometry(.34,.03,.05),[mkBlack,mkBlack,new THREE.MeshBasicMaterial({map:st}),mkBlack,mkBlack,mkBlack]);bar.position.set(-.25,.84,-.13);bar.rotation.set(-.35,.2,0);g.add(bar);
   const canM=new THREE.MeshStandardMaterial({color:0x8a8e92,metalness:.8,roughness:.35});for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.04,24),canM);c.position.set(.3,.82+i*.042,.05);c.userData.fusion=1;g.add(c)}}
-model('media/models/camara-antigua.glb',{parent:mkG,x:0,y:0,z:1.4,ry:0,h:1.85,near:30,when:()=>mkIn,hide:[mkG.userData.oldCam]});
+/* la cámara queda a contraluz del croma: un poco de brillo propio para que se lea su forma */
+model('media/models/camara-antigua.glb',{parent:mkG,x:0,y:0,z:1.4,ry:0,h:1.85,near:30,when:()=>mkIn,hide:[mkG.userData.oldCam],onload:g=>g.traverse(n=>{if(n.isMesh){const M=n.material;M.emissive=new THREE.Color(1,1,1);M.emissiveMap=M.map||null;if(!M.map)M.emissive.copy(M.color);M.emissiveIntensity=.35}})});
 /* set del making of de Fran (silla de director, claqueta, cámara con bobinas) en lugar de la silla de cajas */
 const MK_SET={x:-1.31,z:.12,ry:.45};
 model('media/models/set-making-of-optix.glb',{parent:mkG,x:MK_SET.x,y:0,z:MK_SET.z,ry:MK_SET.ry,cx:0,cz:0,h:1.59,near:30,when:()=>mkIn,onload:g=>{glbFixN(g);if(mkG.userData.chair)mkG.userData.chair.visible=false;
