@@ -35,7 +35,8 @@ const lobbyLights=[new THREE.PointLight(0xffc28a,1.2,13,2),new THREE.PointLight(
 const neonSigns=[];
 const neonPlateTex=canvasTex(128,(x,w)=>{x.clearRect(0,0,w,w);const g=x.createRadialGradient(w/2,w/2,w*.18,w/2,w/2,w*.5);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)});
 function neonSign(text,w,h,color,glowColor){
-  const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);
+  /* en móvil, a 640 px: el resplandor (shadowBlur) es lo más caro de dibujar al arrancar */
+  const NW=(touch||lowTier)?640:1024,c=document.createElement('canvas');c.width=NW;c.height=Math.round(NW*h/w);
   const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
   const draw=()=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.textAlign='center';x.textBaseline='middle';
     let fs=Math.round(c.height*.72);x.font=`800 ${fs}px "Big Shoulders Display",Impact,sans-serif`;while(x.measureText(text).width>c.width*.9&&fs>20){fs-=4;x.font=`800 ${fs}px "Big Shoulders Display",Impact,sans-serif`}

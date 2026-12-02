@@ -107,9 +107,14 @@ function wrapLines(x,text,maxW,maxL){const words=text.replace(/\s+/g,' ').split(
   for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width<=maxW){line=t;continue}if(line)out.push(line);line=w;while(x.measureText(line).width>maxW&&line.length>1){let k=line.length;while(k>1&&x.measureText(line.slice(0,k)).width>maxW)k--;out.push(line.slice(0,k));line=line.slice(k)}if(out.length>=maxL)break}
   if(out.length<maxL&&line)out.push(line);if(out.length>maxL)out.length=maxL;
   const full=out.join(' ').length<text.replace(/\s+/g,' ').length;if(full&&out.length){let l=out[out.length-1];while(l&&x.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[out.length-1]=l+'…'}return out}
+/* el corcho se dibuja una vez y se reutiliza en cada actualización del tablón (misma secuencia aleatoria después) */
+let boardBg=null,boardSd=0;
 function drawBoard(){const x=boardC.getContext('2d'),W=1024,H=672;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  x.fillStyle='#b4824f';x.fillRect(0,0,W,H);
-  for(let i=0;i<5200;i++){const v=rnd();x.fillStyle=v<.5?`rgba(90,52,22,${.12+rnd()*.25})`:`rgba(235,196,140,${.1+rnd()*.2})`;x.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*3)}
+  if(!boardBg){boardBg=document.createElement('canvas');boardBg.width=W;boardBg.height=H;const b=boardBg.getContext('2d');
+    b.fillStyle='#b4824f';b.fillRect(0,0,W,H);
+    for(let i=0;i<5200;i++){const v=rnd();b.fillStyle=v<.5?`rgba(90,52,22,${.12+rnd()*.25})`:`rgba(235,196,140,${.1+rnd()*.2})`;b.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*3)}boardSd=sd}
+  else sd=boardSd;
+  x.drawImage(boardBg,0,0);
   x.fillStyle='#1a0a0c';x.fillRect(0,0,W,88);x.textAlign='center';x.textBaseline='middle';
   x.font='900 58px "Big Shoulders Display",Impact,sans-serif';x.shadowColor='#ff2b3d';x.shadowBlur=18;x.fillStyle='#ff5c68';x.fillText('TABLÓN DE LOS FANS',W/2,46);x.shadowBlur=0;
   const notes=TB.list.slice(0,6),cols=['#fff4a8','#ffd5df','#d5ecff','#dcf7cb','#ffe0bd','#eadcff'];

@@ -31,12 +31,14 @@ const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWri
 const edgeTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,4,64);return new THREE.CanvasTexture(c)})();
 const edgeMat=new THREE.MeshBasicMaterial({map:edgeTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
 /* cáusticas de agua: patrón repetible calculado una vez */
-const causticTex=(()=>{const N=192,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),TAU=6.28318,t=11.3;
+/* se calcula unos segundos después de arrancar (antes costaba ~130 ms en el arranque del móvil) */
+const causticTex=(()=>{const N=192,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
+  setTimeout(()=>{const im=x.createImageData(N,N),TAU=6.28318,t=11.3;
   for(let py=0;py<N;py++)for(let px=0;px<N;px++){const ux=(px/N)*TAU-250,uy=(py/N)*TAU-250;let ix=ux,iy=uy,cc=1;const inten=.005;
     for(let n=0;n<5;n++){const tt=t*(1-3.5/(n+1));const nx=ux+Math.cos(tt-ix)+Math.sin(tt+iy),ny=uy+Math.sin(tt-iy)+Math.cos(tt+ix);ix=nx;iy=ny;
       cc+=1/Math.hypot(ux/(Math.sin(ix+tt)/inten),uy/(Math.cos(iy+tt)/inten))}
     cc/=5;cc=1.17-Math.pow(cc,1.4);const v=Math.min(255,Math.pow(Math.abs(cc),8)*255)|0,o=(py*N+px)*4;im.data[o]=v;im.data[o+1]=v;im.data[o+2]=v;im.data[o+3]=255}
-  x.putImageData(im,0,0);const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return tx})();
+  x.putImageData(im,0,0);tx.needsUpdate=true},2500);return tx})();
 function dustMotes(n,box,col,size,place){const pos=new Float32Array(n*3),base=new Float32Array(n*3),ph=new Float32Array(n);
   for(let i=0;i<n;i++){const [X,Y,Z]=place(box[0]+Math.random()*(box[1]-box[0]),box[2]+Math.random()*(box[3]-box[2]),box[4]+Math.random()*(box[5]-box[4]));base[i*3]=X;base[i*3+1]=Y;base[i*3+2]=Z;ph[i]=Math.random()*20}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
