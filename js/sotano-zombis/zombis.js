@@ -170,6 +170,7 @@ function zmHud(){$('zmRound').textContent=ZM.round||'';$('zmPts').textContent=ZM
 const ZTYPES={normal:{s:1,hp:1,dmg:40,pts:1,tint:[1,1,1]},corredor:{s:.97,hp:.8,dmg:35,pts:1.2,tint:[1.25,.82,.78]},
   bruto:{s:1.3,hp:4.2,dmg:70,pts:3,speed:.55,tint:[.5,.55,.85],em:[0x2a1450,.14]},jefe:{s:1.5,hp:0,dmg:65,pts:0,speed:.95,tint:[.45,1.2,.55],em:[0x1aff5a,.22]}};
 function zType(z,type,r){const T=ZTYPES[type];z.type=type;z.S=T.s;z.dmg=T.dmg;z.ptsK=T.pts;z.hp*=T.hp||1;if(T.speed)z.speed=T.speed*(.92+Math.random()*.16);
+  if(type==='anatolli'){zAnatolli(z);later(400,()=>{toast('☠️ ¡Anatolli ha vuelto del más allá!');if(AU.on)zmChord([98,116.5,146.8],1.6,.08)})}
   z.root.scale.setScalar(T.s);z.tint=T.tint;zTint(z);
   if(type==='jefe'){z.hp=z.hpMax=1500+r*200;z.boss=true;
     const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x60ff90,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,opacity:.55}));gl.scale.set(3.2,3.6,1);gl.position.y=1.1;gl.renderOrder=-1;z.root.add(gl);z.glow=gl;
@@ -189,7 +190,10 @@ function zmStart(){track('zombis');goreClear();arsLoad();zgLoad();ZM.state='on';
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;if(ZM.round%10===0){ZM.bossDue=true;ZM.left++}
   setTimeout(()=>{if(ZM.state!=='on')return;zmChord([55,82.4,110],2.6,.12);$('zmRound').classList.remove('flip');void $('zmRound').offsetWidth;$('zmRound').classList.add('flip');zmHud()},Math.max(0,delay-1.2)*1000)}
 function zmSpawn(){const r=ZM.round,avail=ZDOORS.filter(d=>!d.zone||BZONES[d.zone]),doors=avail.filter(d=>{const [wx,wz]=bsLocal(d.x,d.z);return Math.hypot(wx-P.x,wz-P.z)>2.2});const d=(doors.length?doors:avail)[Math.random()*(doors.length||avail.length)|0];
-  const boss=ZM.bossDue;ZM.bossDue=false;const type=boss?'jefe':r>=4&&Math.random()<Math.min(.22,.06+r*.02)?'bruto':r>=3&&Math.random()<Math.min(.45,.1+r*.05)?'corredor':'normal';
+  const boss=ZM.bossDue;ZM.bossDue=false;
+  /* Anatolli: como mucho uno por ronda desde la ronda 2 */
+  const ana=!boss&&r>=2&&ZM.anaRound!==r&&Math.random()<.3;if(ana)ZM.anaRound=r;
+  const type=boss?'jefe':ana?'anatolli':r>=4&&Math.random()<Math.min(.22,.06+r*.02)?'bruto':r>=3&&Math.random()<Math.min(.45,.1+r*.05)?'corredor':'normal';
   const z=makeZombie(type==='corredor');z.hp=60+r*35;z.speed=(z.runner?2.3:.7+Math.min(.6,r*.07))*(.9+Math.random()*.2);zType(z,type,r);
   [z.x,z.z]=bsLocal(d.out[0],d.out[1]);z.door=d;z.inW=bsLocal(d.in[0],d.in[1]);z.dir=Math.atan2(-Math.sin(d.ry),-Math.cos(d.ry));z.root.position.set(z.x,BASE_Y,z.z);z.root.rotation.y=z.dir;scene.add(z.root);ZM.zs.push(z);d.want=1;d.shake=.5;
   if(AU.on){noiseHit(300,'lowpass',.5,.6,80);zmGroan(z,true)}ZM.left--}
@@ -219,7 +223,7 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
   hitBy.forEach((e,z)=>{z.hp-=e.d;goreHit(z,e,W,z.hp<=0);z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
-    if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
+    if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(z.type==='anatolli')toast('🪦 Anatolli ha caído… otra vez. La tercera parte sigue sin estrenarse');if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
   if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
 function zmReload(){if(ZM.reload>0||!ZM.armed||ZM.mag===WEAPONS[ZM.wpn].mag)return;ZM.reload=ZM.reloadDur=WEAPONS[ZM.wpn].reload;RL.ev={};zmClick(2200);zmHud()}
 /* sangre: chispazo rojo en el impacto y mancha en el suelo */

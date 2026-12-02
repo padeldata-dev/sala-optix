@@ -81,7 +81,8 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
   - las cáusticas de la piscina, que ahora se calculan después de arrancar;
   - las imágenes de los carteles del sótano, que ahora se crean solo al mirarlas.
 - **Medir:** abre la web con `?perf`. `performance.getEntriesByType('measure')` en la consola da los milisegundos de cada bloque.
-- **Siguiente paso posible:** construir el sótano, las oficinas y el plató la primera vez que alguien entra. Rondaría un tercio del arranque en móviles modestos, pero toca muchas piezas que hoy dependen unas de otras.
+- **Sótano:** sus texturas pintadas se generan la primera vez que se ve; paredes, humedad, peldaños y columnas van fusionados; sus muebles 3D se fusionan por material al cargar (`merge:true` en `model`), y cada zombi junta sus piezas por articulación.
+- **Siguiente paso posible:** lo mismo para las oficinas y el plató del making-of.
 
 ## Hacia un ejecutable o un minijuego
 
@@ -103,6 +104,9 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | bienvenida y monedero | `index.html`, `js/interfaz/paneles.js` |
 | sótano (compuerta, escalera, esqueleto) | `js/sotano-zombis/sotano.js` |
 | zombis, rondas, tipos, jefe | `js/sotano-zombis/zombis.js` |
+| sangre, desmembramientos (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
+| zombi especial Anatolli (disfraz, cuándo sale) | `js/sotano-zombis/anatolli.js` |
+| piezas fijas del sótano fusionadas para rendir más (`userData.fusion=1`) | `js/sotano-zombis/fusion.js` |
 | armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
