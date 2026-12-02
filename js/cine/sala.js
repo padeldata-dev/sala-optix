@@ -48,7 +48,11 @@ for(let r=0;r<ROWS;r++){const b=r*RISE,z=rowZ(r);
 [iCush,iBack,iHead,iStand,iArm,iArmS].forEach(m=>{m.instanceMatrix.needsUpdate=true;scene.add(m)});
 /* butaca de cine de Fran: se instancia (una llamada de dibujo por material para las 144 butacas); si no carga quedan las de cajas */
 glbParts('media/models/butaca-cine-optix.glb',false,parts=>{const keep=parts.filter(p=>!/^(tachuela|contera|tapa_eje|placa_)/.test(p.name));if(!keep.length)return;
-  const ims=mergeByMat(keep,(p,g)=>{g.rotateY(Math.PI);g.scale(.8,.9,.9)}).map(({g,mat})=>{const im=new THREE.InstancedMesh(g,mat.clone(),N);
+  const ims=mergeByMat(keep,(p,g)=>{g.rotateY(Math.PI);g.scale(.8,.9,.9)}).map(({g,mat})=>{
+    /* el terciopelo del modelo salía muy oscuro: se usa el mismo terciopelo rojo de las butacas de siempre */
+    let m=mat.clone();if(/terciopelo/i.test(mat.name||'')){m=velvetMat.clone();if(!g.attributes.uv){m.map=null;m.normalMap=null;m.color.setHex(0x7a1019)}}
+    else if(/madera/i.test(mat.name||'')){m.color.setHex(0x6a1f16);m.roughness=.42;m.metalness=.05}
+    const im=new THREE.InstancedMesh(g,m,N);
     g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.5,(rowZ(0)+rowZ(ROWS-1))/2),10);return im});
   let k=0;for(let r=0;r<ROWS;r++){const b=r*RISE,z=rowZ(r);for(const s of[-1,1])for(let i=0;i<PER;i++){const x=s*(1.06+i*.62);d.position.set(x,b,z+.03);d.rotation.set(0,0,0);d.scale.setScalar(1);d.updateMatrix();ims.forEach(im=>im.setMatrixAt(k,d.matrix));k++}}
   ims.forEach(im=>{im.instanceMatrix.needsUpdate=true;scene.add(im)});[iCush,iBack,iHead,iStand,iArm,iArmS].forEach(m=>m.visible=false)});

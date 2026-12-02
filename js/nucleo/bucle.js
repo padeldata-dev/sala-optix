@@ -164,3 +164,5 @@ let started=false;const start=()=>{if(started)return;started=true;loadTB();world
   STILLS.forEach(st=>{if(!st.fr)return;drawPlaque(st);st.fr.ptex.needsUpdate=true});neonSigns.forEach(fn=>fn());
   start()});
 setTimeout(start,2500);
+/* solo con ?debug: evaluar código dentro del programa (para pruebas y depurar desde la consola) */
+if(window.__sala)window.__sala.ev=src=>eval(src);
