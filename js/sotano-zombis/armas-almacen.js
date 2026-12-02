@@ -19,7 +19,10 @@ const WEAPONS={
     desc:'el rayo atraviesa a todos los que estén en línea'}};
 /* munición: cada arma trae su cargador y una reserva; cuando se acaba hay que comprar más
    (en la tiza del arma si es de pared, o en la caja de munición junto a la puerta de la Sala 0). [reserva, precio] */
-const MUNICION={pistola:[40,250],palomitas:[120,250],subfusil:[120,375],escopeta:[24,500],tactica:[96,750],asalto:[120,750],rayo:[40,1500]};
+const MUNICION={pistolas:[64,400],subfusiles:[240,600],pistola:[40,250],palomitas:[120,250],subfusil:[120,375],escopeta:[24,500],tactica:[96,750],asalto:[120,750],rayo:[40,1500]};
+/* armas dobles (desde la ronda 10): una en cada mano, disparan alternando; usan el modelo de su arma «base» */
+WEAPONS.pistolas={name:'Pistolas dobles',base:'pistola',dual:true,mag:16,dmg:45,head:150,cool:.11,reload:1.9,pellets:1,spread:.012,muzzle:-.13,kick:.7,fall:[12,30,.75],desc:'una en cada mano: el doble de balas y de cadencia'};
+WEAPONS.subfusiles={name:'Subfusiles dobles',base:'subfusil',dual:true,mag:60,dmg:30,head:70,cool:.05,reload:2.4,pellets:1,spread:.022,auto:true,muzzle:-.25,kick:.4,fall:[6,18,.5],desc:'lluvia de balas: 60 por cargador'};
 for(const k in WEAPONS){const m=MUNICION[k]||[60,500];WEAPONS[k].extra=m[0];WEAPONS[k].mun=m[1]}
 function zmAmmo(w){ZM.ammo=ZM.ammo||{};return ZM.ammo[w]||(ZM.ammo[w]={mag:WEAPONS[w].mag,res:WEAPONS[w].extra})}
 function zmSinBalas(){const t=performance.now();if(t-(ZM.sinT||0)<3500)return;ZM.sinT=t;toast(touch?'🔫 Sin balas: compra munición en la caja junto a la Sala 0 o en la tiza del arma':'🔫 Sin balas: compra munición en la caja junto a la Sala 0 o en la tiza del arma · '+K('Q')+' cambia de arma')}
@@ -52,7 +55,7 @@ const gunPistol=gun.children.filter(c=>c!==gun.userData.flash);const gunModels={
   mk(tc,B(.012,.03,.012),dark,0,.045,-.12);mk(tc,B(.03,.03,.08),dark,0,.045,.03);
   mk(tc,C(.016,.09,12),dark,-.034,-.02,-.17,Math.PI/2);const tl=mk(tc,new THREE.CircleGeometry(.014,14),lensM,-.034,-.02,-.216);tl.rotation.y=Math.PI;
   mk(tc,B(.055,.085,.075),glove,.004,-.085,.1,-.25);gunModels.tactica=tc}
-function zmSetWeapon(w){if(ZM.wpn&&ZM.ammo&&ZM.ammo[ZM.wpn])ZM.ammo[ZM.wpn].mag=ZM.mag;ZM.wpn=w;$('zmSwap').hidden=!(ZM.slots&&ZM.slots.length>1&&touch);const W=WEAPONS[w];ZM.mag=zmAmmo(w).mag;ZM.reload=0;ZM.draw=1;for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===w);
+function zmSetWeapon(w){if(ZM.wpn&&ZM.ammo&&ZM.ammo[ZM.wpn])ZM.ammo[ZM.wpn].mag=ZM.mag;ZM.wpn=w;$('zmSwap').hidden=!(ZM.slots&&ZM.slots.length>1&&touch);const W=WEAPONS[w];ZM.mag=zmAmmo(w).mag;ZM.reload=0;ZM.draw=1;const vis=W.base||w;for(const k in gunModels)if(k!==vis)gunModels[k].forEach(m=>m.visible=false);(gunModels[vis]||[]).forEach(m=>m.visible=true);zmDual(W);
   const fl=gun.userData.flash;fl.position.z=W.muzzle;fl.material.color.setRGB(...(W.ray?[1,3,1]:[3,2.4,1.6]));zmFlashL.color.set(W.ray?0x80ff70:0xffc080);zmHud()}
 /* rayo verde del arma especial */
 const zRayM=new THREE.LineBasicMaterial({color:0x8dff7a,transparent:true,blending:THREE.AdditiveBlending,toneMapped:false});zRayM.color.setRGB(1,3,1);
@@ -78,9 +81,9 @@ const zBox={g:new THREE.Group(),lid:new THREE.Group(),spin:0,ready:null,glow:nul
   const base=new THREE.Mesh(new THREE.BoxGeometry(1.0,.45,.5),wood);base.position.y=.4;g.add(base);const st=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,.6),bm({color:0x2a1c12}));st.position.y=.09;g.add(st);
   zBox.lid.position.set(0,.625,-.25);g.add(zBox.lid);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.0,.08,.5),wood);lid.position.set(0,.04,.25);zBox.lid.add(lid);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x60b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));gl.scale.set(1.8,2.6,1);gl.position.y=1.2;g.add(gl);zBox.glow=gl}
-const STATIONS=[{id:'mun',price:0,x:-4.3,z:BZ0+.85,label:'Munición'},{id:'subfusil',w:'subfusil',price:750,x:1.35,z:BZ0+.85,label:'Subfusil'},{id:'escopeta',w:'escopeta',price:1000,x:BW/2-.85,z:BMID-2.3,label:'Escopeta'},
+const STATIONS=[{id:'pistolas',w:'pistolas',price:2500,x:BW/2-.85,z:BMID+2.6,label:'Pistolas dobles',ronda:10},{id:'mun',price:0,x:-4.3,z:BZ0+.85,label:'Munición'},{id:'subfusil',w:'subfusil',price:750,x:1.35,z:BZ0+.85,label:'Subfusil'},{id:'escopeta',w:'escopeta',price:1000,x:BW/2-.85,z:BMID-2.3,label:'Escopeta'},
   {id:'door',price:1000,x:-BW/2+.85,z:DZ,label:'Abrir el almacén'},{id:'box',price:950,x:SX0+1.4,z:DZ,label:'Caja misteriosa'}];
-function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;if(s.opens&&BZONES[s.opens])continue;if(s.zone&&!BZONES[s.zone])continue;if(s.id==='elixir'&&ZM.maxHp>100)continue;if(s.id==='laser'&&ZM.laser)continue;if(s.id==='mejora'&&ZM.up&&ZM.up[ZM.wpn])continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
+function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.ronda&&(ZM.round||0)<s.ronda)continue;if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;if(s.opens&&BZONES[s.opens])continue;if(s.zone&&!BZONES[s.zone])continue;if(s.id==='elixir'&&ZM.maxHp>100)continue;if(s.id==='laser'&&ZM.laser)continue;if(s.id==='mejora'&&ZM.up&&ZM.up[ZM.wpn])continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
 function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmGive(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'! '+(WEAPONS[zBox.ready].desc||''),4.5);zBox.ready=null;zBox.lidT=0}return}
   const [,precio,mun]=zmStLabel(s);
@@ -96,7 +99,7 @@ function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   else if(s.id==='laser'){ZM.laser=true;toast('🔴 Mira láser montada: más precisión con todas las armas');if(AU.on){SFX.tone(1200,.15,.05,'square',2400);noiseHit(3000,'bandpass',.05,.3)}}
   else if(s.id==='elixir'){ZM.maxHp=200;ZM.hp=200;toast('🧪 Elixir 67: aguantas el doble de golpes');if(AU.on){noiseHit(600,'bandpass',.4,.4,2400);setTimeout(()=>zmChord([196,247,294],1.4,.06),300)}}
   else if(s.id==='mejora'){ZM.up=ZM.up||{};ZM.up[ZM.wpn]=true;ZM.mag=WEAPONS[ZM.wpn].mag;zmAmmo(ZM.wpn).res=WEAPONS[ZM.wpn].extra;zmHud();toast('✨ '+WEAPONS[ZM.wpn].name+' mejorada: el doble de daño');if(AU.on){zmChord([262,330,392,523],1.8,.06);noiseHit(4000,'highpass',.6,.15)}}
-  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta','tactica',...(ARS.state===2?['asalto']:[])].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
+  else if(s.id==='box'){zBox.spin=3.2;const pool=['subfusil','escopeta','tactica',...(ARS.state===2?['asalto']:[]),...(ZM.round>=10?['pistolas','subfusiles']:[])].filter(k=>k!==ZM.slots[0]);zBox.pick=(ZM.slots[0]!=='rayo'&&(Math.random()<.3||!pool.length))?'rayo':pool[Math.random()*pool.length|0];
     if(AU.on)zmChord([220,277,330,440],3,.05)}}
 /* ---- recarga animada: cargador que cae, otro que entra, corredera, cartuchos uno a uno, pila del rayo, palomitas que rellenan ---- */
 const RL={parts:{},drops:[],ev:{},shell:null};
@@ -115,8 +118,8 @@ function updateDrops(dt){for(let i=RL.drops.length-1;i>=0;i--){const q=RL.drops[
 const rlOnce=(k,fn)=>{if(!RL.ev[k]){RL.ev[k]=true;fn()}};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),seg=(p,a,b)=>ease((p-a)/(b-a));
 /* p va de 0 a 1 durante la recarga; devuelve el giro extra del arma */
-function rlAnim(p){const w=ZM.wpn,P0=o=>o.userData.p0;let tilt=0,roll=0,lift=0;
-  const reset=()=>{const s=gun.userData.slide;s.position.copy(P0(s));for(const k in RL.parts){const o=RL.parts[k];if(Array.isArray(o))o.forEach(m=>{m.position.copy(m.userData.p0);m.rotation.z=0});else{o.position.copy(o.userData.p0);o.scale.copy(o.userData.s0);o.visible=(gunModels[ZM.wpn]||[]).includes(o)}}RL.shell.visible=false};
+function rlAnim(p){const w=WEAPONS[ZM.wpn].base||ZM.wpn,P0=o=>o.userData.p0;let tilt=0,roll=0,lift=0;
+  const reset=()=>{const s=gun.userData.slide;s.position.copy(P0(s));for(const k in RL.parts){const o=RL.parts[k];if(Array.isArray(o))o.forEach(m=>{m.position.copy(m.userData.p0);m.rotation.z=0});else{o.position.copy(o.userData.p0);o.scale.copy(o.userData.s0);o.visible=(gunModels[WEAPONS[ZM.wpn].base||ZM.wpn]||[]).includes(o)}}RL.shell.visible=false};
   if(p<0){reset();RL.ev={};return{tilt,roll,lift}}
   if((w==='pistola'||w==='subfusil'||w==='tactica'||w==='asalto')&&RL.parts[w+'Mag']){const m=RL.parts[w+'Mag'],o=P0(m),down=w==='pistola'?-.13:-.15;
     roll=seg(p,0,.15)*.55-seg(p,.85,1)*.55;tilt=-seg(p,0,.15)*.25+seg(p,.85,1)*.25;
@@ -185,3 +188,12 @@ function zmStLabel(s){if(s.id==='mun'){const W=WEAPONS[ZM.wpn||'pistola'];return
   const lb=new THREE.Mesh(new THREE.PlaneGeometry(.5,.16),bm({map:bsTex(128,(x,w)=>{x.fillStyle='#e8d040';x.fillRect(0,0,w,w);x.fillStyle='#1a1a10';x.font='900 44px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('AMMO',w/2,w*.62)})}));lb.position.set(0,.22,.252);g.add(lb);
   for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.07,8),bm({color:0xc8a040}));b.position.set(-.25+i*.07,.52,.05*(i%2));g.add(b)}}
 wallSign(chalk(['MUNICIÓN'],(x,w,h)=>{for(let i=0;i<4;i++){const X=w*(.3+i*.13);x.beginPath();x.moveTo(X,h*.62);x.lineTo(X,h*.3);x.quadraticCurveTo(X+w*.04,h*.16,X+w*.08,h*.3);x.lineTo(X+w*.08,h*.62);x.closePath();x.stroke()}},1,.6),-4.3,BZ0,0,.9,.54,1.45);
+
+/* la segunda arma, en la mano izquierda: copia del modelo de la base, en espejo; dispara cuando le toca (ZM.izq) */
+const gun2=new THREE.Group();camera.add(gun2);gun2.visible=false;
+{const f=gun.userData.flash.clone();f.material=gun.userData.flash.material.clone();f.visible=false;gun2.add(f);gun2.userData.flash=f}
+function zmDual(W){for(let i=gun2.children.length-1;i>=0;i--){const c=gun2.children[i];if(c!==gun2.userData.flash)gun2.remove(c)}gun2.visible=!!W.dual;if(!W.dual)return;
+  (gunModels[W.base]||[]).forEach(m=>{if(!m.visible)return;const c=m.clone();c.visible=true;gun2.add(c)});gun2.userData.flash.position.copy(gun.userData.flash.position)}
+/* tiza de las armas dobles: aparece en la ronda 10 */
+const dualSign=wallSign(chalk(['DOBLES','2500'],(x,w,h)=>{const g=(ox,fl)=>{x.beginPath();[[.1,.3],[.42,.3],[.42,.38],[.3,.4],[.28,.6],[.2,.6],[.2,.4],[.1,.4]].forEach(([a,b],i)=>{const X=w*(fl?ox+(.5-a):ox+a),Y=h*b;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.stroke()};g(.0,false);g(.5,true)},1,.8),BW/2,BMID+2.6,-Math.PI/2,1.0,.8);
+dualSign.visible=false;

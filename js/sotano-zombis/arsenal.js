@@ -58,9 +58,11 @@ function arsBuild(sc){sc.updateMatrixWorld(true);const bake={},mats={};
     if(w==='asalto'){const h=RL.parts.asaltoMag,mb=new THREE.Box3();moving.forEach(([m])=>mb.expandByObject(m));const c=moving.length?gun.worldToLocal(mb.getCenter(new THREE.Vector3())):sk.position.clone();h.position.copy(c);
       h.userData.p0=h.position.clone();h.userData.r0=h.rotation.clone();h.userData.s0=h.scale.clone();h.updateMatrixWorld(true)}
     moving.forEach(([m,h])=>{if(h)h.attach(m)});
-    sk.visible=ZM.wpn===w&&gun.visible;nl.push(sk);gunModels[w]=nl;if(w==='pistola'){gunPistol.length=0;gunPistol.push(...nl)}
+    sk.visible=(ZM.wpn===w||(WEAPONS[ZM.wpn]&&WEAPONS[ZM.wpn].base===w))&&gun.visible;nl.push(sk);gunModels[w]=nl;if(w==='pistola'){gunPistol.length=0;gunPistol.push(...nl)}
     WEAPONS[w].muzzle=sk.position.z-gs.z*k/2-.01}
-  if(ZM.armed&&ZM.wpn){for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===ZM.wpn);gun.userData.flash.position.z=WEAPONS[ZM.wpn].muzzle}}
+  if(ZM.armed&&ZM.wpn){const W=WEAPONS[ZM.wpn],vis=W.base||ZM.wpn;for(const k in gunModels)gunModels[k].forEach(m=>m.visible=k===vis);gun.userData.flash.position.z=WEAPONS[vis].muzzle;if(W.dual)zmDual(W)}}
+/* las armas dobles disparan por la boca de su arma base */
+for(const k of['pistolas','subfusiles'])Object.defineProperty(WEAPONS[k],'muzzle',{get(){return WEAPONS[this.base].muzzle},set(){},configurable:true});
 STATIONS.push({id:'asalto',w:'asalto',price:2500,x:CX1-.85,z:CZ0+3.15,label:'Rifle de asalto',zone:'cine'});
 wallSign(chalk(['ASALTO','2500'],(x,w,h)=>{x.lineWidth=5;x.beginPath();[[.03,.34],[.62,.34],[.62,.31],[.97,.31],[.97,.35],[.62,.37],[.5,.39],[.5,.56],[.43,.56],[.43,.39],[.36,.39],[.33,.52],[.27,.52],[.29,.39],[.2,.41],[.14,.5],[.03,.46]].forEach(([a,b],i)=>i?x.lineTo(a*w,b*h):x.moveTo(a*w,b*h));x.closePath();x.stroke();
   x.strokeRect(w*.36,h*.22,w*.18,h*.07);x.beginPath();x.moveTo(w*.3,h*.31);x.lineTo(w*.6,h*.31);x.stroke()},1,.8),CX1,CZ0+3.15,-Math.PI/2,.85,.68);
@@ -76,7 +78,7 @@ function updateTorch(){const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&ZM.state=
   if(!on){zmTorchL.intensity=0;return}camera.getWorldDirection(LZR.d);zmTorchL.position.copy(camera.position).addScaledVector(LZR.d,.2);zmTorchL.position.y-=.12;
   zmTorchL.target.position.copy(camera.position).addScaledVector(LZR.d,8);zmTorchL.target.updateMatrixWorld();zmTorchL.intensity=3.2}
 function updateLaser(){updateTorch();const W=WEAPONS[ZM.wpn||'pistola'],on=ZM.armed&&(ZM.laser||W.laser)&&ZM.state==='on'&&mode==='explore';LZR.dev.visible=on&&!W.laser;LZR.beam.visible=on&&ZM.reload<=0&&ZM.draw<=0;LZR.dot.visible=false;if(!on)return;
-  const p=LZR_POS[ZM.wpn]||LZR_POS.pistola;LZR.dev.position.set(p[0],p[1],p[2]);if(!LZR.beam.visible)return;
+  const p=LZR_POS[ZM.wpn]||LZR_POS[WEAPONS[ZM.wpn].base]||LZR_POS.pistola;LZR.dev.position.set(p[0],p[1],p[2]);if(!LZR.beam.visible)return;
   gun.updateMatrixWorld();LZR.dev.localToWorld(LZR.o.set(0,0,-.032));camera.getWorldDirection(LZR.d);
   LZR.ray.set(camera.position,LZR.d);LZR.ray.far=30;const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});const h=LZR.ray.intersectObjects(hs,false)[0];
   const end=h?h.point:LZR.e.copy(camera.position).addScaledVector(LZR.d,30);LZR.beam.position.copy(LZR.o);LZR.beam.lookAt(end);LZR.beam.scale.set(1,1,LZR.o.distanceTo(end));

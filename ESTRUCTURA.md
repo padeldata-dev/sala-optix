@@ -109,7 +109,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | sangre, desmembramientos de brazos, cabeza y piernas (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
 | zombis especiales: personajes de los vídeos (Anatolli, Manolita, la pitonisa, el cura, el policía), su disfraz, habilidad y desde qué ronda salen. Para añadir uno: una entrada en `PERSONAJES` y su función de disfraz | `js/sotano-zombis/personajes.js` |
 | piezas fijas del sótano fusionadas para rendir más (`userData.fusion=1`) | `js/sotano-zombis/fusion.js` |
-| armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, munición (`MUNICION`), caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
+| armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, munición (`MUNICION`), armas dobles desde la ronda 10 (`dual`, `base`, `gun2`), caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
 | oficinas y lista de proyectos en marcha | `js/oficinas/oficinas.js` |
 | tren de la bruja: escenas (`TR_ESC`, `trEscenas`), trazado (`TR_PTS`), velocidad (`trVel`), paradas, sonidos y foto final | `js/tren-bruja/tren.js` |
