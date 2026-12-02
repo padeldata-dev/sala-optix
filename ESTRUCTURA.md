@@ -115,6 +115,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | sonidos grabados (disparos, recargas, voces de zombi, pasos, puertas): lista, carga y `sndPlay` | `js/sonido/muestras.js`, archivos y créditos en `media/sonidos/` |
 | sesiones de la sala de cine cada 20 min (`SES`, `sesFilm`, `sesUpdate`), recuadro de la cartelera y marquesina | `js/cine/sesiones.js` |
 | cartela de cambio de sitio (`mkFade(cb,título)`, `fadeCard`) | `js/making-of/making-of.js` |
+| corcho «Sugerencias para Optix Studio» del making of (panel, corcho y envío) | `js/making-of/sugerencias.js`, `functions/api/sugerencias.js` (tabla D1 `sugerencias`) |
 | tren de la bruja: escenas (`TR_ESC`, `trEscenas`), trazado (`TR_PTS`), velocidad (`trVel`), paradas, sonidos y foto final | `js/tren-bruja/tren.js` |
 | casetas de feria del vestíbulo (globos, latas, grúa de cápsulas) | `js/vestibulo/casetas-feria.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |
