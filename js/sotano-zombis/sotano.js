@@ -124,7 +124,7 @@ function lostInfo(a){const L=LOST.find(l=>l.id===a);if(!L)return;$('cbig').class
 function openTrap(){if(BSM.open){toast('🕳️ La compuerta ya está abierta…');return}BSM.open=true;BSM.anim=0;
   if(AU.on){noiseHit(90,'lowpass',1.8,.7);noiseHit(400,'bandpass',1.4,.25,120);setTimeout(()=>noiseHit(60,'lowpass',1.2,.6),900)}
   toast('🕳️ Algo se ha abierto en la pared, bajo el neón…');lobbyTargets.push(trapHole)}
-function enterBasement(){bsLazyRun();track('sotano');arsLoad();zgLoad();if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)}
+function enterBasement(){bsLazyRun();track('sotano');arsLoad();zgLoad();mkFade(()=>{if(!exploreOn)startExplore();P.x=0;P.z=LZ1+.6;P.y=FY;P.yaw=Math.PI;P.pitch=-.05;P.vx=P.vz=0;BSM.below=true;basementMood(true)},'El sótano','Prohibido el paso')}
 function basementMood(on){
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};
   if(on){scene.fog.color.setHex(0x060806);scene.fog.density=.06;

@@ -7,20 +7,20 @@ function mapLeaveZones(){if(ofIn){ofIn=false;ofG.visible=false}if(mkIn)mkIn=fals
 function mapGo(dest){if(ZM.state==='on'){toast('🧟 ¡No hay escapatoria! Termina la ronda o sube por las escaleras');return}
   mapToggle(false);
   if(dest.fn){mapLeaveZones();dest.fn();return}
-  mkFade(()=>{mapLeaveZones();if(!exploreOn)startExplore();P.x=dest.x;P.z=dest.z;P.y=floorAt(dest.z);P.yaw=dest.yaw||0;P.pitch=0;P.vx=P.vz=0})}
+  mkFade(()=>{mapLeaveZones();if(!exploreOn)startExplore();P.x=dest.x;P.z=dest.z;P.y=floorAt(dest.z);P.yaw=dest.yaw||0;P.pitch=0;P.vx=P.vz=0},dest.name)}
 function drawMap(){const c=$('mapC'),dpr=Math.min(2,devicePixelRatio||1),Wc=c.clientWidth,Hc=c.clientHeight;if(!Wc)return;
   if(c.width!==Wc*dpr){c.width=Wc*dpr;c.height=Hc*dpr}const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wc,Hc);
   const z0=FRONT-1,z1=LZ1+1,k=Math.min((Hc-16)/(z1-z0),(Wc*.5)/(LW+2)),cx=Wc/2,mz=z=>8+(z-z0)*k,mx=X=>cx+X*k;MAP.hit=[];
   const box=(x0,z0_,x1,z1_,fill,stroke,label,dest,col)=>{const a=mx(Math.min(x0,x1)),b=mz(Math.min(z0_,z1_)),w=Math.abs(x1-x0)*k,h=Math.abs(z1_-z0_)*k;
     x.fillStyle=fill;x.fillRect(a,b,w,h);x.strokeStyle=stroke;x.lineWidth=1;x.strokeRect(a+.5,b+.5,w-1,h-1);
     if(label){x.fillStyle=col||'#f3ead8';x.font='600 10px "Instrument Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';const ls=label.split('\n');ls.forEach((l,i)=>x.fillText(l,a+w/2,b+h/2+(i-(ls.length-1)/2)*11,w+30))}
-    if(dest)MAP.hit.push({a,b,w,h,dest})};
+    if(dest){if(!dest.name){const l=(label||'Pasillo').replace('\n',' ');dest.name=l===l.toUpperCase()?l[0]+l.slice(1).toLowerCase():l}MAP.hit.push({a,b,w,h,dest})}};
   /* sala, pasillo, salas, vestíbulo */
   box(-W/2,FRONT,W/2,BACK,'rgba(120,10,25,.55)','rgba(255,80,100,.6)','SALA DE CINE',{x:0,z:BACK-2.5,yaw:0});
   x.fillStyle='rgba(255,255,255,.75)';x.fillRect(mx(-SW/2),mz(FRONT)+2,SW*k,2);
   box(-CW/2,BACK,CW/2,LZ0,'rgba(80,20,30,.55)','rgba(255,255,255,.18)','',{x:0,z:(BACK+LZ0)/2,yaw:0});
   ROOMS.forEach(r=>{const xa=r.s*CW/2,xb=r.s*(CW/2+ROOM_D);const nm=r.saga.replace('Hermanos ','H. ').replace('Eucaristía','Euc.').replace('El Triángulo','Triáng.');
-    box(xa,r.z0,xb,r.z0+ROOM_LEN,'rgba(20,20,30,.7)',r.neon,nm.split(' ').length>1&&nm.length>10?nm.replace(' ','\n'):nm,{x:r.s*(CW/2+1.4),z:r.z0+(DOOR_V0+DOOR_V1)/2,yaw:r.s>0?-Math.PI/2:Math.PI/2},r.neon)});
+    box(xa,r.z0,xb,r.z0+ROOM_LEN,'rgba(20,20,30,.7)',r.neon,nm.split(' ').length>1&&nm.length>10?nm.replace(' ','\n'):nm,{name:r.saga,x:r.s*(CW/2+1.4),z:r.z0+(DOOR_V0+DOOR_V1)/2,yaw:r.s>0?-Math.PI/2:Math.PI/2},r.neon)});
   box(-LW/2,LZ0,LW/2,LZ1,'rgba(90,20,30,.55)','rgba(255,200,120,.45)','VESTÍBULO',{x:0,z:LZ0+8,yaw:0});
   /* zonas aparte: oficinas (por las salidas del cine), rodaje (puerta del vestíbulo) y sótano */
   const side=(x0,y0,w,h,title,sub,col,dest)=>{x.fillStyle='rgba(15,15,20,.85)';x.fillRect(x0,y0,w,h);x.strokeStyle=col;x.strokeRect(x0+.5,y0+.5,w-1,h-1);

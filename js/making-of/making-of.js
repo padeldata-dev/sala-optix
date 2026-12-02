@@ -117,9 +117,13 @@ function loadMakingPhotos(){if(mkLoaded)return;mkLoaded=true;
     regAct('mk'+i,'ver la foto de rodaje',[h],()=>showImg(fotoURL(n),'🎬 '+cap))});
   const last=mkHoles[MAKING.photos.length];if(last){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#120708';x.fillRect(0,0,256,256);x.drawImage(im,48,30,160,160);
     x.fillStyle='#f3ebdc';x.font='800 22px "Big Shoulders Display",Impact,sans-serif';x.textAlign='center';x.fillText('GRACIAS AL EQUIPO',128,226);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;last.material.map=t;last.material.needsUpdate=true};im.src='media/optix-logo-alpha.webp'}}
-function mkFade(cb){SFX.door();const f=$('mkFade');f.classList.add('on');setTimeout(()=>{cb();setTimeout(()=>f.classList.remove('on'),120)},460)}
-function enterMaking(){track('rodaje');zoneRun('mk');loadMakingPhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=MX;P.z=MZ-MD/2+1.2;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;mkIn=true;toast('🎬 Detrás de las cámaras · zona en preparación')})}
-function exitMaking(){mkFade(()=>{P.x=4.55+LDX;P.z=LZ0+1.6;P.y=FY;P.yaw=Math.PI;P.pitch=0;P.vx=P.vz=0;mkIn=false})}
+/* cambio de sitio: fundido a negro con la cartela del sitio (logo, «Universo Optix» y su nombre). Sin título, fundido corto. */
+function fadeCard(title,kick){const f=$('mkFade');f.querySelector('.mft').textContent=title||'';f.querySelector('.mfk').textContent=kick||'Universo Optix';f.classList.toggle('card',!!title)}
+function mkFade(cb,title,kick){fadeCard(title,kick);sndPlay('dooropen',{g:.4,rate:.9})||SFX.door();const f=$('mkFade');f.classList.add('on');
+  if(title&&AU.on)later(520,()=>{noiseHit(2600,'bandpass',.05,.35);noiseHit(180,'lowpass',.12,.4)});/* golpe de claqueta */
+  setTimeout(()=>{cb();setTimeout(()=>{f.classList.remove('on');setTimeout(()=>f.classList.remove('card'),450)},title?1150:120)},460)}
+function enterMaking(){track('rodaje');zoneRun('mk');loadMakingPhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=MX;P.z=MZ-MD/2+1.2;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;mkIn=true},'Detrás de las cámaras','Rodaje · Universo Optix')}
+function exitMaking(){mkFade(()=>{P.x=4.55+LDX;P.z=LZ0+1.6;P.y=FY;P.yaw=Math.PI;P.pitch=0;P.vx=P.vz=0;mkIn=false},'Vestíbulo')}
 function updateMaking(t){const inMk=MK_IN(camera.position.x,camera.position.z);if(inMk&&!ZDONE.mk)zoneRun('mk');mkScr.set(inMk);if(!inMk){if(mkSound){mkSound=false;mkScr.v.muted=true}return}if(mkG.userData.scr.material.map!==mkScr.tex&&mkScr.v.readyState>=2){mkG.userData.scr.material.map=mkScr.tex;mkG.userData.scr.material.needsUpdate=true}if(Math.floor(t*12)!==mkG.userData.f){mkG.userData.f=Math.floor(t*12);drawMkScreen(t)}
   mkG.userData.rec.visible=(t%1.2)<.7}
 NEON_ZONA=null;fuseTagged(mkG,'plató');

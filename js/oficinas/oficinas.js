@@ -144,9 +144,8 @@ const OF_BLOCKS=[[-OW/2,-OW/2+1.95,.1,2.1],[-OW/2,-OW/2+.85,-1.55,-.45],[-OW/2,-
   [2.2,5.0,OD/2-6.2,OD/2-4.9],[2.85,4.35,OD/2-4.5,OD/2-3.5],[2.4,4.8,OD/2-1.4,OD/2],[OW/2-.9,OW/2,3.9,5.3],
   [-3.2,-1.6,-4.6,-1.9],[-OW/2,-OW/2+.9,-6.4,-5.4],[OW/2-1.0,OW/2,-6.7,-5.7]];
 function ofWalk(x,z){const lx=x-OX,lz=z-OZ;if(Math.abs(lx)>OW/2-.35||Math.abs(lz)>OD/2-.35)return false;for(const b of OF_BLOCKS)if(lx>b[0]&&lx<b[1]&&lz>b[2]&&lz<b[3])return false;return true}
-function enterOffice(side){track('oficinas');ofSide=side||-1;zoneRun('of');loadOfficePhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=OX;P.z=OZ-OD/2+1.0;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;ofIn=true;ofG.visible=true;
-  toast('🏢 Oficinas de Optix Studio · aquí se prepara lo próximo')})}
-function exitOffice(){mkFade(()=>{ofG.visible=false;P.x=ofSide*(W/2-1.1);P.z=-9.4;P.y=floorAt(-9.4);P.yaw=ofSide<0?-Math.PI/2:Math.PI/2;P.pitch=0;P.vx=P.vz=0;ofIn=false})}
+function enterOffice(side){track('oficinas');ofSide=side||-1;zoneRun('of');loadOfficePhotos();mkFade(()=>{if(!exploreOn)startExplore();P.x=OX;P.z=OZ-OD/2+1.0;P.y=FY;P.yaw=Math.PI;P.pitch=-.03;P.vx=P.vz=0;ofIn=true;ofG.visible=true},'Oficinas de Optix Studio','Aquí se prepara lo próximo')}
+function exitOffice(){mkFade(()=>{ofG.visible=false;P.x=ofSide*(W/2-1.1);P.z=-9.4;P.y=floorAt(-9.4);P.yaw=ofSide<0?-Math.PI/2:Math.PI/2;P.pitch=0;P.vx=P.vz=0;ofIn=false},'Sala de cine')}
 RACT.ofexit=exitOffice;
 function updateOffice(t){const inOf=OF_IN(camera.position.x,camera.position.z);ofG.visible=inOf;if(inOf&&!ZDONE.of)zoneRun('of');if(OF_LUCES[0].visible!==inOf)OF_LUCES.forEach(L=>L.visible=inOf);ofEdit.set(inOf);ofProj.set(inOf);
   if(!inOf){if(ofEditSnd){ofEditSnd=false;ofEdit.v.muted=true}return}

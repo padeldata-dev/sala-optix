@@ -284,14 +284,14 @@ function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;yaw+=(yawT-yaw)*(1-M
       const dz=S.cart.position.z;S.hojas.forEach(o=>{const k=Math.max(0,Math.min(1,(1.2-dz)/.9));o.h.rotation.y=o.sx*k*1.4});
       if(dz<1.1&&!T.puerta){T.puerta=1;trPuerta()}
       camera.position.copy(seat);camera.lookAt(ahead);if(T.clackA===undefined)T.clackA=0;T.clackA+=T.v*dt;if(T.clackA>1.2){T.clackA=0;trClack(T.v)}
-      if(dz<.6&&!T.fade){T.fade=1;$('mkFade').classList.add('on');later(480,()=>{trEntrar()})}}
+      if(dz<.6&&!T.fade){T.fade=1;fadeCard('El tren de la bruja','Agárrate fuerte');$('mkFade').classList.add('on');later(480,()=>{trEntrar()})}}
     camera.rotateY(yaw);camera.rotateX(pitch);return}
   if(T.ph==='viaje'){trViaje(dt,time);return}}
 function trEntrar(){const T=TREN;trBuild();zoneRun('tr');T.ph='viaje';T.s=0;T.v=1.4;T.t=0;T.dentro=true;T.par=trParadas();T.clackA=0;T.ev={};T.puerta=0;T.fade=0;trG.visible=true;
   for(const k in trLights)trLights[k].visible=true;trReset();
   TRST.cart.position.z=TRST.vc;TRST.hojas.forEach(o=>o.h.rotation.y=0);/* la de la estación vuelve a su sitio para el siguiente */
   if(!BSM.fog0)BSM.fog0={c:scene.fog.color.clone(),d:scene.fog.density};scene.fog.color.setHex(0x020102);scene.fog.density=.09;
-  later(150,()=>$('mkFade').classList.remove('on'));later(400,()=>trCarcajada(.6))}
+  later(900,()=>{$('mkFade').classList.remove('on');later(450,()=>fadeCard())});later(400,()=>trCarcajada(.6))}
 function trReset(){const X=TRX_;X.mask.o.position.copy(X.mask.base);X.mask.o.material.color.setScalar(0);
   X.bes.llamas.forEach(f=>f.visible=true);X.bes.z.root.position.copy(X.bes.zp);trFace(X.bes.z.root,X.bes.s,X.bes.l);X.besP.k=1;
   X.cap.z.root.position.copy(X.cap.zp).setY(X.cap.zp.y-1.4);
@@ -390,7 +390,7 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   if(pasa('fin0',I.s-3)){zmGroan&&zmGroan(I.z,true)}
   /* puertas de salida y luz */
   if(T.s>TRL-4){const k=Math.max(0,Math.min(1,(T.s-(TRL-2.4))/.8));I.hojas.forEach(o=>o.h.rotation.y=o.r0+o.sx*k*1.5);I.luz.material.opacity=k;if(pasa('pue',TRL-2.4))trPuerta()}
-  if(T.s>=TRL-.3&&!T.fade){T.fade=1;$('mkFade').classList.add('on');later(480,trBajar)}}
+  if(T.s>=TRL-.3&&!T.fade){T.fade=1;fadeCard();$('mkFade').classList.add('on');later(480,trBajar)}}
 function trBajar(){const T=TREN;T.ph='';T.on=false;T.dentro=false;trG.visible=false;for(const k in trLights)trLights[k].visible=false;trSonidoOff();
   TRX_.cri.vid.set(false);TRX_.proy.forEach(p=>{p.vid.set(false);p.on=false});
   if(BSM.fog0){scene.fog.color.copy(BSM.fog0.c);scene.fog.density=BSM.fog0.d}

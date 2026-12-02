@@ -49,6 +49,16 @@ body.photo.snap .phframe,body.photo.snap .phbar{display:none}
 .phres .row .go{background:#d81f33;border-color:#d81f33}
 .phres .row a:focus-visible,.phres .row button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .mkfade{position:fixed;inset:0;z-index:65;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}.mkfade.on{opacity:1}
+/* cartela de cambio de sitio: la misma en todas las entradas (logo, «Universo Optix» y el nombre del sitio) */
+.mfc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 24px;opacity:0;transition:opacity .35s}
+.mkfade.card .mfc{opacity:1}
+.mfc img{width:min(96px,22vw);height:auto;filter:drop-shadow(0 0 18px rgba(255,43,61,.45))}
+.mfk{margin:14px 0 0;font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,235,227,.7)}
+.mft{margin:4px 0 0;font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:900;font-size:clamp(36px,7vw,68px);line-height:.95;color:#f3ebe3;text-shadow:0 0 28px rgba(255,43,61,.4)}
+.mfc i{display:block;width:0;height:2px;margin-top:14px;background:#ff2b3d;box-shadow:0 0 12px rgba(255,43,61,.8)}
+.mkfade.card .mfc i{animation:mfLine 1.2s ease forwards}.mkfade.card .mft{animation:mfIn .7s ease both}
+@keyframes mfLine{to{width:min(220px,50vw)}}@keyframes mfIn{from{opacity:0;transform:translateY(8px);letter-spacing:.06em}to{opacity:1;transform:none;letter-spacing:0}}
+@media (prefers-reduced-motion:reduce){.mkfade.card .mfc i,.mkfade.card .mft{animation:none}.mkfade.card .mfc i{width:min(220px,50vw)}}
 .hold{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:8}
 .hold[hidden]{display:none}
 .hold button{display:flex;align-items:center;gap:12px;font:600 14px/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--panel-ink);background:var(--panel);border:1px solid var(--panel-line);border-radius:999px;padding:8px 18px 8px 8px;cursor:pointer;box-shadow:0 12px 34px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;touch-action:none;text-align:left;max-width:calc(100vw - 32px)}
