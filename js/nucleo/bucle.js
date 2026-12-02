@@ -2,7 +2,7 @@
 /* ---- ocultar por zonas: lo que no se puede ver desde donde estás no se dibuja (sótano, oficinas, making of, fondo de la sala). Se hace con capas, sin tocar «visible», para no interferir con nada ---- */
 const ZC={list:[],seen:new WeakSet(),t:-9,key:''};
 function zcScan(){const skip=new Set([bsRoot,ofG,mkG,camera,holder,trG]);const c=new THREE.Vector3();
-  const walk=o=>{if(skip.has(o)||o.isLight)return;if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!ZC.seen.has(o)){ZC.seen.add(o);
+  const walk=o=>{if(skip.has(o)||o.isLight||o.userData.sinZona)return;if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&!ZC.seen.has(o)){ZC.seen.add(o);
       if(o.frustumCulled!==false){let r=0;if(o.isSprite){o.getWorldPosition(c);r=Math.max(o.scale.x,o.scale.y)}else if(o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;c.copy(bs.center).applyMatrix4(o.matrixWorld);r=bs.radius*o.matrixWorld.getMaxScaleOnAxis()}
         if(r<14&&!o.isInstancedMesh||r<14){const z=c.z,x=c.x;const zone=o.userData.zona||(z<BACK-.2?'sala':Math.abs(x)>CW/2+.25&&Math.abs(x)<14&&z<LZ0+.4&&zcRoom(x,z)!=='corr'?zcRoom(x,z):z<LZ0-.3&&Math.abs(x)<14?'corr':z<LZ1+1&&Math.abs(x)<LW/2+1&&c.y>FY-1.5?'lobby':null);if(zone)ZC.list.push({o,zone})}}}
     o.children.forEach(walk)};

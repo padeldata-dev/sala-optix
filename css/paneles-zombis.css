@@ -168,3 +168,8 @@ body.tren .trbar{height:12vh}
 #zmRes.vacio{color:#ff4a4a}
 .cbig .cbHint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.55);color:#f4ede0;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
 body.touchdev .cbig .cbHint{font-size:13px}
+/* apuntar con la mira */
+#zmAim{display:none;position:fixed;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:26px;touch-action:none;-webkit-user-select:none;user-select:none}
+body.touchdev.zmode #zmAim{display:block;right:36px;bottom:258px;width:64px;height:64px}
+#zmAim.on{background:rgba(200,30,30,.7);border-color:#fff}
+body.zmode.ads #cross{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#ff2a2a;box-shadow:0 0 6px #ff2a2a;transition:none}

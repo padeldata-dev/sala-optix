@@ -29,7 +29,7 @@ function resize(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   if(composer){composer.setSize(w,h);grade.uniforms.uRes.value.set(w*renderer.getPixelRatio(),h*renderer.getPixelRatio());
     if(bokeh){bokeh.renderTargetDepth.setSize(w*renderer.getPixelRatio(),h*renderer.getPixelRatio());bokeh.uniforms.aspect.value=w/h}}
-  camera.fov=camera.aspect<.8?74:camera.aspect<1.2?64:55;camera.updateProjectionMatrix();
+  camera.fov=camera.userData.fov0=camera.aspect<.8?74:camera.aspect<1.2?64:55;camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize);resize();
 

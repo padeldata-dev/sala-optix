@@ -10,6 +10,8 @@ function zFloor(x,z){return z>LZ1?stairY(x,z):FY}
 /* zonas: sótano, escalera/túnel o vestíbulo; para cambiar de zona se pasa por la escalera */
 function zZone(x,z){if(z<LZ1-.05)return'lobby';return bsLocal(x,z)[1]>STZ0-.3?'stairs':'base'}
 function zTarget(z){const pz=BSM.below?zZone(P.x,P.z):'lobby',zz=zZone(z.x,z.z);if(pz===zz)return[P.x,P.z];
+  /* si subes al vestíbulo solo te siguen unos pocos (ZM.sube); el resto se queda rondando al pie de la escalera */
+  if(pz==='lobby'&&ZM.sube&&!ZM.sube.has(z)&&zz!=='lobby')return bsLocal(z.side*1.8,STZ0-1.8);
   if(zz==='base'){const b=bsLocal(0,STZ0+.5);return b}
   if(zz==='stairs')return pz==='lobby'?[0,LZ1-1.0]:bsLocal(0,STZ0-.7);
   return[0,LZ1+.4]}
@@ -62,7 +64,7 @@ function zMergeKids(g,mat){const ks=g.children.filter(c=>c.isMesh&&c.material===
   geos.forEach(q=>{P.set(q.attributes.position.array,k*3);N.set(q.attributes.normal.array,k*3);if(q.attributes.uv)U.set(q.attributes.uv.array,k*2);k+=q.attributes.position.count});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));G.computeBoundingSphere();
   ks.forEach(c=>g.remove(c));g.add(new THREE.Mesh(G,mat))}
-function makeZombie(runner){const root=new THREE.Group(),k=.93+Math.random()*.15,pick=a=>a[Math.random()*a.length|0];
+function makeZombie(runner){const root=new THREE.Group();root.userData.sinZona=true;/* sube al vestíbulo: no lo ocultan las zonas */const k=.93+Math.random()*.15,pick=a=>a[Math.random()*a.length|0];
   const sc=pick(Z_SKIN),skin=zMat(sc,zSkinT),face=zMat(sc,zFaceT),shirt=zMat(pick(Z_SHIRTS),zClothT),pants=zMat(pick(Z_PANTS),zClothT);shirt.side=pants.side=THREE.DoubleSide;
   const body=new THREE.Group();body.scale.setScalar(k);root.add(body);
   const M=(geo,mat,parent,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);parent.add(m);return m};
@@ -202,7 +204,7 @@ function zmEnd(why){if(ZM.state==='idle')return;const rounds=Math.max(0,ZM.round
   ZM.seen=true;try{localStorage.setItem('optix-zm-seen','1')}catch(e){}
   track('zmr:'+(rounds<1?'0':rounds<3?'1-2':rounds<6?'3-5':rounds<10?'6-9':'10+'),true);const earned=ZM.earned||0,pay=rounds+Math.floor(earned/1500);ZM.result=rounds>=1?{rounds,pts:earned}:null;if(pay>0)addDollars(pay);
   ZM.zs.forEach(z=>scene.remove(z.root));ZM.zs.length=0;ZM.boss=null;ZM.bossDue=false;$('zmBoss').classList.remove('on');if(LAB.zomb)LAB.zomb.root.visible=true;if(ZM.slots&&ZM.slots.includes('palomitas')){hasPop=false;popUI()}ZM.armed=false;ZM.trig=false;gun.visible=false;zmStoreReset();$('zmBuy').classList.remove('on');$('zmBuyBtn').hidden=true;ZDOORS.forEach(d=>{d.want=0});ZM.t=0;ZM.warned=false;ZM.banged=0;
-  document.body.classList.remove('zmode');$('zmHurt').style.opacity=0;$('zmTimer').classList.remove('on');
+  document.body.classList.remove('zmode','ads');ZM.ads=0;ZM.adsWant=false;if(camera.userData.fov0){camera.fov=camera.userData.fov0;camera.updateProjectionMatrix()}{const b=$('zmAim');if(b)b.classList.remove('on')}$('zmHurt').style.opacity=0;$('zmTimer').classList.remove('on');
   const sum=`Rondas superadas: <b>${rounds}</b> · Puntos: <b>${earned}</b>${newBest?' · ¡nuevo récord!':' · Récord: '+ZM.best}${pay>0?`<br>+${pay} 💵`:''}`;
   if(why==='dead'){ZM.state='dead';ZM.deadT=3.2;zmMsg('<b class="red">HAS MUERTO</b><small>'+sum+'</small>',5.5);zmChord([65.4,77.8,98],3,.14)}
   else{ZM.state='idle';$('zmHud').hidden=true;toast('🏃 Has escapado del sótano. '+sum.replace(/<[^>]+>/g,''));if(ZM.result)setTimeout(()=>zmRankOpen(ZM.result),1800)}}
@@ -213,7 +215,7 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
   gun.userData.flash.material.rotation=Math.random()*6;
   const hs=[];ZM.zs.forEach(z=>{if(z.state!=='dead'){hs.push(z.hitH,z.hitB);if(z.hitL)hs.push(...z.hitL)}});
   const ray=new THREE.Raycaster();ray.far=40;const hitBy=new Map();let endPt=null;
-  for(let i=0;i<W.pellets;i++){const SP=W.spread*(ZM.laser?.35:1);ray.setFromCamera({x:(Math.random()-.5)*2*SP,y:(Math.random()-.5)*2*SP*camera.aspect},camera);
+  for(let i=0;i<W.pellets;i++){const SP=W.spread*(ZM.laser?.35:1)*(W.pellets>1?1-.35*(ZM.ads||0):1-.8*(ZM.ads||0));/* apuntando, mucha más precisión (la escopeta abre algo menos) */ray.setFromCamera({x:(Math.random()-.5)*2*SP,y:(Math.random()-.5)*2*SP*camera.aspect},camera);
     if(W.ray)endPt=ray.ray.at(18,new THREE.Vector3());
     /* la bala puede atravesar zombis (pierce); cada impacto cuenta su distancia */
     const hits=ray.intersectObjects(hs,false),seen=new Set();let lastPt=null;
@@ -265,7 +267,11 @@ function updateZombies(t,dt){
   if(ZM.reload>0){ZM.reload-=dt;if(ZM.reload<=0){ZM.reload=0;const a=zmAmmo(ZM.wpn),take=Math.min(WEAPONS[ZM.wpn].mag-ZM.mag,a.res);a.res-=take;ZM.mag+=take;a.mag=ZM.mag;zmHud()}}
   const rl=ZM.reload>0?Math.sin(Math.min(1,(ZM.reloadDur-ZM.reload)/ZM.reloadDur)*Math.PI):0,mv=Math.min(1,Math.hypot(P.vx,P.vz)/2.5),bob=Math.sin(P.bob*2);
   const A=rlAnim(ZM.reload>0?1-ZM.reload/ZM.reloadDur:-1);
-  gun.position.set(.15+bob*.006*mv-A.roll*.03,-.135-ZM.draw*.25-rl*.03+A.lift+Math.abs(bob)*.005*mv,-.34+ZM.kick*.035+rl*.03);gun.rotation.set(ZM.kick*.22+A.tilt-ZM.draw*.8,A.roll*.25,A.roll);
+  /* apuntar: el arma sube al centro, se cierra el plano y el retroceso y el balanceo se reducen */
+  {const want=ZM.adsWant&&ZM.state==='on'&&ZM.reload<=0&&ZM.draw<=0&&exploreOn&&!menuOpen?1:0;ZM.ads=(ZM.ads||0)+(want-(ZM.ads||0))*(1-Math.exp(-dt*12));if(ZM.ads<.002)ZM.ads=0;
+    const f0=camera.userData.fov0||55,fov=f0*(1-.36*ZM.ads);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}document.body.classList.toggle('ads',ZM.ads>.6)}
+  const ad=ZM.ads,hx=.15+bob*.006*mv-A.roll*.03,hy=-.135-ZM.draw*.25-rl*.03+A.lift+Math.abs(bob)*.005*mv,hz=-.34+ZM.kick*.035+rl*.03;
+  gun.position.set(hx*(1-ad)+(bob*.0015*mv)*ad,hy*(1-ad)+(-.038+ZM.kick*.006)*ad,hz*(1-ad)+(-.27+ZM.kick*.02)*ad);gun.rotation.set((ZM.kick*.22+A.tilt-ZM.draw*.8)*(1-ad*.6),A.roll*.25*(1-ad),A.roll*(1-ad));
   if(ZM.shake>0){ZM.shake=Math.max(0,ZM.shake-dt);P.yaw+=(Math.random()-.5)*ZM.shake*.02;P.pitch+=(Math.random()-.5)*ZM.shake*.015}
   /* salud */
   ZM.hurtT+=dt;const MX=ZM.maxHp||100;if(ZM.hurtT>3.5)ZM.hp=Math.min(MX,ZM.hp+dt*40*MX/100);$('zmHurt').style.opacity=Math.max(0,Math.min(.85,(MX-ZM.hp)/MX*1.1+(ZM.hurtT<.25?.35:0)));
@@ -276,6 +282,11 @@ function updateZombies(t,dt){
   if(ZM.pauseT>0){ZM.pauseT-=dt;if(ZM.pauseT<=0){ZM.pauseT=0;zmNextRound(1.5)}}
   /* zombis */
   const px=P.x,pz=P.z;
+  /* persecución escaleras arriba: como mucho 3 zombis suben por la trampilla tras el jugador */
+  if(!BSM.below){if(!ZM.sube){ZM.sube=new Set();ZM.subeAviso=false}for(const z of ZM.sube)if(z.state==='dead'||!ZM.zs.includes(z))ZM.sube.delete(z);
+    if(ZM.sube.size<3){const st=bsLocal(0,STZ0+.5),c=ZM.zs.filter(z=>z.state==='chase'&&!ZM.sube.has(z)&&!z.boss).sort((a,b)=>Math.hypot(a.x-st[0],a.z-st[1])-Math.hypot(b.x-st[0],b.z-st[1]));while(ZM.sube.size<3&&c.length)ZM.sube.add(c.shift())}
+    if(!ZM.subeAviso)for(const z of ZM.sube)if(zZone(z.x,z.z)==='lobby'){ZM.subeAviso=true;toast('🧟 ¡Te han seguido hasta el vestíbulo!');zmGroan(z,true);break}}
+  else ZM.sube=null;
   for(let i=ZM.zs.length-1;i>=0;i--){const z=ZM.zs[i];z.flinch=Math.max(0,z.flinch-dt*6);
     for(const m of z.mats)m.emissiveIntensity=(m.userData.em0||.1)+z.flinch*.9;if(z.glow)z.glow.material.opacity=.16+.08*Math.sin(t*4);
     if(z.state==='dead'){z.st+=dt;if(z.mix)zgPose(z,dt);const e=Math.min(1,z.st/.55);if(z.crawl){z.body.rotation.x=1.3+e*.25;z.body.position.y=-.06*e-(z.st>3?(z.st-3)*.3:0)}else{z.body.rotation.x=-e*e*1.5;z.body.position.y=e*.05-(z.st>3?(z.st-3)*.3:0);z.body.position.z=-e*.35}

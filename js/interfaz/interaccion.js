@@ -81,7 +81,7 @@ function updateExplore(dtIn){
   const steps=Math.max(1,Math.ceil(dtIn/.04)),dt=dtIn/steps;
   for(let i=0;i<steps;i++)stepExplore(dt);
   const lk=1-Math.exp(-dtIn*32),ax=pend.x*lk,ay=pend.y*lk;pend.x-=ax;pend.y-=ay;
-  P.yaw-=ax*sens;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-ay*sens));
+  const sk=sens*(1-.45*(ZM.ads||0));P.yaw-=ax*sk;P.pitch=Math.max(-1.3,Math.min(1.3,P.pitch-ay*sk));
   const spd=Math.hypot(P.vx,P.vz);
   const bob=reduceMotion?0:Math.sin(P.bob*2)*.03*Math.min(1,spd/2.5);
   camera.position.set(P.x,P.y+1.62+bob,P.z);camera.rotation.order='YXZ';camera.rotation.set(P.pitch,P.yaw,0);
@@ -93,7 +93,7 @@ function stepExplore(dt){
   let sx_=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
   fx-=joy.y;sx_+=joy.x;const len=Math.hypot(fx,sx_);if(len>1){fx/=len;sx_/=len}
   if(len>.1&&performance.now()>hintHold)$('xhelp').classList.add('gone');
-  const sp=(keys.ShiftLeft||keys.ShiftRight)?4.6:2.5;
+  const sp=((keys.ShiftLeft||keys.ShiftRight)&&!ZM.ads?4.6:2.5)*(1-.45*(ZM.ads||0));/* apuntando se anda más despacio */
   const fX=-Math.sin(P.yaw),fZ=-Math.cos(P.yaw),rX=Math.cos(P.yaw),rZ=-Math.sin(P.yaw);
   const tvx=(fX*fx+rX*sx_)*sp,tvz=(fZ*fx+rZ*sx_)*sp,a=1-Math.exp(-dt*9);
   P.vx+=(tvx-P.vx)*a;P.vz+=(tvz-P.vz)*a;
@@ -138,3 +138,10 @@ addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||e.repeat||(
   const mov=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code);if(!mov)return;
   const cb=$('cbig');if(!cb.hidden){cb.hidden=true;cb.className='cbig';$('cbigW').style.transform=''}
   if(!locked&&cb.hidden)requestLock()});
+
+/* apuntar con la mira (como en un shooter): botón derecho mantenido; en móvil, el botón 🎯 (toca para apuntar / dejar de apuntar) */
+addEventListener('contextmenu',e=>{if(mode==='explore'&&ZM.armed&&ZM.state==='on')e.preventDefault()});
+document.addEventListener('mousedown',e=>{if(e.button===2&&mode==='explore'&&ZM.armed&&ZM.state==='on'){ZM.adsWant=true;e.preventDefault()}});
+document.addEventListener('mouseup',e=>{if(e.button===2)ZM.adsWant=false});
+addEventListener('blur',()=>{ZM.adsWant=false});
+{const b=$('zmAim');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ZM.adsWant=!ZM.adsWant;b.classList.toggle('on',ZM.adsWant)})}
