@@ -1,6 +1,6 @@
 /* Sótano: laboratorio del Experimento 67, Sala 0 (cine abandonado) y mira láser. */
 /* ---- laboratorio del sótano: EXPERIMENTO Nº 67 ---- */
-const ZB_FOTOS=[['media/fotos/zb-1.webp','Sujeto 67-A','media/fotos/zb-1-full.webp']];   /* fotos de zombis de Fran: ['media/fotos/zb-1.webp','Sujeto 67-A'] … */
+const ZB_FOTOS=[];   /* fotos de zombis de Fran: ['media/fotos/zb-1.webp','Sujeto 67-A'] … */
 const LAB={x:-2.2,z:BMID-1.0,bub:[],zomb:null,g:new THREE.Group()};
 {const g=LAB.g;g.position.set(LAB.x,BASE_Y,LAB.z);bsG.add(g);
   const metal=new THREE.MeshStandardMaterial({color:0x2a2e30,metalness:.7,roughness:.35,emissive:0x050707,envMapIntensity:.3});
@@ -57,7 +57,7 @@ const LABP={g:new THREE.Group(),slots:[]};
     line([[835,315],[845,322]],.8,5);line([[875,315],[885,322]],.8,5);line([[832,360],[848,350],[862,362],[876,350],[890,362]],.7,4);
     line([[860,392],[860,440]],.6,4);hand('sujeto 67-A',800,470,26,0,.8);
     for(let i=0;i<4;i++)line([[640+i*16,420],[642+i*16,470]],.75,4);line([[630,460],[706,428]],.75,4);hand('fugas',640,500,24,0,.7);
-    hand('↓ ver foto',560,300,26,-.08,.8);hand('si está fuera del tanque:',44,560,30,-.01);hand('CORRE',44,630,58,-.04,.95,true);line([[40,642],[210,636]],.8,5);hand('turno de noche — F.',700,630,28,.02,.7);
+    hand('si está fuera del tanque:',44,560,30,-.01);hand('CORRE',44,630,58,-.04,.95,true);line([[40,642],[210,636]],.8,5);hand('turno de noche — F.',700,630,28,.02,.7);
     t.needsUpdate=true});return t})()}));
   slate.position.set(0,1.5,.04);g.add(slate);
   const B=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wood);m.position.set(x,y,z);g.add(m);return m};
@@ -65,11 +65,8 @@ const LABP={g:new THREE.Group(),slots:[]};
   B(BWd*.9,.025,.09,0,1.5-BHd/2-.07,.08);                                                     /* repisa de la tiza */
   const chk=new THREE.MeshStandardMaterial({color:0xeeeee4,roughness:.9});[-.5,-.42,.3].forEach((px,i)=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,i==2?.05:.08,6),chk);p.rotation.z=Math.PI/2;p.position.set(px,1.5-BHd/2-.048,.09);g.add(p)});
   const er=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,.05),new THREE.MeshStandardMaterial({color:0x3a3028,roughness:.9}));er.position.set(.62,1.5-BHd/2-.04,.085);g.add(er);
-  /* foto del sujeto 67-A clavada con cinta */
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(.36,.48),bm({color:0x777777,map:bsTex(256,(x,w)=>{x.fillStyle='#1a1816';x.fillRect(0,0,w,w)})}));m.position.set(.25,1.42,.055);m.rotation.z=.05;g.add(m);
-  const pol=new THREE.Mesh(new THREE.PlaneGeometry(.42,.6),bm({color:0xe8e2d2}));pol.position.set(.25,1.39,.05);pol.rotation.z=.05;g.add(pol);
-  const tape=bm({color:0xd8cfa8,transparent:true,opacity:.8});[[.08,1.68,.5],[.43,1.69,-.4]].forEach(([px,py,r])=>{const tp=new THREE.Mesh(new THREE.PlaneGeometry(.14,.045),tape);tp.position.set(px,py,.058);tp.rotation.z=r;g.add(tp)});
-  g.children.forEach(c=>c.position.x+=.1);LABP.slots.push(m)}
+  /* (la foto del sujeto 67-A se quitó a petición de Fran) */
+  g.children.forEach(c=>c.position.x+=.1)}
 function loadLabPhotos(){ZB_FOTOS.slice(0,LABP.slots.length).forEach(([src,cap,full],i)=>{const m=LABP.slots[i];m.material.map=loadTex(src);m.material.color.setScalar(1);m.material.needsUpdate=true;regAct('lab-f'+i,'ver la ficha del sujeto',[m],()=>showImg(full||src,'🧟 Experimento Nº 67 · '+cap))})}
 loadLabPhotos();
 const labL=new THREE.PointLight(0x40ff80,0,7,1.6);{const [wx,wz]=bsLocal(LAB.x,LAB.z);labL.position.set(wx,BASE_Y+1.6,wz)}scene.add(labL);

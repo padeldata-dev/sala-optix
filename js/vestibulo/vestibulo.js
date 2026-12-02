@@ -5,7 +5,7 @@ const tileTex=canvasTex(256,(x,s)=>{const n=8,c=s/n;for(let i=0;i<n;i++)for(let 
   x.strokeStyle='rgba(176,138,74,.35)';x.lineWidth=2;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*c,0);x.lineTo(i*c,s);x.stroke();x.beginPath();x.moveTo(0,i*c);x.lineTo(s,i*c);x.stroke()}},[LW/4,LD/4]);
 tileTex.dispose();const tileMat=new THREE.MeshStandardMaterial({map:ltex('marble',[LW/4,LD/4]),roughnessMap:ltex('marble_r',null,false),normalMap:ltex('marble_n',null,false),normalScale:new THREE.Vector2(.6,.6),roughness:1,metalness:.1});
 /* puerta secreta al sótano: en la pared del fondo, bajo el gran neón. El sótano se construye en coordenadas antiguas (bajo el vestíbulo) y se gira 180° detrás de la pared */
-const HX=.95,HZ0=LZ1-3.6,HZ1=LZ1-1.0,BASE_Y=FY-3.4,BZ0=LZ0-3.2,BZ1=LZ1-.4,STZ0=HZ1-5.2;
+const HX=.95,HZ0=LZ1-3.6,HZ1=LZ1-1.0,BASE_Y=FY-3.4,BZ0=LZ0-6.2,/* sótano más grande: la pared norte se aleja 3 m */BZ1=LZ1-.4,STZ0=HZ1-5.2;
 const tileMatW=tileMat.clone();tileMatW.map=ltex('marble',[.25,.25]);
 function worldFloorUV(g){const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),p.getY(i));uv.needsUpdate=true}
 const lfShape=new THREE.Shape([new THREE.Vector2(-LW/2,-LZ1),new THREE.Vector2(LW/2,-LZ1),new THREE.Vector2(LW/2,-LZ0),new THREE.Vector2(-LW/2,-LZ0)]);

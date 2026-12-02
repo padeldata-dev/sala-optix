@@ -55,6 +55,13 @@ const zHairM=new THREE.MeshLambertMaterial({color:0x14110e});
 const zEyeM=new THREE.MeshBasicMaterial({color:0xffd040,toneMapped:false});zEyeM.color.setRGB(3,1.6,.3);
 const Z_SHIRTS=[0x4a4339,0x2c3448,0x5a2420,0x283226,0x5e584c,0x322a2a],Z_PANTS=[0x1e2128,0x332c22,0x242424,0x2c3448],Z_SKIN=[0x6e7a5c,0x7a7c66,0x65705a,0x80786a];
 function zMat(col,map){return new THREE.MeshLambertMaterial({color:col,map,emissive:col,emissiveIntensity:.1,alphaTest:map===zClothT?.5:0})}
+/* junta los hijos directos de un grupo que comparten material (se hornea su posición en la geometría) */
+function zMergeKids(g,mat){const ks=g.children.filter(c=>c.isMesh&&c.material===mat&&!c.children.length);if(ks.length<2)return;let n=0;
+  const geos=ks.map(c=>{c.updateMatrix();const q=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();q.applyMatrix4(c.matrix);n+=q.attributes.position.count;return q});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let k=0;
+  geos.forEach(q=>{P.set(q.attributes.position.array,k*3);N.set(q.attributes.normal.array,k*3);if(q.attributes.uv)U.set(q.attributes.uv.array,k*2);k+=q.attributes.position.count});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));G.computeBoundingSphere();
+  ks.forEach(c=>g.remove(c));g.add(new THREE.Mesh(G,mat))}
 function makeZombie(runner){const root=new THREE.Group(),k=.93+Math.random()*.15,pick=a=>a[Math.random()*a.length|0];
   const sc=pick(Z_SKIN),skin=zMat(sc,zSkinT),face=zMat(sc,zFaceT),shirt=zMat(pick(Z_SHIRTS),zClothT),pants=zMat(pick(Z_PANTS),zClothT);shirt.side=pants.side=THREE.DoubleSide;
   const body=new THREE.Group();body.scale.setScalar(k);root.add(body);
@@ -70,6 +77,8 @@ function makeZombie(runner){const root=new THREE.Group(),k=.93+Math.random()*.15
   const arm=sx=>{const sh=new THREE.Group();sh.position.set(sx*.22,.6,0);spine.add(sh);M(zGeo.joint,shirt,sh,0,0,0,.08,.08,.08);M(zGeo.limb,shirt,sh,0,-.16,0,1,.32,1);
     const el=new THREE.Group();el.position.y=-.32;sh.add(el);M(zGeo.limb,skin,el,0,-.14,0,.85,.3,.85);M(zGeo.hand,skin,el,0,-.33,0);return{sh,el}};
   const L={hips,spine,neck,head,jaw,lL:leg(-1),lR:leg(1),aL:arm(-1),aR:arm(1)};
+  /* menos llamadas de dibujo: en cada articulación, las piezas del mismo material van en una sola malla */
+  for(const a of[L.aL,L.aR]){zMergeKids(a.sh,shirt);zMergeKids(a.el,skin)}zMergeKids(head,zEyeM);
   const hitH=new THREE.Mesh(zGeo.hitHead,new THREE.MeshBasicMaterial({visible:false}));hitH.position.y=.2;neck.add(hitH);
   const hitB=new THREE.Mesh(zGeo.hitBody,new THREE.MeshBasicMaterial({visible:false}));hitB.position.y=.45;hips.add(hitB);
   const sh=new THREE.Mesh(zGeo.shadow,new THREE.MeshBasicMaterial({map:zShadowT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.scale.setScalar(.9);root.add(sh);
@@ -174,7 +183,7 @@ function zmPop(n){const s=document.createElement('span');s.textContent='+'+n;s.c
 function zmAddPts(n){ZM.pts+=n;ZM.earned=(ZM.earned||0)+n;zmPop(n);zmHud()}
 /* ---- ciclo de partida ---- */
 function zmCount(r){return Math.min(40,3+r*2)}
-function zmStart(){track('zombis');arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
+function zmStart(){track('zombis');goreClear();arsLoad();zgLoad();ZM.state='on';ZM.round=0;ZM.pts=0;ZM.earned=0;ZM.hp=100;ZM.maxHp=100;ZM.up={};ZM.laser=false;ZM.reload=0;ZM.armed=true;ZM.trig=false;zmStoreReset();ZM.slots=hasPop?['pistola','palomitas']:['pistola'];zmSetWeapon(hasPop?'palomitas':'pistola');if(hasPop)setTimeout(()=>toast(touch?'🍿 ¡Dispara tus palomitas! Botón ⇄ para cambiar a la pistola':'🍿 ¡Dispara tus palomitas! Q para cambiar a la pistola'),4200);gun.visible=true;document.body.classList.add('zmode');$('zmHud').hidden=false;
   zmSiren();zmMsg('<b>¡ESTÁN AQUÍ!</b><small>Has cogido la pistola del esqueleto</small>',3);ctxHint(touch?'🔫 Botón rojo para disparar · acércate a las tizas de la pared para comprar':'🔫 Clic para disparar · '+K('R')+' recargar · '+K('E')+' comprar en las tizas de la pared · '+K('Q')+' cambiar de arma',8);
   ZDOORS.forEach(d=>{d.want=0;d.shake=1.2});zmNextRound(3.5)}
 function zmNextRound(delay){ZM.round++;ZM.left=zmCount(ZM.round);ZM.spawnT=delay;ZM.pauseT=0;if(ZM.round%10===0){ZM.bossDue=true;ZM.left++}
@@ -208,7 +217,7 @@ function zmFire(){if(!ZM.armed||ZM.state!=='on'||ZM.draw>0)return;
     if(W.ray&&lastPt)endPt=lastPt}
   if(endPt)zmBeam(endPt);
   if(hitBy.size){SFX.hit([...hitBy.values()].some(e=>e.head));const cr=$('cross');cr.classList.add('hm');clearTimeout(cr._hm);cr._hm=setTimeout(()=>cr.classList.remove('hm'),120)}
-  hitBy.forEach((e,z)=>{z.hp-=e.d;z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));zmBlood(e.pt,e.head);if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
+  hitBy.forEach((e,z)=>{z.hp-=e.d;goreHit(z,e,W,z.hp<=0);z.flinch=Math.min(1.5,.6+W.kick*.4);if(W.slow)z.slowT=W.slow;if(W.push)z.pushV=Math.min(W.push*1.4,(z.pushV||0)+W.push*e.n/W.pellets*(z.type==='bruto'?.35:z.boss?.15:1));if(AU.on)noiseHit(700,'bandpass',.09,.4,250);
     if(z.boss)$('zmBossHp').style.width=Math.max(0,100*z.hp/z.hpMax)+'%';
     if(z.hp<=0){z.state='dead';z.st=0;z.moving=false;SFX.kill();zmAddPts(Math.round((e.head?100:60)*(z.ptsK||1)));if(z.boss)zmBossDead(z);if(AU.on)setTimeout(()=>noiseHit(z.S>1.2?90:160,'lowpass',.35,.6),350)}else zmAddPts(10)});
   if(ZM.mag===0)setTimeout(zmReload,250);zmHud()}
@@ -228,6 +237,7 @@ function updateZombies(t,dt){
   zmRedL.intensity=(ZM.state==='on'&&BSM.below)?(.9+.9*Math.max(0,Math.sin(t*3.2))):0;
   ZDOORS.forEach(d=>{d.open+=(d.want-d.open)*(1-Math.exp(-dt*(d.want?5:2)));d.shake=Math.max(0,d.shake-dt);d.hinge.rotation.y=-d.open*1.55+(d.shake>0?Math.sin(t*55)*.035*Math.min(1,d.shake*2):0);d.glow.material.opacity=d.open*.5});
   if(ZM.flash>0){ZM.flash-=dt;const v=ZM.flash>0;gun.userData.flash.visible=v;zmFlashL.intensity=v?2.2:0;if(v)camera.localToWorld(zmFlashL.position.set(.16,-.1,-.6))}else{gun.userData.flash.visible=false;zmFlashL.intensity=0}
+  updateGore(dt);
   for(let i=zBlood.length-1;i>=0;i--){const b=zBlood[i];b.t-=dt;if(b.spr){b.o.scale.multiplyScalar(1+dt*2);b.o.material.opacity=Math.max(0,b.t/.35)}else if(b.t<3)b.o.material.opacity=.85*Math.max(0,b.t/3);if(b.t<=0){scene.remove(b.o);zBlood.splice(i,1)}}
   if(ZM.msgT>0){ZM.msgT-=dt;if(ZM.msgT<=0)$('zmMsg').classList.remove('on')}
   if(ZM.state==='dead'){ZM.deadT-=dt;$('zmHurt').style.opacity=Math.min(1,.6+(3.2-ZM.deadT)*.3);if(ZM.deadT<=0){ZM.state='idle';$('zmHud').hidden=true;$('zmHurt').style.opacity=0;
