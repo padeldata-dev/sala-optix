@@ -132,3 +132,9 @@ addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||(e.target.c
   toast('Sensibilidad del ratón: '+Math.round(sens/.0022*100)+' %')});
 document.addEventListener('mousedown',e=>{if(ZM.armed&&mode==='explore'&&e.button===0&&(locked||lockFail)&&!menuOpen&&$('cbig').hidden){ZM.trig=true;zmFire();return}if(locked&&mode==='explore'&&e.button===0&&aimTarget&&$('cbig').hidden)interactWith(aimTarget)});
 {const f=$('zmFire'),r=$('zmRel');f.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ZM.trig=true;zmFire()});['pointerup','pointercancel','pointerleave'].forEach(ev=>f.addEventListener(ev,()=>ZM.trig=false));document.addEventListener('mouseup',()=>ZM.trig=false);$('zmBuyBtn').addEventListener('click',zmBuy);$('zmSwap').addEventListener('click',zmSwap);r.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();zmReload()});[f,r].forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()))}
+
+/* en modo explorar, moverse (WASD o flechas) cierra la imagen que estés mirando y te devuelve el control del ratón */
+addEventListener('keydown',e=>{if(mode!=='explore'||touch||menuOpen||e.repeat||(e.target.closest&&e.target.closest('input,textarea')))return;
+  const mov=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code);if(!mov)return;
+  const cb=$('cbig');if(!cb.hidden){cb.hidden=true;cb.className='cbig';$('cbigW').style.transform=''}
+  if(!locked&&cb.hidden)requestLock()});

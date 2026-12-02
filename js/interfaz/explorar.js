@@ -5,6 +5,9 @@ const keys={};let exploreOn=false,locked=false,aimTick=0,aimTarget=null;
 /* ratón: el movimiento se acumula y se aplica en cada fotograma, con un suavizado muy corto */
 const pend={x:0,y:0};let sens=.0022,lockFail=0,mouseLook=null;
 try{const v=parseFloat(localStorage.getItem('sala-sens'));if(v>0)sens=v}catch(e){}
+/* volver a andar sin pasos extra: al cerrar una imagen o un panel en modo explorar, el ratón vuelve a quedar capturado
+   (solo si viene de un clic o una tecla: el navegador no deja capturarlo por su cuenta) */
+function relock(){if(mode==='explore'&&!touch&&!locked&&!menuOpen&&$('cbig').hidden&&(!navigator.userActivation||navigator.userActivation.isActive))requestLock()}
 function requestLock(){
   if(touch||locked||!canvas.requestPointerLock)return;
   const plain=()=>{try{const q=canvas.requestPointerLock();if(q&&q.catch)q.catch(()=>{lockFail++})}catch(e){lockFail++}};

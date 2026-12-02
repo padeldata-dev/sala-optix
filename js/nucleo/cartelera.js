@@ -18,7 +18,7 @@ let menuOpen=false,menuPanel='menu';
 function openMenu(id){id=typeof id==='string'?id:'menu';if(!menuOpen&&typeof SFX!=='undefined')SFX.ui(true);if(menuOpen&&menuPanel!==id){$(menuPanel).classList.remove('open')}
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();menuOpen=true;menuPanel=id;$(id).classList.add('open');$('scrim').classList.add('on');document.body.classList.add('panel-open');
   if(id==='menu'){$('menuBtn').setAttribute('aria-expanded','true');setTimeout(()=>{const a=cart.querySelector('[aria-pressed="true"]')||cart.firstChild;a&&a.focus()},60)}else if(id==='taq'||id==='album'||id==='pasaporte'||id==='zmrank')setTimeout(()=>$({taq:'taqClose',album:'albClose',pasaporte:'passClose',zmrank:'zrClose'}[id]).focus(),30);else setTimeout(()=>{const n=$('tbName');(touch?$('tbClose'):(n.value.trim().length>1?$('tbBody'):n)).focus({preventScroll:true})},30)}
-function closeMenu(){if(!menuOpen)return;SFX.ui(false);menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');document.body.classList.remove('panel-open');$('menuBtn').setAttribute('aria-expanded','false')}
+function closeMenu(){if(!menuOpen)return;SFX.ui(false);menuOpen=false;$(menuPanel).classList.remove('open');$('scrim').classList.remove('on');document.body.classList.remove('panel-open');$('menuBtn').setAttribute('aria-expanded','false');relock()}
 $('menuBtn').addEventListener('click',()=>menuOpen?closeMenu():openMenu());
 $('menuClose').addEventListener('click',()=>{closeMenu();$('menuBtn').focus()});
 $('scrim').addEventListener('click',closeMenu);

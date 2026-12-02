@@ -166,3 +166,5 @@ body.tren .intro,body.tren .corr,body.tren .top,body.tren #toast{display:none!im
 .trbarT{top:0}.trbarB{bottom:0}
 body.tren .trbar{height:12vh}
 #zmRes.vacio{color:#ff4a4a}
+.cbig .cbHint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.55);color:#f4ede0;font-size:14px;font-weight:600;pointer-events:none;white-space:nowrap}
+body.touchdev .cbig .cbHint{font-size:13px}

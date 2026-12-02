@@ -69,9 +69,9 @@ $('passClose').addEventListener('click',closeMenu);$('passOpenMenu').addEventLis
 /* ---------- Álbum ---------- */
 $('albClose').addEventListener('click',closeMenu);$('zrClose').addEventListener('click',closeMenu);$('zrOpenMenu').addEventListener('click',()=>zmRankOpen(null));$('zrForm').addEventListener('submit',zmRankSend);$('albOpenMenu').addEventListener('click',openAlbum);$('taqAlb').addEventListener('click',openAlbum);
 $('albSell').addEventListener('click',sellDups);$('pkOk').addEventListener('click',closePack);
-$('cbig').addEventListener('click',()=>{$('cbig').hidden=true;$('cbig').className='cbig';$('cbigW').style.transform=''});
+$('cbig').addEventListener('click',()=>{$('cbig').hidden=true;$('cbig').className='cbig';$('cbigW').style.transform='';relock()});
 $('cbig').addEventListener('pointermove',e=>{if(!$('cbig').classList.contains('iscard')||reduceMotion)return;const r=$('cbigW').getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;$('cbigW').style.transform=`perspective(800px) rotateY(${dx*18}deg) rotateX(${-dy*18}deg)`});
-$('cbig').addEventListener('pointerleave',()=>$('cbigW').style.transform='')
+$('cbig').addEventListener('pointerleave',()=>$('cbigW').style.transform='');if(touch)$('cbHint').textContent='Toca para volver'
 /* ---------- Taquilla ---------- */
 $('taqClose').addEventListener('click',closeMenu);$('taqCart').addEventListener('click',()=>openMenu('menu'));
 /* monedero: al pulsarlo se abre una ficha que explica dólares y tickets */

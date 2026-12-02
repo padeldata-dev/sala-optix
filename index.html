@@ -140,7 +140,7 @@ window.OPTIX_SRC=Promise.all(OPTIX_BLOQUES.map(function(f){return fetch('js/'+f,
 <div class="mkfade" id="mkFade"></div>
 <div class="trflash" id="trFlash"></div><div class="trbar trbarT"></div><div class="trbar trbarB"></div><div class="trvig" id="trVig"></div>
 <div class="hold" id="hold" hidden><button type="button" id="holdBtn"><span class="ring"><i>▶</i></span><span><b id="holdT"></b><small id="holdS">Mantén pulsado para ir a la sala</small></span></button></div>
-<div class="cbig" id="cbig" hidden><div class="cwrap" id="cbigW"><img id="cbigImg" alt=""><span class="shine"></span></div></div>
+<div class="cbig" id="cbig" hidden><div class="cwrap" id="cbigW"><img id="cbigImg" alt=""><span class="shine"></span></div><p class="cbHint" id="cbHint">Clic o muévete para seguir</p></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
 <button type="button" id="popDrop" aria-label="Tirar las palomitas al suelo">🍿 Tirar palomitas</button>
@@ -152,7 +152,7 @@ window.OPTIX_SRC=Promise.all(OPTIX_BLOQUES.map(function(f){return fetch('js/'+f,
 <button type="button" id="zmFire" aria-label="Disparar"><svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="#fff" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/><circle cx="20" cy="20" r="2" fill="#fff"/></svg></button><button type="button" id="zmRel" aria-label="Recargar">↻</button><button type="button" id="zmBuyBtn" hidden>Comprar</button><button type="button" id="zmSwap" hidden aria-label="Cambiar de arma">⇄</button></div>
 <div class="rotcard" id="rotCard" role="dialog" aria-labelledby="rotT" hidden><span class="ri" aria-hidden="true">📱</span><p class="rt" id="rotT">Mejor en horizontal</p><p class="rs" id="rotS"></p><div class="rb"><button type="button" class="go" id="rotGo">⤢ Pantalla completa</button><button type="button" id="rotNo">Seguir así</button></div></div>
 <div id="cross" aria-hidden="true"></div><div id="crossTip" aria-live="polite"></div>
-<div class="xpanel" id="lockMsg">Haz clic para mirar con el ratón<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado</small></div>
+<div class="xpanel" id="lockMsg">Haz clic o pulsa W para seguir andando<br><small style="font-weight:400;opacity:.75">o arrastra con el botón pulsado para mirar</small></div>
 <div class="xpanel" id="xhelp"></div>
 <div id="guia" role="dialog" aria-live="polite" aria-label="Guía de inicio"><div class="gh"><span class="gn" id="guiaN">PASO 1 DE 4</span><span class="gd" id="guiaD"><i></i><i></i><i></i><i></i></span></div><h4 id="guiaT"></h4><p id="guiaP"></p><div class="gbar"><b id="guiaB"></b></div><div class="gb"><button type="button" id="guiaSkip">Saltar guía</button><button type="button" class="go" id="guiaNext" hidden>Siguiente</button></div></div><div class="gzone" id="gzL"></div><div class="gzone" id="gzR"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
