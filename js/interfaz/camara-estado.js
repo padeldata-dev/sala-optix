@@ -91,9 +91,9 @@ canvas.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1}
   if(!dragging)return;
   const dx=e.clientX-lx,dy=e.clientY-ly;
-  yawT=Math.max(-.95,Math.min(.95,yawT+dx*.004));
+  const yl=mode==='tren'?1.6:.95;yawT=Math.max(-yl,Math.min(yl,yawT+dx*.004));
   if(mode==='corridor'){if(Math.abs(dy)>Math.abs(dx)*.6)advance(-dy*(e.pointerType==='mouse'?.0014:.0024))}
-  else pitchT=Math.max(-.35,Math.min(.4,pitchT+dy*.003));
+  else pitchT=mode==='tren'?Math.max(-.6,Math.min(.6,pitchT+dy*.003)):Math.max(-.35,Math.min(.4,pitchT+dy*.003));
   lx=e.clientX;ly=e.clientY;$('hint').classList.add('gone');
 });
 addEventListener('wheel',e=>{if(mode!=='corridor'||menuOpen)return;e.preventDefault();advance(e.deltaY*(e.deltaMode===1?16:1)*.00045)},{passive:false});

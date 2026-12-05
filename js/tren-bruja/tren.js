@@ -238,28 +238,29 @@ function trSonidoOn(){if(!AU.on||TRS.on)return;TRS.on=true;const c=AU.ctx;
   TRS.bus.connect(TRS.comp);TRS.bus.connect(TRS.rev).connect(wet).connect(TRS.comp);TRS.comp.connect(TRS.out).connect(AU.master);AU.bus=TRS.bus;
   const loop=(type,f,q,g)=>{const n=c.createBufferSource();n.buffer=AU.white;n.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;const e=c.createGain();e.gain.value=g;n.connect(b).connect(e).connect(TRS.bus);n.start();return {n,b,e}};
   TRS.rum=loop('lowpass',120,0,0);TRS.squ=loop('bandpass',3400,18,0);TRS.wind=loop('bandpass',650,.8,0);
-  /* fondo: un zumbido grave y un coro oscuro que respira */
-  TRS.dr=[[41.2,'sine',.07],[55,'sine',.05],[82.4,'sawtooth',.012],[98,'sawtooth',.008],[110.4,'sawtooth',.008]].map(([f,type,g],i)=>{const o=c.createOscillator(),lp=c.createBiquadFilter(),e=c.createGain();o.type=type;o.frequency.value=f;o.detune.value=(i-2)*7;lp.type='lowpass';lp.frequency.value=380;
-    o.connect(lp).connect(e).connect(TRS.bus);e.gain.value=0;o.start();aSet(e.gain,g,1.5);return {o,e}});
-  /* caja de música desafinada que suena a lo lejos */
-  TRS.mel=[659.3,784,880,987.8,1046.5,987.8,880,830.6,659.3,0,523.3,587.3,659.3,0,830.6,880];TRS.mi=0;TRS.mt=aNow()+.8;
-  TRS.iv=setInterval(()=>{if(!TRS.on)return;const t0=aNow();while(TRS.mt<t0+(AU.ahead||.5)+.1){const f=TRS.mel[TRS.mi++%TRS.mel.length];if(f)trCampanita(f*(.995+Math.random()*.01),TRS.mt);TRS.mt+=.42}},200)}
+  /* música: solo la canción del tren (la de Fran), sin el zumbido ni la cajita de antes */
+  TRS.dr=[];trMusica(true)}
+/* la canción del tren: suena desde que arranca la vagoneta hasta que vuelve a la estación, y se apaga con un fundido */
+const TRMUS={el:null,v:0,want:0,iv:0};
+function trMusica(on){if(on){if(!TRMUS.el){const a=new Audio('media/sonidos/musica-tren.mp3');a.preload='auto';TRMUS.el=a}const a=TRMUS.el;try{a.currentTime=0}catch(e){}a.volume=0;TRMUS.v=0;a.play().catch(()=>{})}
+  TRMUS.want=on&&AU.on?.75:0;clearInterval(TRMUS.iv);TRMUS.iv=setInterval(()=>{const a=TRMUS.el;if(!a)return;TRMUS.v+=(TRMUS.want-TRMUS.v)*(TRMUS.want?.25:.12);if(Math.abs(TRMUS.v-TRMUS.want)<.01)TRMUS.v=TRMUS.want;a.volume=Math.max(0,Math.min(1,TRMUS.v));
+    if(!TRMUS.want&&TRMUS.v===0){a.pause();clearInterval(TRMUS.iv)}},100)}
 function trCampanita(f,t){const c=AU.ctx;for(const [k,g] of[[1,.03],[2.01,.012],[3.98,.006]]){const o=c.createOscillator(),e=c.createGain();o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g*(TRS.melK||1),t+.005);e.gain.exponentialRampToValueAtTime(.0001,t+1.4/k);o.connect(e).connect(TRS.bus);o.start(t);o.stop(t+1.5)}}
 function trSonidoOff(){if(!TRS.on)return;TRS.on=false;clearInterval(TRS.iv);const t=AU.ctx?aNow()+1.2:0;
   [TRS.rum,TRS.squ,TRS.wind].forEach(x=>{try{aSet(x.e.gain,0,.15);x.n.stop(t)}catch(e){}});TRS.dr.forEach(x=>{try{aSet(x.e.gain,0,.3);x.o.stop(t)}catch(e){}});
-  AU.bus=null;const o=TRS.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},3500)}
+  trMusica(false);AU.bus=null;const o=TRS.out;setTimeout(()=>{try{o.disconnect()}catch(e){}},3500)}
 /* traqueteo: golpe metálico de la rueda en la junta de la vía + el «tum» del chasis, dos veces (ruedas delanteras y traseras) */
-function trClack(v){if(!AU.on)return;const g=Math.min(.45,.18+v*.06),una=k=>{noiseHit(2900,'bandpass',.035,g*k);SFX.tone(1850+Math.random()*80,.06,.03*k,'triangle');noiseHit(85,'lowpass',.12,g*1.6*k)};una(1);setTimeout(()=>una(.8),Math.max(60,170-v*25))}
+function trClack(v){if(!AU.on)return;const g=Math.min(.45,.18+v*.06),una=k=>{if(!sndPlay('metalclick',{g:.28*k,rate:.55+Math.random()*.1}))noiseHit(2900,'bandpass',.035,g*k);noiseHit(85,'lowpass',.12,g*1.6*k)};una(1);setTimeout(()=>una(.8),Math.max(60,170-v*25))}
 function trCarcajada(k){if(!AU.on)return;k=k||1;for(let i=0;i<8;i++){const f=(980-i*45)*(.9+Math.random()*.2);SFX.tone(f,.11,.05*k,'sawtooth',f*.82,i*.13);SFX.tone(f*1.5,.09,.02*k,'square',f*1.2,i*.13)}}
-function trGrito(){if(!AU.on)return;noiseHit(2400,'bandpass',1.1,.45,800);SFX.tone(940,.9,.09,'sawtooth',380);SFX.tone(1410,.8,.05,'square',560);SFX.tone(470,1,.06,'sawtooth',210)}
-function trGolpe(){if(!AU.on)return;zmChord([92.5,98,138.6,146.8],1.6,.11);noiseHit(260,'lowpass',.7,.7,50);SFX.tone(2600,.5,.04,'sawtooth',1300)}
-function trTrueno(){if(!AU.on)return;noiseHit(900,'bandpass',.25,.35,200);setTimeout(()=>noiseHit(140,'lowpass',2.4,.75,35),120)}
+function trGrito(){if(!AU.on)return;if(sndPlay('zombi',{list:SND.voz.grita.map(i=>'zombi-'+i),g:.7,rate:1.1}))return;noiseHit(2400,'bandpass',1.1,.45,800);SFX.tone(940,.9,.09,'sawtooth',380);SFX.tone(1410,.8,.05,'square',560);SFX.tone(470,1,.06,'sawtooth',210)}
+function trGolpe(){if(!AU.on)return;sndPlay('zombi',{list:SND.voz.golpe.map(i=>'zombi-'+i),g:.55,rate:.8});zmChord([92.5,98,138.6,146.8],1.6,.11);noiseHit(260,'lowpass',.7,.7,50);SFX.tone(2600,.5,.04,'sawtooth',1300)}
+function trTrueno(){if(!AU.on)return;if(sndPlay('trueno',{g:.6}))return;noiseHit(900,'bandpass',.25,.35,200);setTimeout(()=>noiseHit(140,'lowpass',2.4,.75,35),120)}
 function trSusurro(){if(!AU.on)return;for(let i=0;i<7;i++)setTimeout(()=>noiseHit(2400+Math.random()*2400,'bandpass',.5+Math.random()*.4,.06,1200+Math.random()*2000),i*260)}
 function trLatido(){SFX.beat()}
-function trPuerta(){if(!AU.on)return;noiseHit(380,'bandpass',.35,.35,160);noiseHit(110,'lowpass',.4,.6,45)}
+function trPuerta(){if(!AU.on)return;if(sndPlay('creak',{g:.5,rate:.7})){noiseHit(110,'lowpass',.4,.5,45);return}noiseHit(380,'bandpass',.35,.35,160);noiseHit(110,'lowpass',.4,.6,45)}
 function trSirena(){if(!AU.on)return;for(let i=0;i<4;i++){SFX.tone(720,.32,.035,'square',980,i*.7);SFX.tone(980,.32,.035,'square',720,i*.7+.35)}}
 function trOrgano(){if(!AU.on)return;zmChord([65.4,77.8,92.5,103.8,130.8],3.2,.07)}
-function trPasos(n){if(!AU.on)return;for(let i=0;i<n;i++)setTimeout(()=>{noiseHit(380,'lowpass',.08,.32);noiseHit(1800,'bandpass',.03,.08)},i*240)}
+function trPasos(n){if(!AU.on)return;for(let i=0;i<n;i++)setTimeout(()=>{sndPlay('paso-wood',{g:.55,rate:.85,jit:.1})||(noiseHit(380,'lowpass',.08,.32),noiseHit(1800,'bandpass',.03,.08))},i*240)}
 function trZas(){if(!AU.on)return;noiseHit(2800,'bandpass',.2,.55,500);noiseHit(160,'lowpass',.35,.85,40)}
 function trCadenas(){if(!AU.on)return;for(let i=0;i<9;i++)setTimeout(()=>noiseHit(4200+Math.random()*3000,'bandpass',.05,.09),i*70+Math.random()*40)}
 /* ---------- subir, recorrido y bajar ---------- */
@@ -275,7 +276,10 @@ function trSubir(){if(TREN.on||!TRST)return;if(mode==='play'||mode==='game'||mod
   later(300,()=>{if(AU.on){SFX.tone(1568,.5,.05,'triangle');SFX.tone(1568,.5,.05,'triangle',0,.35);noiseHit(900,'bandpass',.12,.2)}});
 }
 /* cámara durante todo el viaje (modo 'tren') */
-function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;yaw+=(yawT-yaw)*(1-Math.exp(-dt*6));pitch+=(pitchT-pitch)*(1-Math.exp(-dt*6));if(!dragging){yawT*=1-dt*.4;pitchT*=1-dt*.4}
+function updateTrenCam(dt,time){const T=TREN,S=TRST;T.t+=dt;
+  /* mirar: en ordenador basta con mover el ratón (sin arrastrar); en el móvil, arrastrando, y vuelve al frente despacio */
+  if(!touch){yawT=-px*1.5;pitchT=-py*.6}else if(!dragging){yawT*=1-dt*.15;pitchT*=1-dt*.15}
+  yaw+=(yawT-yaw)*(1-Math.exp(-dt*5));pitch+=(pitchT-pitch)*(1-Math.exp(-dt*5));
   if(T.ph==='subir'||T.ph==='salida'){/* en la estación: de donde estabas al asiento, y la vagoneta arranca hacia las puertas */
     const seat=S.cart.localToWorld(new THREE.Vector3(0,1.55,-.35)),ahead=S.cart.localToWorld(new THREE.Vector3(0,1.0,3));
     if(T.ph==='subir'){const k=Math.min(1,T.t/1.6),e=k*k*(3-2*k);camera.position.lerpVectors(T.from,seat,e);const q=new THREE.Quaternion();const m=new THREE.Matrix4().lookAt(seat,ahead,camera.up);q.setFromRotationMatrix(m);camera.quaternion.copy(T.fromQ).slerp(q,e);
@@ -310,7 +314,7 @@ function trViaje(dt,time){const T=TREN,E=TR_ESC,X=TRX_,s0=T.s;
   const p=trSample(T.s).clone(),pa=trSample(Math.min(TRL,T.s+.8)).clone();T.vagon.position.copy(p).setY(p.y-.38);T.vagon.lookAt(pa.x,p.y-.38+(pa.y-p.y),pa.z);
   const eye=_trA.copy(p).setY(p.y+1.2);const la=trSample(Math.min(TRL,T.s+3)).clone();la.y+=.95;
   let fw=0,fp=null;for(const [a,b,f] of TR_FOCO){if(T.s>a&&T.s<b){fw=Math.min(1,(T.s-a)/2,(b-T.s)/1.5);fp=f();break}}
-  T.fw=(T.fw||0)+(fw-(T.fw||0))*Math.min(1,dt*3);if(fp){T.fp=fp}if(T.fp&&T.fw>.01){_trB.copy(T.fp);_trB.y=p.y+1.1;la.lerp(_trB,T.fw*.8)}
+  T.fw=(T.fw||0)+(fw-(T.fw||0))*Math.min(1,dt*3);if(fp){T.fp=fp}if(T.fp&&T.fw>.01){_trB.copy(T.fp);_trB.y=p.y+1.1;la.lerp(_trB,T.fw*.5)}
   T.shake=Math.max(0,T.shake-dt*1.6);const sh=T.shake*.06+T.v*.004;
   eye.x+=(Math.random()-.5)*sh;eye.y+=(Math.random()-.5)*sh+Math.sin(time*9)*.004*T.v;
   camera.position.copy(trG.localToWorld(eye));camera.lookAt(trG.localToWorld(la));camera.rotateY(yaw);camera.rotateX(pitch);

@@ -83,7 +83,8 @@ function frameBody(){
     aSet(AU.neon.gain,neonLevel*.03/(1+dl*.12),.02);
     const inCorr=curPos.z>BACK;aSet(AU.roomLP.frequency,inCorr?240:dark?220:380,.4);aSet(AU.room.gain,inCorr?.45:dark?.3:.6,.6);
     const inRoom=updateRoomAudio();
-    musicLevel(mode==='tour'||BSM.below?0:dark?0:inCorr?(inRoom?.12:1):(mode==='play'?.3:.4));
+    if(mode==='tren'){aSet(AU.room.gain,0,.3);aSet(AU.neon.gain,0,.3)}
+    musicLevel(mode==='tour'||mode==='tren'||BSM.below?0:dark?0:inCorr?(inRoom?.12:1):(mode==='play'?.3:.4));
     if(MU.ready)aSet(MU.padLP.frequency,inCorr?950:650,1);
   }
 
