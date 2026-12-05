@@ -111,7 +111,8 @@ body.playing .hold{display:none}
 @keyframes pkshake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.03)}}
 @keyframes pktear{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(.2) rotate(-25deg);opacity:0}}
 .pkcards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.fc{width:min(28vw,170px);aspect-ratio:300/420;perspective:900px;position:relative}
+.pk[hidden]{display:none}/* el sobre abierto no debe ocupar sitio (si no, empuja los botones fuera de la pantalla) */
+.pack{overflow-y:auto}.fc{width:min(28vw,170px,37vh);aspect-ratio:300/420;perspective:900px;position:relative}
 .fci{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
 .fc.flip .fci{transform:rotateY(180deg)}
 .fcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden}
@@ -123,6 +124,14 @@ body.playing .hold{display:none}
 .fc.gold.flip{filter:drop-shadow(0 0 18px rgba(255,200,60,.8))}
 .pkok{font:700 15px/1 "Instrument Sans",system-ui,sans-serif;background:#d81f33;color:#fff;border:0;border-radius:999px;padding:14px 22px;cursor:pointer}
 .pkok[hidden]{display:none}
+.pkrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.pkrow[hidden],.pkkeys[hidden]{display:none}
+.pkalb{font:700 15px/1 "Instrument Sans",system-ui,sans-serif;background:transparent;color:#f3ebe3;border:1px solid rgba(243,235,227,.45);border-radius:999px;padding:14px 22px;cursor:pointer}
+.pkalb:hover{border-color:#f3ebe3}.pkok:focus-visible,.pkalb:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pkkeys{margin:0;color:rgba(243,235,227,.55);font:500 12.5px/1.3 "Instrument Sans",system-ui,sans-serif;text-align:center}
+/* antes de abrir: el aviso grande y latiendo, para que quede claro dónde pulsar */
+.pack.cerrado .pkhint{font:800 22px/1.1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em;color:#ffd84a;animation:pkLat 1.3s ease-in-out infinite}
+.pack.cerrado{cursor:pointer}
+@keyframes pkLat{50%{opacity:.55;transform:scale(.97)}}@media (prefers-reduced-motion:reduce){.pack.cerrado .pkhint{animation:none}}
 .pkhint{color:rgba(243,235,227,.8);font:500 14px/1.3 "Instrument Sans",system-ui,sans-serif;margin:0;text-align:center}
 .cbig{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(6,2,3,.85);cursor:zoom-out}
 .cbig[hidden]{display:none}.cbig img{width:min(78vw,340px);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}

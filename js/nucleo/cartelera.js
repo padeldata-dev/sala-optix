@@ -29,7 +29,7 @@ $('backBtn').addEventListener('click',()=>backToCorridor());
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&PH.on){photoExit();return}
   if(e.key==='Escape'&&!$('cbig').hidden){$('cbig').hidden=true;return}
-  if(e.key==='Escape'&&!$('pack').hidden){if(!$('pkOk').hidden)closePack();return}
+  if(!$('pack').hidden){if(PACK_DONE&&(e.key==='Escape'||e.key==='Enter'||/^(w|a|s|d|arrow)/i.test(e.key))){e.preventDefault();closePack()}else if(!PACK_DONE&&(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E')){e.preventDefault();PACK_GO&&PACK_GO()}return}
   if(e.key==='Escape'&&mode==='game'&&!menuOpen){gameExit();return}
   if(e.key==='Escape'){if(menuOpen){const p=menuPanel;closeMenu();if(p==='menu')$('menuBtn').focus()}else exitSala();return}
   if(mode!=='corridor'||menuOpen)return;
