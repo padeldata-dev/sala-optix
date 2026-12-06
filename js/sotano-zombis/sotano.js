@@ -32,7 +32,10 @@ function bwall(w,h,x,y,z,ry,tint){if(h===BH){h=BH-.04;y=BASE_Y+h/2}const pg=new 
 const BW=17,BXK=(BW-13)/2,BMID=(BZ0+STZ0)/2,BH=FY-BASE_Y;/* sala principal: 17 m de ancho (antes 13); BXK = lo que se ha separado cada pared lateral */
 const bfloor=new THREE.Mesh(new THREE.PlaneGeometry(BW,STZ0-BZ0),bm({map:stoneF,color:0x9a9a88}));bfloor.rotation.x=-Math.PI/2;bfloor.position.set(0,BASE_Y,BMID);bsG.add(bfloor);
 const bceil=new THREE.Mesh(new THREE.PlaneGeometry(BW,STZ0-BZ0),bm({color:0x0c0c0a}));bceil.rotation.x=Math.PI/2;bceil.position.set(0,FY-.07,BMID);bsG.add(bceil);
-{const a=BW/2-2.5,b=BW/2-1.4;bwall(a,BH,-BW/2+a/2,BASE_Y+BH/2,BZ0,0);bwall(b,BH,BW/2-b/2,BASE_Y+BH/2,BZ0,0);bwall(1.1,BH-2.15,-1.95,BASE_Y+2.15+(BH-2.15)/2,BZ0,0)}{const dz=BMID-3.0,a=dz-.55-BZ0,b=STZ0-(dz+.55);bwall(a,BH,-BW/2,BASE_Y+BH/2,BZ0+a/2,Math.PI/2);bwall(b,BH,-BW/2,BASE_Y+BH/2,STZ0-b/2,Math.PI/2);bwall(1.1,BH-2.15,-BW/2,BASE_Y+2.15+(BH-2.15)/2,dz,Math.PI/2)}{const dz=BMID-3.8,a=dz-.55-BZ0,b=STZ0-(dz+.55);bwall(a,BH,BW/2,BASE_Y+BH/2,BZ0+a/2,-Math.PI/2);bwall(b,BH,BW/2,BASE_Y+BH/2,STZ0-b/2,-Math.PI/2);bwall(1.1,BH-2.15,BW/2,BASE_Y+2.15+(BH-2.15)/2,dz,-Math.PI/2)}
+{const a=BW/2-2.5,b=BW/2-1.4;bwall(a,BH,-BW/2+a/2,BASE_Y+BH/2,BZ0,0);bwall(b,BH,BW/2-b/2,BASE_Y+BH/2,BZ0,0);bwall(1.1,BH-2.15,-1.95,BASE_Y+2.15+(BH-2.15)/2,BZ0,0)}/* paredes laterales con sus puertas: oeste (almacén y calderas) y este (laboratorio y archivo) */
+const KDZ=BMID-.6,ADZ=BMID+1.3;
+function bSide(xw,ry,gaps,tint){let z=BZ0;for(const g of gaps.slice().sort((a,b)=>a-b)){const a=g-.55-z;if(a>.01)bwall(a,BH,xw,BASE_Y+BH/2,z+a/2,ry,tint);bwall(1.1,BH-2.15,xw,BASE_Y+2.15+(BH-2.15)/2,g,ry,tint);z=g+.55}const b=STZ0-z;if(b>.01)bwall(b,BH,xw,BASE_Y+BH/2,z+b/2,ry,tint)}
+bSide(-BW/2,Math.PI/2,[BMID-3.0,KDZ]);bSide(BW/2,-Math.PI/2,[BMID-3.8,ADZ]);
 for(const sx of[-1,1])bwall(BW/2-HX-.06,BH,sx*(HX+.06+(BW/2-HX-.06)/2),BASE_Y+BH/2,STZ0,Math.PI);
 /* hueco de la escalera */
 const SL=HZ1+.3-STZ0;bwall(SL,BH,-HX-.06,BASE_Y+BH/2,(STZ0+HZ1+.3)/2,Math.PI/2,0x9a9a88);bwall(SL,BH,HX+.06,BASE_Y+BH/2,(STZ0+HZ1+.3)/2,-Math.PI/2,0x9a9a88);
@@ -57,9 +60,13 @@ for(let i=0;i<NST;i++){const z=HZ1-(i+.5)*(HZ1-STZ0)/NST,y=FY-(i+1)*BH/NST;const
   const rs=new THREE.Mesh(new THREE.PlaneGeometry(HX*2-.04,BH/NST),bm({color:0x1a120c}));rs.position.set(0,y+BH/NST/2,z+(HZ1-STZ0)/NST/2);bsG.add(rs)}
 const glowDown=new THREE.Mesh(new THREE.PlaneGeometry(HX*2,HZ1-HZ0),new THREE.MeshBasicMaterial({color:0x9a2a10,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));glowDown.rotation.x=-Math.PI/2;glowDown.position.set(0,FY-1.2,(HZ0+HZ1)/2);bsG.add(glowDown);
 function stairY(wx,wz){const [x,z]=toB(wx,wz);if(z>STZ0&&Math.abs(x)<HX)return BASE_Y+Math.max(0,Math.min(1,(z-STZ0)/(HZ1-STZ0)))*BH;return BASE_Y}
-let bsStore=false;const BZONES={lab:false,cine:false};
+let bsStore=false;const BZONES={lab:false,cine:false,archivo:false,calderas:false};
 const bsFree=(x,z)=>!BS_BLOCKS.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]);
-function baseWalk(wx,wz){const [x,z]=toB(wx,wz);if(z>STZ0-.05)return Math.abs(x)<HX-.1&&z<HZ1+CL2+.6;
+function baseWalk(wx,wz){const [x,z]=toB(wx,wz);
+  /* en plena partida la reja del pie de la escalera está echada: no se sube */
+  if(z>STZ0-.05)return Math.abs(x)<HX-.1&&z<HZ1+CL2+.6&&!(ZM.state==='on'&&z>STZ0+.25);
+  if(BZONES.archivo&&x>BW/2-.4&&z>AZ0){return((x>BW/2+.35&&x<AX1-.35&&z>AZ0+.35&&z<AZ1-.35)||(Math.abs(z-ADZ)<.42&&x<BW/2+.6))&&bsFree(x,z)}
+  if(BZONES.calderas&&x<-BW/2+.4&&z>KZ0){return((x<-BW/2-.35&&x>KX0+.35&&z>KZ0+.35&&z<KZ1-.35)||(Math.abs(z-KDZ)<.42&&x>-BW/2-.6))&&bsFree(x,z)}
   if(BZONES.lab&&x>BW/2-.4){const dz=BMID-3.8;return((x<BW/2+4.2-.35&&z>dz-2.2+.35&&z<dz+2.2-.35)||(Math.abs(z-dz)<.42&&x<BW/2+.6))&&bsFree(x,z)}
   if(BZONES.cine&&z<BZ0+.4){return((x>-4.6+.35&&x<1.8-.35&&z>BZ0-6+.35)||(Math.abs(x+1.95)<.42&&z>BZ0-.6))&&bsFree(x,z)}
   if(bsStore&&x<-BW/2+.4){const dz=BMID-3.0;return(x>-BW/2-3.2+.35&&z>dz-1.5+.35&&z<dz+1.5-.35)||(Math.abs(z-dz)<.42&&x>-BW/2-.6)}

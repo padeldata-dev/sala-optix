@@ -116,6 +116,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | sesiones de la sala de cine cada 20 min (`SES`, `sesFilm`, `sesUpdate`), recuadro de la cartelera y marquesina | `js/cine/sesiones.js` |
 | cartela de cambio de sitio (`mkFade(cb,título)`, `fadeCard`) | `js/making-of/making-of.js` |
 | corcho «Sugerencias para Optix Studio» del making of (panel, corcho y envío) | `js/making-of/sugerencias.js`, `functions/api/sugerencias.js` (tabla D1 `sugerencias`) |
+| sótano ampliado: archivo de bobinas y sala de calderas (zonas que se compran), ventajas café y chaleco, rutas por las puertas (`zRuta`, `bsRoom`), reja que te encierra (`REJA`) y golpes tras el logo (`zmLlamada`) | `js/sotano-zombis/ampliacion.js` |
 | tren de la bruja: escenas (`TR_ESC`, `trEscenas`), trazado (`TR_PTS`), velocidad (`trVel`), paradas, sonidos y foto final | `js/tren-bruja/tren.js` |
 | casetas de feria del vestíbulo (globos, latas, grúa de cápsulas) | `js/vestibulo/casetas-feria.js` |
 | mapa y viaje rápido | `js/interfaz/mapa.js` |

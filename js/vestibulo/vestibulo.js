@@ -361,7 +361,7 @@ function doAction(a){
     toast(first?'¡Palomitas para ti! Mira hacia abajo para verlas 🍿':'Ya llevas tus palomitas 🍿 Mira hacia abajo');
     if(AU.on)for(let i=0;i<14;i++)setTimeout(()=>noiseHit(1400+Math.random()*1800,'bandpass',.05,.35+Math.random()*.3),i*70+Math.random()*60)}
 }
-const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',photo:'fotomatón: foto de lo que ves (3, 2, 1…)',shoot:'Tiro al vaso: gana tickets',logo:'Optix Studio',basement:'bajar al sótano…',a3:'¿Qué es esto?',mkexit:'salida al vestíbulo',cans:'Tumba latas: 3 bolas, gana dólares',grua:'Grúa Optix: atrapa cápsulas y gana dólares',darts:'Globos Optix: lanza dardos y gana dólares'};
+const ACTION_LABEL={booth:'taquilla (tickets y cartelera)',popcorn:'palomitas',slot:'tragaperras: ¿qué película toca?',board:'tablón de los fans (leer y escribir)',soon:'pasillo en obras: próxima apertura',photo:'fotomatón: foto de lo que ves (3, 2, 1…)',shoot:'Tiro al vaso: gana tickets',logo:'Optix Studio · ¿qué hay detrás?',basement:'bajar al sótano…',a3:'¿Qué es esto?',mkexit:'salida al vestíbulo',cans:'Tumba latas: 3 bolas, gana dólares',grua:'Grúa Optix: atrapa cápsulas y gana dólares',darts:'Globos Optix: lanza dardos y gana dólares'};
 /* ---- cubo de palomitas en la mano: va con el cuerpo (no con la mirada), así aparece al mirar hacia abajo ---- */
 const holder=new THREE.Group();holder.visible=false;scene.add(holder);
 const held=new THREE.Group();holder.add(held);

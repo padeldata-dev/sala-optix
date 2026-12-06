@@ -4,7 +4,7 @@ const MAP={open:false,t:0,hit:[]};
 function mapSeenBase(){try{return!!localStorage.getItem('optix-sotano')}catch(e){return false}}
 function mapToggle(on){const was=MAP.open;MAP.open=on===undefined?!MAP.open:on;if(MAP.open)try{GUIA.map=true}catch(e){}if(was!==MAP.open)SFX.paper();if(MAP.open)track('mapa');$('mapP').hidden=!MAP.open;$('mapBtn').setAttribute('aria-pressed',String(MAP.open));if(MAP.open)drawMap()}
 function mapLeaveZones(){if(ofIn){ofIn=false;ofG.visible=false}if(mkIn)mkIn=false;if(BSM.below){BSM.below=false;basementMood(false)}}
-function mapGo(dest){if(ZM.state==='on'){toast('🧟 ¡No hay escapatoria! Termina la ronda o sube por las escaleras');return}
+function mapGo(dest){if(ZM.state==='on'){toast('🔒 ¡No hay escapatoria! La reja está echada: de aquí solo se sale muerto');return}
   mapToggle(false);
   if(dest.fn){mapLeaveZones();dest.fn();return}
   mkFade(()=>{mapLeaveZones();if(!exploreOn)startExplore();P.x=dest.x;P.z=dest.z;P.y=floorAt(dest.z);P.yaw=dest.yaw||0;P.pitch=0;P.vx=P.vz=0},dest.name)}

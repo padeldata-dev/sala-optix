@@ -85,7 +85,7 @@ const zBox={g:new THREE.Group(),lid:new THREE.Group(),spin:0,ready:null,glow:nul
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x60b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35}));gl.scale.set(1.8,2.6,1);gl.position.y=1.2;g.add(gl);zBox.glow=gl}
 const STATIONS=[{id:'pistolas',w:'pistolas',price:2500,x:BW/2-.85,z:BMID+2.6,label:'Pistolas dobles',ronda:10},{id:'mun',price:0,x:-4.3,z:BZ0+.85,label:'Munición'},{id:'subfusil',w:'subfusil',price:750,x:1.35,z:BZ0+.85,label:'Subfusil'},{id:'escopeta',w:'escopeta',price:1000,x:BW/2-.85,z:BMID-2.3,label:'Escopeta'},
   {id:'door',price:1000,x:-BW/2+.85,z:DZ,label:'Abrir el almacén'},{id:'box',price:950,x:SX0+1.4,z:DZ,label:'Caja misteriosa'}];
-function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.ronda&&(ZM.round||0)<s.ronda)continue;if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;if(s.opens&&BZONES[s.opens])continue;if(s.zone&&!BZONES[s.zone])continue;if(s.id==='elixir'&&ZM.maxHp>100)continue;if(s.id==='laser'&&ZM.laser)continue;if(s.id==='mejora'&&ZM.up&&ZM.up[ZM.wpn])continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
+function zmStation(){const [px,pz]=bsLocal(P.x,P.z);let best=null,bd=1.35;for(const s of STATIONS){if(s.ronda&&(ZM.round||0)<s.ronda)continue;if(s.id==='door'&&bsStore)continue;if(s.id==='box'&&!bsStore)continue;if(s.opens&&BZONES[s.opens])continue;if(s.zone&&!BZONES[s.zone])continue;if(s.id==='elixir'&&ZM.maxHp>100)continue;if(s.id==='laser'&&ZM.laser)continue;if(s.perk&&ZM.perk&&ZM.perk[s.perk])continue;if(s.id==='mejora'&&ZM.up&&ZM.up[ZM.wpn])continue;const d=Math.hypot(px-s.x,pz-s.z);if(d<bd){bd=d;best=s}}return best}
 function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   if(s.id==='box'&&(zBox.spin>0||zBox.ready)){if(zBox.ready){zmGive(zBox.ready);toast('🎁 ¡'+WEAPONS[zBox.ready].name+'! '+(WEAPONS[zBox.ready].desc||''),4.5);zBox.ready=null;zBox.lidT=0}return}
   const [,precio,mun]=zmStLabel(s);
@@ -98,6 +98,7 @@ function zmBuy(){const s=ZM.buy;if(!s||ZM.state!=='on')return;
   if(s.w){zmGive(s.w);toast('🔫 '+s.label+': '+WEAPONS[s.w].desc,4.5)}
   else if(s.id==='door'){bsStore=true;zPlanks.forEach((p,i)=>p.v=.01+i*.12);toast('🚪 El almacén está abierto… ¿qué guardaba el esqueleto?');if(AU.on){noiseHit(300,'lowpass',.6,.8,80);setTimeout(()=>noiseHit(250,'lowpass',.5,.7,70),300)}}
   else if(s.opens)zOpenZone(s.opens);
+  else if(s.perk){ZM.perk=ZM.perk||{};ZM.perk[s.perk]=true;toast(s.msg,4.5);if(AU.on){zmChord([294,370,440,587],1.6,.06);noiseHit(3500,'bandpass',.1,.25)}}
   else if(s.id==='laser'){ZM.laser=true;toast('🔴 Mira láser montada: más precisión con todas las armas');if(AU.on){SFX.tone(1200,.15,.05,'square',2400);noiseHit(3000,'bandpass',.05,.3)}}
   else if(s.id==='elixir'){ZM.maxHp=200;ZM.hp=200;toast('🧪 Elixir 67: aguantas el doble de golpes');if(AU.on){noiseHit(600,'bandpass',.4,.4,2400);setTimeout(()=>zmChord([196,247,294],1.4,.06),300)}}
   else if(s.id==='mejora'){ZM.up=ZM.up||{};ZM.up[ZM.wpn]=true;ZM.mag=WEAPONS[ZM.wpn].mag;zmAmmo(ZM.wpn).res=WEAPONS[ZM.wpn].extra;zmHud();toast('✨ '+WEAPONS[ZM.wpn].name+' mejorada: el doble de daño');if(AU.on){zmChord([262,330,392,523],1.8,.06);noiseHit(4000,'highpass',.6,.15)}}
