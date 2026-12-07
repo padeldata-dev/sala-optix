@@ -39,7 +39,7 @@ function goreHit(z,e,W,muere){if(!z||!z.L||e.d<=0)return;camera.getWorldDirectio
   goreSpray(p,_gv2,Math.min(60,Math.round(6+d/6)),e.head?3.2:2.4);
   if(Math.random()<.7)goreSplat(p.x+_gv2.x*.4+(Math.random()-.5)*.3,zFloorAt(p.x,p.z),p.z+_gv2.z*.4+(Math.random()-.5)*.3,.35+Math.random()*.4);
   /* la ropa se va manchando */
-  const shirt=z.mats&&z.mats[1];if(shirt&&!z.boss){shirt.color.lerp(_goreRed,Math.min(.35,d/400));shirt.emissive.copy(shirt.color)}
+  const shirt=z.mats&&z.mats[1];if(shirt&&!z.boss&&!z.psx){shirt.color.lerp(_goreRed,Math.min(.35,d/400));shirt.emissive.copy(shirt.color)}
   if(W.ray)return;/* el rayo calcina: sin trozos */
   const L=z.L,blind=z.type==='bruto'?2:1;z.gd=z.gd||{aL:0,aR:0,lL:0,lR:0};
   /* qué parte ha recibido: la cabeza o el brazo más cercano al impacto */

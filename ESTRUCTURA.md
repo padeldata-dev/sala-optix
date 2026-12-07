@@ -108,6 +108,7 @@ La lista de bloques, **en orden**, está en `index.html` (`window.OPTIX_BLOQUES`
 | zombis, rondas, tipos, jefe, zonas de impacto (cabeza, cuerpo, piernas), los que te siguen al vestíbulo y al pasillo (`ZM.sube`, máx. 3), pausa fuera de esas zonas, apuntar con la mira (`ZM.ads`), humo del rayo (`HUMO`) | `js/sotano-zombis/zombis.js` |
 | sangre, desmembramientos de brazos, cabeza y piernas (umbrales en `GORE`) | `js/sotano-zombis/gore.js` |
 | zombis especiales: personajes de los vídeos (Anatolli, Manolita, la pitonisa, el cura, el policía), su disfraz, habilidad y desde qué ronda salen. Para añadir uno: una entrada en `PERSONAJES` y su función de disfraz | `js/sotano-zombis/personajes.js` |
+| aspecto PSX de los zombis normales, corredores, brutos y jefe: el modelo «Mobile Ready Zombie» (Lucian Pavel, CC0, `media/models/zombi-psx.glb`) cortado en piezas y montado en el esqueleto de `zombis.js`; los personajes conservan su disfraz | `js/sotano-zombis/zombi-psx.js` |
 | piezas fijas del sótano fusionadas para rendir más (`userData.fusion=1`) | `js/sotano-zombis/fusion.js` |
 | armas, daño de cada una (distancia, atravesar, empujar, frenar), precios, munición (`MUNICION`), armas dobles desde la ronda 10 (`dual`, `base`, `gun2`), caja misteriosa | `js/sotano-zombis/armas-almacen.js` |
 | modelos de las armas (archivos en `media/models/armas/`, créditos en `CREDITOS.txt`) | `js/sotano-zombis/arsenal.js` |
