@@ -23,7 +23,8 @@ Publicado en Cloudflare Pages desde GitHub (`padeldata-dev/sala-optix`).
 - Para cambios grandes (modelos nuevos, zonas nuevas), trabaja en una rama propia y no publiques hasta que Fran lo vea.
 
 ## Recursos
-- Los zips y archivos originales están en `../recursos/` (fuera de Git). Al proyecto solo entra lo optimizado.
+- Los zips y archivos originales están en `../recursos/sala-optix/` (los que comparte con el juego de zombis, en
+  `../recursos/compartidos/`), fuera de Git; lista en `../recursos/INVENTARIO.md`. Al proyecto solo entra lo optimizado.
 - Modelos en `media/models/` (créditos en `media/models/CREDITOS.md` y `media/models/armas/CREDITOS.txt`).
   Sonidos en `media/sonidos/` (créditos en `media/sonidos/CREDITOS.md`). Usa preferiblemente CC0; si es CC BY, añade el crédito.
 - Que todo vaya bien en móvil: modelos ligeros (pocos miles de triángulos), texturas pequeñas.
